@@ -51,14 +51,19 @@ erDiagram
 
 ## 2. Table Definitions
 
+> **Implementation notes.** Salt and hash are hex rather than Base64 because `java.util.Base64`
+> needs API 26 and the app supports API 24. Room cannot declare SQL `CHECK` constraints, so the
+> `type` / `amount` / `limitAmount` rules marked CHECK below are enforced by validators in the
+> app layer instead.
+
 ### `users`
 | Column | Type | Constraints |
 |---|---|---|
 | `id` | INTEGER | PRIMARY KEY AUTOINCREMENT |
 | `fullName` | TEXT | NOT NULL |
 | `email` | TEXT | NOT NULL, UNIQUE, indexed |
-| `passwordSalt` | TEXT | NOT NULL (Base64, 16 random bytes) |
-| `passwordHash` | TEXT | NOT NULL (Base64 PBKDF2WithHmacSHA256, 210,000 iterations, 256-bit) |
+| `passwordSalt` | TEXT | NOT NULL (hex, 16 random bytes) |
+| `passwordHash` | TEXT | NOT NULL (hex PBKDF2WithHmacSHA256, 210,000 iterations, 256-bit) |
 | `createdAt` | INTEGER | NOT NULL (epoch millis) |
 
 ### `categories`

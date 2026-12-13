@@ -13,9 +13,9 @@ charts. Built with **Java and XML only** for a Mobile Application Development co
 | **Build** | Gradle via Android Studio (JDK 17 or 21) |
 | **Delivery** | Solo developer · 2 weeks · 4 milestones |
 
-> **Project status: M1 (Docs & Setup) code complete — pending first build in Android Studio.**
-> The Gradle project, package skeleton, theme, and an empty Dashboard exist. Room entities, auth,
-> and CRUD arrive in M2–M3. See [`docs/07-project-plan.md`](docs/07-project-plan.md).
+> **Project status: M1 done and verified on a device; M2 (DB & Auth) code complete.**
+> Room schema v1, local accounts (register, sign in, session, profile, password change, sign out)
+> and the demo account exist. Transaction and category CRUD, budgets and charts arrive in M3. See [`docs/07-project-plan.md`](docs/07-project-plan.md).
 
 ## Table of Contents
 
@@ -284,7 +284,8 @@ crash.
 
 - **No network.** No `INTERNET` permission, no analytics, no telemetry, no cloud backup.
 - **Hashed passwords.** PBKDF2WithHmacSHA256, 210,000 iterations, 256-bit derived key,
-  `SecureRandom` 16-byte salt per user, Base64-encoded. Hashing runs off the main thread.
+  `SecureRandom` 16-byte salt per user, hex-encoded. Hashing runs off the main thread. PBKDF2 is
+  built on `HmacSHA256` (not `SecretKeyFactory`, which needs API 26) so it works on `minSdk 24`.
 - **On-device only.** The database lives in the app sandbox; no table is exported.
 - **No financial connectivity.** The app never contacts banks and never processes payments.
 - **Secrets stay out of Git.** No keystores, signing passwords, or API keys in the repository.
