@@ -64,7 +64,7 @@ com.expensetracker/
 | # | Decision | Rationale |
 |---|---|---|
 | AD-1 | Room over raw `SQLiteOpenHelper` | Compile-time query verification and less boilerplate, while remaining fully offline. |
-| AD-2 | Local accounts with PBKDF2WithHmacSHA256 + per-user salt | Satisfies registration/profile requirements with no network and no plaintext secrets. |
+| AD-2 | Local accounts with PBKDF2WithHmacSHA256 + per-user salt | Satisfies registration/profile requirements with no network and no plaintext secrets. PBKDF2 is implemented over `HmacSHA256` because `SecretKeyFactory` PBKDF2WithHmacSHA256 requires API 26 (`minSdk` is 24); output is verified equal to the JCA implementation. |
 | AD-3 | Custom `Canvas` views instead of a chart library | Avoids third-party dependencies and offline Gradle fetch problems. |
 | AD-4 | LiveData-driven UI | Screens refresh automatically after inserts, edits, and deletes. |
 | AD-5 | Overall budget derived by summing category limits | Keeps one source of truth and prevents divergent totals. |
