@@ -13,10 +13,9 @@ charts. Built with **Java and XML only** for a Mobile Application Development co
 | **Build** | Gradle via Android Studio (JDK 17 or 21) |
 | **Delivery** | Solo developer · 2 weeks · 4 milestones |
 
-> **Project status: planning complete, implementation not started.**
-> The full SDLC document set is written and internally cross-referenced. The `app/` source tree
-> described below does not exist yet — milestone **M1** creates it. See
-> [`docs/07-project-plan.md`](docs/07-project-plan.md).
+> **Project status: M1 (Docs & Setup) code complete — pending first build in Android Studio.**
+> The Gradle project, package skeleton, theme, and an empty Dashboard exist. Room entities, auth,
+> and CRUD arrive in M2–M3. See [`docs/07-project-plan.md`](docs/07-project-plan.md).
 
 ## Table of Contents
 
@@ -230,8 +229,7 @@ screen to load the seeded test account.
 | `./gradlew lint` | Static analysis; must report no errors before submitting |
 | `./gradlew clean` | Delete build outputs |
 
-> These commands work only after M1 creates the Gradle wrapper. Until then the repository
-> contains documentation alone.
+> The Gradle wrapper (Gradle 8.7, AGP 8.5.2) is in the repository. Run with JDK 17 or 21.
 
 ## Data Model
 
@@ -329,5 +327,5 @@ requirement and its tests.
 
 - No license file is present. Add one before distributing the project publicly.
 - The package ID `com.expensetracker` is provisional; update it if the instructor specifies one.
-- The repository has no implementation history yet, so all paths above are the planned target
-  structure rather than existing files.
+- Paths above are the target structure; directories for later milestones (e.g. `data/entity`)
+  currently hold only a `package-info.java`.
