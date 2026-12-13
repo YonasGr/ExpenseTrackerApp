@@ -1,0 +1,45 @@
+package com.expensetracker.data;
+
+import android.content.Context;
+
+import androidx.room.Database;
+import androidx.room.Room;
+import androidx.room.RoomDatabase;
+
+import com.expensetracker.data.dao.CategoryDao;
+import com.expensetracker.data.dao.UserDao;
+import com.expensetracker.data.entity.Budget;
+import com.expensetracker.data.entity.Category;
+import com.expensetracker.data.entity.Transaction;
+import com.expensetracker.data.entity.User;
+
+/**
+ * The single on-device database. Schema changes must bump {@code version} and ship an explicit
+ * migration; destructive fallback is never used because it would erase financial records.
+ */
+@Database(
+        entities = {User.class, Category.class, Transaction.class, Budget.class},
+        version = 1,
+        exportSchema = true)
+public abstract class AppDatabase extends RoomDatabase {
+
+    public static final String NAME = "expense_tracker.db";
+
+    private static volatile AppDatabase instance;
+
+    public abstract UserDao userDao();
+
+    public abstract CategoryDao categoryDao();
+
+    public static AppDatabase getInstance(Context context) {
+        if (instance == null) {
+            synchronized (AppDatabase.class) {
+                if (instance == null) {
+                    instance = Room.databaseBuilder(
+                            context.getApplicationContext(), AppDatabase.class, NAME).build();
+                }
+            }
+        }
+        return instance;
+    }
+}
