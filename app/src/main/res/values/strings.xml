@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">ExpenseTracker</string>
+
+    <!-- Dashboard -->
+    <string name="dashboard_title">Dashboard</string>
+    <string name="label_income">Income</string>
+    <string name="label_expense">Expense</string>
+    <string name="label_balance">Balance</string>
+    <string name="dashboard_empty_title">No transactions yet</string>
+    <string name="dashboard_empty_message">Your income and expenses for the month will appear here.</string>
+</resources>

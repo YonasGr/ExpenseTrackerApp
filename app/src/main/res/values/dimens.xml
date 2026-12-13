@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <dimen name="screen_padding">16dp</dimen>
+    <dimen name="item_spacing">8dp</dimen>
+    <dimen name="corner_card">12dp</dimen>
+    <dimen name="corner_button">8dp</dimen>
+    <dimen name="min_touch_target">48dp</dimen>
+    <dimen name="text_body">14sp</dimen>
+    <dimen name="text_heading">20sp</dimen>
+    <dimen name="text_total">28sp</dimen>
+</resources>

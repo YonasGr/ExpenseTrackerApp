@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="primary">#1B5E20</color>
+    <color name="on_primary">#FFFFFF</color>
+    <color name="secondary">#FF8F00</color>
+    <color name="on_secondary">#000000</color>
+    <color name="surface">#FFFFFF</color>
+    <color name="on_surface">#212121</color>
+    <color name="on_surface_variant">#616161</color>
+    <color name="income">#2E7D32</color>
+    <color name="expense">#C62828</color>
+    <color name="budget_ok">#2E7D32</color>
+    <color name="budget_warn">#FF8F00</color>
+    <color name="budget_over">#C62828</color>
+</resources>
