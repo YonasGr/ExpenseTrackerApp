@@ -8,7 +8,7 @@ Priority uses MoSCoW: **M** = Must, **S** = Should, **C** = Could.
 | Actor | Description |
 |---|---|
 | Guest | Unauthenticated app user; may register or sign in. |
-| Registered User | Authenticated user; owns transactions, categories, and budgets. |
+| Registered User | Authenticated user; owns transactions, categories, budgets, repeating entries, and goals. |
 | System | The app itself: validation, aggregation, persistence, and presentation. |
 
 ## 2. Functional Requirements
@@ -52,6 +52,10 @@ Priority uses MoSCoW: **M** = Must, **S** = Should, **C** = Could.
 | FR-3.5 | The system shall list expense entries in reverse-chronological order. | M |
 | FR-3.6 | The system shall allow a user to filter expenses by month and category. | S |
 | FR-3.7 | The system shall ask for confirmation before deleting a transaction. | M |
+| FR-3.8 | The system shall let a user search transactions by note, category name, or amount across every month. *(Income and expenses.)* | S |
+| FR-3.9 | The system shall let a user undo a deletion made from the transaction list for a few seconds afterwards. *(Income and expenses.)* | S |
+| FR-3.10 | The system shall let a user sort the transaction list by newest, oldest, highest, or lowest amount, and shall show the number of entries listed and their total. *(Income and expenses.)* | C |
+| FR-3.11 | The system shall let a user start a new transaction as a copy of an existing one, dated today. *(Income and expenses.)* | C |
 
 ### 2.4 Module 4 — Budget and Category Management
 
@@ -65,6 +69,10 @@ Priority uses MoSCoW: **M** = Must, **S** = Should, **C** = Could.
 | FR-4.6 | The system shall display budget usage per category (spent vs. limit) for the selected month. | M |
 | FR-4.7 | The system shall flag a category as over budget when spending exceeds its limit. | M |
 | FR-4.8 | The system shall alert the user when adding an expense would exceed the category limit for that month. | S |
+| FR-4.9 | The system shall let a user choose an icon for a category from a fixed set. | S |
+| FR-4.10 | The system shall show how many transactions each category has and their total, and open the list of them. | S |
+| FR-4.11 | The system shall let a user move all transactions of one category to another category of the same type, after confirmation. | S |
+| FR-4.12 | The system shall let a user copy the previous month's limits into the selected month without replacing limits that are already set. | C |
 
 ### 2.5 Module 5 — Reports and Financial Summary
 
@@ -78,6 +86,18 @@ Priority uses MoSCoW: **M** = Must, **S** = Should, **C** = Could.
 | FR-5.6 | The system shall show the highest-spending category for the period. | C |
 | FR-5.7 | The system shall format and display every monetary value as ETB via one shared currency helper. | M |
 | FR-5.8 | The system shall present an empty state when the selected period has no transactions. | M |
+| FR-5.9 | The system shall compare the month's spending with the previous month; for the current month, only up to the same day. | C |
+| FR-5.10 | The system shall export one month or all transactions to a CSV file in a location the user picks. | S |
+
+### 2.6 Module 6 — Planning
+
+| ID | Requirement | Priority |
+|---|---|---|
+| FR-6.1 | The system shall let a user repeat a new income or expense every day, week, month, or year. | S |
+| FR-6.2 | The system shall add each repeating entry as an ordinary transaction once it falls due, including dates missed while the app was closed, and never twice. | S |
+| FR-6.3 | The system shall let a user pause, resume, change the amount of, or stop a repeating entry without altering transactions already added. | S |
+| FR-6.4 | The system shall let a user create, edit, and delete savings goals with a name and a target amount, and shall show progress towards each. | C |
+| FR-6.5 | The system shall let a user add money to a goal or take it out; goals shall never change the balance or the reports. | C |
 
 ## 3. Non-Functional Requirements
 
@@ -140,18 +160,56 @@ Priority uses MoSCoW: **M** = Must, **S** = Should, **C** = Could.
 - **Alternate:** Password change → confirm current password → set a new hash (FR-1.9).
 - **Alternate:** Sign out (FR-1.10) → session cleared → Login screen.
 
+### UC-8 Manage Categories
+**Actor:** Registered User · **Priority:** S · **Traces:** FR-4.2, FR-4.3, FR-4.9–FR-4.11
+- **Main flow:** User opens Categories → taps **+** → enters a name and picks an icon → Save → the
+  category is listed with its number of entries and total.
+- **Alternate:** Tap a category → view its transactions, edit its name and icon, move its
+  transactions to another category, or delete it.
+- **Alternate:** Name already used for that type → inline error, nothing saved.
+- **Alternate:** "Other" → its name and icon are fixed and it cannot be deleted, because it
+  receives the transactions of deleted categories. The remaining default categories can be edited
+  but not deleted.
+
+### UC-9 Repeat a Regular Entry
+**Actor:** Registered User, System · **Priority:** S · **Traces:** FR-6.1–FR-6.3
+- **Main flow:** User fills in a new transaction → chooses how often it repeats → the form says how
+  many entries are added now and when the next one follows → Save.
+- **Later:** User opens the app on or after the due date → System adds every entry that has fallen
+  due → lists and totals refresh.
+- **Alternate:** Repeating → tap an entry → pause or resume it, change its amount, or stop it. Dates
+  missed while paused are skipped.
+
+### UC-10 Save Towards a Goal
+**Actor:** Registered User · **Priority:** C · **Traces:** FR-6.4, FR-6.5
+- **Main flow:** Goals → **+** → name and target → Save → tap the goal → Add money → progress updates.
+- **Alternate:** Taking out more than is saved → inline error, nothing changes.
+
+### UC-11 Find and Correct a Transaction
+**Actor:** Registered User · **Priority:** S · **Traces:** FR-3.8–FR-3.11
+- **Main flow:** Search → type part of a note, a category, or an amount → matches from every month
+  are listed → tap one → edit, duplicate, or delete it.
+- **Alternate:** Deleted from the list by mistake → tap Undo → the same transaction is back.
+
+### UC-12 Export Transactions
+**Actor:** Registered User · **Priority:** S · **Traces:** FR-5.10
+- **Main flow:** Reports → Export to CSV → this month or all transactions → pick a place in the
+  system file picker → System writes the file and says how many transactions it holds.
+- **Alternate:** The file cannot be written → System says so; nothing in the app changes.
+
 ## 5. Requirement-to-Module Matrix
 
 | Module | Functional Requirements | Use Cases |
 |---|---|---|
 | 1. Registration & Profile | FR-1.x | UC-1, UC-2, UC-7 |
 | 2. Income | FR-2.x | UC-4 |
-| 3. Expense | FR-3.x | UC-3 |
-| 4. Budget & Category | FR-4.x | UC-5 |
-| 5. Reports & Summary | FR-5.x | UC-6 |
+| 3. Expense | FR-3.x | UC-3, UC-11 |
+| 4. Budget & Category | FR-4.x | UC-5, UC-8 |
+| 5. Reports & Summary | FR-5.x | UC-6, UC-12 |
+| 6. Planning | FR-6.x | UC-9, UC-10 |
 
 ## 6. Out of Scope
 
-Bank/payment integration, cloud sync and backup, recurring transactions and reminders,
-multi-currency, biometric locking, export/import, and multi-user accounts. See
+Bank/payment integration, cloud sync and backup, reminders and notifications, multi-currency,
+biometric locking, PDF export, importing files, and multi-user accounts. See
 `07-project-plan.md` § Future Enhancements.

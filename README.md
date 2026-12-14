@@ -1,8 +1,8 @@
 # ExpenseTracker — Android Personal Expense Tracking Application
 
 An offline Android app for recording income and expenses, organising transactions by category
-and date, setting per-category monthly budgets, and reviewing spending summaries through custom
-charts. Built with **Java and XML only** for a Mobile Application Development course.
+and date, setting per-category monthly budgets, repeating regular entries, saving towards goals,
+and reviewing spending through custom charts. Built with **Java and XML only** for a Mobile Application Development course.
 
 | | |
 |---|---|
@@ -14,11 +14,11 @@ charts. Built with **Java and XML only** for a Mobile Application Development co
 | **Delivery** | Solo developer · 2 weeks · 4 milestones |
 
 > **Project status: M1–M3 complete; M4 (Build, QA & Submission) nearly done.**
-> Accounts, income and expense CRUD with filters, categories, per-category budgets with warnings,
-> the Dashboard and the two Canvas charts exist, plus demo sample data. On 2026-12-14 the JVM and
-> static release gate passed: `./gradlew test` 51/51, `./gradlew lint` 0 errors,
-> `./gradlew assembleDebug` builds `app-debug.apk`. Still open: `./gradlew connectedAndroidTest`
-> and the manual phone walkthrough (no emulator/AVD in this environment). See
+> All six modules work: accounts, income and expenses with search and sorting, category
+> management, budgets with warnings, reports with CSV export, and planning (repeating entries and
+> savings goals), plus demo sample data. On 2026-12-14 every automated check passed:
+> `./gradlew test` 68/68, the device suite 71/71 on an emulator, and
+> `./gradlew lint` with 0 errors. Still open: the manual walkthrough on a real phone. See
 > [`docs/07-project-plan.md`](docs/07-project-plan.md) and
 > [`docs/08-release-checklist.md`](docs/08-release-checklist.md).
 
@@ -70,9 +70,10 @@ Every feature traces to a numbered requirement in
 |---|---|---|---|---|
 | 1 | **Registration & Profile** | Register, sign in, session persistence, edit profile, change password, sign out, one-tap demo prefill | FR-1.1–1.11 | M, S |
 | 2 | **Income Management** | Create, edit, delete income; income-typed categories; monthly/category filters | FR-2.1–2.7 | M, S |
-| 3 | **Expense Management** | Create, edit, delete expenses; expense-typed categories; filters; delete confirmation | FR-3.1–3.7 | M, S |
-| 4 | **Budget & Categories** | Seeded defaults, custom categories, per-category monthly limits, derived overall budget, over-budget flags, pre-save warnings | FR-4.1–4.8 | M, S |
-| 5 | **Reports & Summary** | Period totals and balance, custom `Canvas` bar and trend charts, budget progress bars, top-spending category, empty states | FR-5.1–5.8 | M, S, C |
+| 3 | **Expense Management** | Create, edit, delete expenses; filters; delete confirmation with undo; for both types: one combined list, search across every month, sorting, duplicate | FR-3.1–3.11 | M, S, C |
+| 4 | **Budget & Categories** | Seeded defaults; custom categories with a name and icon; entries and total per category; view or move a category's entries; monthly limits, copied from last month if wanted; derived overall budget; over-budget flags and warnings | FR-4.1–4.12 | M, S, C |
+| 5 | **Reports & Summary** | Period totals and balance, comparison with last month, custom `Canvas` bar and trend charts, budget progress bars, top-spending category, CSV export, empty states | FR-5.1–5.10 | M, S, C |
+| 6 | **Planning** | Entries that repeat daily, weekly, monthly or yearly (pause, change amount, stop); savings goals with progress | FR-6.1–6.5 | S, C |
 
 **Highlights**
 
@@ -80,6 +81,12 @@ Every feature traces to a numbered requirement in
 - **Local accounts.** Passwords are hashed with PBKDF2WithHmacSHA256 and a random per-user salt — no plaintext is ever stored.
 - **One budget source of truth.** The overall monthly budget is always computed as the sum of category limits, so it cannot drift.
 - **Custom-drawn charts.** `CategoryBarChartView` and `TrendChartView` draw in `onDraw(Canvas)` with no third-party chart library.
+- **Regular entries add themselves.** A salary or rent is entered once. Opening the app adds
+  whatever has fallen due since last time, with no background service and no notification permission.
+- **Your data is yours.** Export one month or everything to a CSV file that opens in any
+  spreadsheet, saved wherever you choose.
+- **Calm colors.** Dark ink on near-white with one warm accent. Green means income; amber and red
+  appear only when something needs attention, such as a budget running out.
 - **Consistent money formatting.** Every amount renders through `MoneyFormatter` → `ETB 1,250.50`.
 
 ## Tech Stack
@@ -93,7 +100,7 @@ Every feature traces to a numbered requirement in
 | Async / state | `LiveData` + `ViewModel` | Screens refresh automatically after writes |
 | Auth | PBKDF2WithHmacSHA256, per-user salt | 210,000 iterations, 256-bit, `SecureRandom` salt |
 | Charts | Custom `View` / `Canvas` | No chart dependency |
-| Testing | JUnit 4, Espresso, Android Lint | Room in-memory for DAO tests |
+| Testing | JUnit 4, Espresso, Android Lint | Room in-memory for DAO tests; `room-testing` for the schema upgrade |
 
 **Deliberately excluded dependencies:** any chart library, Firebase, Retrofit/OkHttp, analytics,
 and Kotlin/Compose. Offline Gradle resolution is a stated constraint (risk R3).
@@ -140,7 +147,7 @@ Target layout once M1 scaffolds the project:
 ExpenseTrackerApp/
 ├── README.md                      Project entry point (this file)
 ├── AGENTS.md                      Contributor and agent conventions
-├── docs/                          SDLC documentation set (01–07)
+├── docs/                          SDLC documentation set (01–08)
 ├── app/
 │   ├── build.gradle               Module dependencies and SDK levels
 │   ├── schemas/                   Exported Room schemas
@@ -150,9 +157,10 @@ ExpenseTrackerApp/
 │       │   │   ├── ExpensetrackerApp.java
 │       │   │   ├── auth/          Login, register, profile, session, hashing
 │       │   │   ├── transaction/   Income and expense list + form (one set, switched by type)
-│       │   │   ├── budget/        Categories, limits, budget overview
-│       │   │   ├── reports/       Dashboard, reports, Canvas charts
-│       │   │   ├── data/          entity/ · dao/ · model/ · AppDatabase, Repository
+│       │   │   ├── budget/        Category manager, limits, budget overview
+│       │   │   ├── reports/       Dashboard, reports, Canvas charts, CSV export
+│       │   │   ├── planning/      Repeating entries and savings goals
+│       │   │   ├── data/          entity/ · dao/ · model/ · AppDatabase, Migrations, repositories
 │       │   │   └── ui/            BaseActivity, MoneyFormatter, MonthPeriod, custom views
 │       │   └── res/
 │       │       ├── layout/        activity_login.xml, item_transaction.xml, ...
@@ -184,8 +192,8 @@ straight to what you need:
 | [`07-project-plan.md`](docs/07-project-plan.md) | What is the schedule, risk, and change process? | You are planning work or slipping a date |
 | [`08-release-checklist.md`](docs/08-release-checklist.md) | What must I run and check before submitting? | You are preparing a build for hand-in or a demo |
 
-**Traceability chain:** charter scope → `FR-*` / `NFR-*` requirements → use cases `UC-1`–`UC-7`
-→ design decisions `AD-1`–`AD-7` → screens `S1`–`S11` → 49 test cases numbered `T-01`–`T-65`
+**Traceability chain:** charter scope → `FR-*` / `NFR-*` requirements → use cases `UC-1`–`UC-12`
+→ design decisions `AD-1`–`AD-12` → screens `S1`–`S13` → 65 test cases numbered `T-01`–`T-86`
 (numbering is grouped by module, so gaps are intentional). Every Must-have `FR` is referenced by
 at least one test case.
 
@@ -223,7 +231,25 @@ cd ExpenseTrackerApp
 Then open the app and either register a new account or tap the demo prefill button on the Login
 screen to load the seeded test account (`demo@expensetracker.et` / `demo12345`). The demo account
 starts with a realistic month of sample data: an over-budget category, one exactly at its limit,
-an untouched category, and last month's history. Delete everything and it is restored next launch.
+an untouched category, last month's history, two repeating entries and two savings goals. Delete
+every transaction and the sample data is restored next launch.
+
+**Updating from an earlier build** keeps all accounts and records: the database is upgraded in
+place from version 1 to 2 (see [`docs/04-data-model.md`](docs/04-data-model.md) §6).
+
+### Finding your way around
+
+| To do this | Go to |
+|---|---|
+| Find an entry from any month | Dashboard → **Search**, or the magnifier on Transactions |
+| Copy an entry | Open it → **Duplicate** |
+| Bring back an entry swiped away by mistake | **Undo** on the message that follows |
+| Add a category, or change its name and icon | Dashboard → **Categories** → **+**, or tap a category |
+| Tidy up a category | Dashboard → **Categories** → tap it → **Move transactions to…** |
+| Repeat a salary or bill | Add transaction → **Repeat**, or Dashboard → **Repeating** |
+| Save towards something | Dashboard → **Goals** |
+| Reuse last month's budget | Budget → **Copy last month's limits** |
+| Get your data out | Reports → **Export to CSV** |
 
 ### Commands
 
@@ -240,23 +266,28 @@ an untouched category, and last month's history. Delete everything and it is res
 
 ## Data Model
 
-Four tables in `expense_tracker.db` (schema version 1). Money is `DOUBLE` in ETB; dates are
+Six tables in `expense_tracker.db` (schema version 2). Money is `DOUBLE` in ETB; dates are
 epoch millis (no type converters needed).
 
 | Table | Purpose | Key constraints |
 |---|---|---|
 | `users` | Accounts and hashed credentials | `email` unique; `passwordSalt` + `passwordHash`, never plaintext |
-| `categories` | User-owned income/expense categories | `type` ∈ (`INCOME`, `EXPENSE`); unique (`userId`, `name`, `type`) |
+| `categories` | User-owned income/expense categories, each with an icon | `type` ∈ (`INCOME`, `EXPENSE`); unique (`userId`, `name`, `type`) |
 | `transactions` | Income and expense entries | `amount > 0`; FK to category, `ON DELETE RESTRICT` |
 | `budgets` | Per-category monthly limits | Unique (`userId`, `categoryId`, `yearMonth`), `yearMonth` as `YYYY-MM` |
+| `recurring_rules` | Entries that repeat, with their next due date | `frequency` ∈ (`DAILY`, `WEEKLY`, `MONTHLY`, `YEARLY`) |
+| `goals` | Savings goals: target and amount saved | Never part of the balance |
 
 ```mermaid
 erDiagram
     USER ||--o{ CATEGORY : owns
     USER ||--o{ TRANSACTION : records
     USER ||--o{ BUDGET : sets
+    USER ||--o{ RECURRING_RULE : repeats
+    USER ||--o{ GOAL : "saves for"
     CATEGORY ||--o{ TRANSACTION : classifies
     CATEGORY ||--o{ BUDGET : limits
+    CATEGORY ||--o{ RECURRING_RULE : classifies
 ```
 
 Balance and totals are **derived, never stored**: period income − period expense, and the overall
@@ -273,13 +304,13 @@ Full DDL, indexes, and DAO contracts are in [`docs/04-data-model.md`](docs/04-da
 
 | Level | Tool | Covers |
 |---|---|---|
-| Unit | JUnit 4 (JVM) | Validators, `MoneyFormatter`, `PasswordHasher`, period math, summary arithmetic |
-| Instrumented DAO | JUnit + Room in-memory | CRUD, aggregations, constraints, cascades |
-| UI | Espresso | Sign-in, registration, transaction CRUD, budgets, reports |
+| Unit | JUnit 4 (JVM) | Validators, `MoneyFormatter`, `PasswordHasher`, period math, summary arithmetic, due dates, sorting, CSV output |
+| Instrumented DAO | JUnit + Room in-memory | CRUD, aggregations, constraints, cascades, search, repeating entries, schema upgrade |
+| UI | Espresso | Sign-in, registration, category creation, search, duplicate, repeat, goals |
 | Static | Android Lint | Style, accessibility, unused resources |
 
 Test cases are traced to requirements in [`docs/06-test-plan.md`](docs/06-test-plan.md)
-(49 cases numbered `T-01`–`T-65`). Naming mirrors the class under test — `ExpenseValidatorTest` tests
+(65 cases numbered `T-01`–`T-86`). Naming mirrors the class under test — `ExpenseValidatorTest` tests
 `ExpenseValidator`. Charts are verified via state assertions after `setData(...)`, plus one
 no-crash smoke test, rather than pixel diffing.
 
@@ -293,18 +324,21 @@ crash.
 - **Hashed passwords.** PBKDF2WithHmacSHA256, 210,000 iterations, 256-bit derived key,
   `SecureRandom` 16-byte salt per user, hex-encoded. Hashing runs off the main thread. PBKDF2 is
   built on `HmacSHA256` (not `SecretKeyFactory`, which needs API 26) so it works on `minSdk 24`.
-- **On-device only.** The database lives in the app sandbox; no table is exported.
+- **On-device only.** The database lives in the app sandbox. The only way data leaves it is a CSV
+  file you export yourself, saved where you choose through the system file picker. That file is
+  plain text, so treat it like any private document.
 - **No financial connectivity.** The app never contacts banks and never processes payments.
 - **Secrets stay out of Git.** No keystores, signing passwords, or API keys in the repository.
 
 ## Scope
 
-**In scope:** local accounts and profile management · income and expense CRUD · categories and
-per-category monthly budgets · period summaries, balance, reports, and custom charts.
+**In scope:** local accounts and profile management · income and expense CRUD with search, sorting
+and undo · categories and per-category monthly budgets · period summaries, balance, reports, and
+custom charts · CSV export · repeating entries · savings goals.
 
-**Out of scope for this delivery:** bank/payment integration · cloud sync or backup · recurring
-transactions and reminders · multi-currency · biometric locking · CSV/PDF export · multi-user
-accounts.
+**Out of scope for this delivery:** bank/payment integration · cloud sync or backup · reminders
+and notifications · multi-currency · biometric locking · PDF export and importing files ·
+multi-user accounts.
 
 ## Roadmap
 
@@ -312,8 +346,8 @@ Deferred by design, tracked in [`docs/07-project-plan.md`](docs/07-project-plan.
 go here rather than into an active milestone:
 
 1. Cloud backup and synchronisation
-2. Recurring transaction reminders
-3. Exportable CSV/PDF reports
+2. Reminders before a repeating entry falls due
+3. PDF reports and CSV import
 4. Multiple-currency support
 5. Optional biometric app lock
 6. More detailed budget insights

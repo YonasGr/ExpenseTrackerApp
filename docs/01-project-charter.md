@@ -9,7 +9,7 @@
 | Course | Mobile Application Development |
 | Team | Solo developer |
 | Duration | 2 weeks, 4 milestones |
-| Status | Planning complete, implementation not started |
+| Status | All modules implemented; final manual check on a phone remaining (see `07-project-plan.md`) |
 
 ## 1. Purpose
 
@@ -29,13 +29,18 @@ record income and expenses, organize transactions, and monitor personal financia
 3. Organize transactions using categories and dates.
 4. Display summaries of income, expenses, and balance.
 5. Provide reports and visual summaries to reveal spending patterns.
+6. Cut repeated typing and support saving, through repeating entries and savings goals.
 
 ## 3. Scope
 
 ### In Scope
 - Local account registration, sign-in, and profile editing.
-- Income and expense CRUD with category and date assignment.
+- Income and expense CRUD with category and date assignment, search, sorting, duplicate and undo.
+- Category management: custom names and icons, usage per category, moving entries between them.
 - Per-category monthly budgets; overall monthly budget derived as the sum of category limits.
+- Repeating entries, added when the app is opened on or after their due date.
+- Savings goals that track progress without affecting the balance.
+- Export of transactions to a CSV file the user saves themselves.
 - Dashboard totals (income, expense, balance) for a selected period.
 - Reports with custom `Canvas` charts and `ProgressBar` budget indicators.
 - On-device storage only (Room over SQLite).
@@ -43,13 +48,15 @@ record income and expenses, organize transactions, and monitor personal financia
 ### Out of Scope (Explicitly Excluded)
 - Bank or payment-provider integration; no payment processing.
 - Cloud sync, backup, or multi-device support.
-- Recurring transactions, reminders, and notifications.
+- Reminders and notifications.
 - Multi-currency support and currency conversion.
 - Biometric app locking.
-- Export/import of reports (CSV/PDF).
+- PDF reports and importing files.
 - Multi-user or shared-account scenarios.
 
 These items are documented as Future Enhancements in `07-project-plan.md`, not deliverables.
+Recurring transactions and CSV export were on this list at first and were added later; the change
+is recorded in `07-project-plan.md` §9.
 
 ## 4. Stakeholders
 
@@ -82,7 +89,7 @@ These items are documented as Future Enhancements in `07-project-plan.md`, not d
 
 | ID | Deliverable | Location |
 |---|---|---|
-| D1 | SDLC document set | `docs/01-*.md` … `docs/07-*.md` |
+| D1 | SDLC document set | `docs/01-*.md` … `docs/08-*.md` |
 | D2 | Android application source | `app/src/main/java/com/expensetracker/` |
 | D3 | XML layouts, themes, strings | `app/src/main/res/` |
 | D4 | Unit and instrumented tests | `app/src/test/`, `app/src/androidTest/` |
@@ -91,7 +98,7 @@ These items are documented as Future Enhancements in `07-project-plan.md`, not d
 
 ## 7. Success Criteria
 
-The project is complete when: all five modules function on a device/emulator; every Must-have
+The project is complete when: all six modules function on a device/emulator; every Must-have
 requirement in `02-requirements.md` maps to a passing test in `06-test-plan.md`; data persists
 across app restarts; and the documentation set is internally consistent.
 

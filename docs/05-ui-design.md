@@ -4,7 +4,9 @@
 
 - **One primary action per screen**, placed in the bottom-right reach zone.
 - **Scan first:** totals and balance are the largest type on the dashboard.
-- **Consistent rhythm:** 16dp screen padding, 8dp item spacing, 12dp card radius.
+- **Consistent rhythm:** 16dp screen padding, 8dp item spacing, 28dp card radius.
+- **Color carries meaning.** The app is dark ink on near-white. Color appears only where it says
+  something (see §6), so a warning stands out without competing with decoration.
 - **ETB everywhere:** every amount renders through `MoneyFormatter` (FR-5.7), never ad hoc.
 - **Empty states are designed states**, not blank screens (FR-5.8).
 
@@ -15,14 +17,16 @@
 | S1 | Splash / Session check | `SplashActivity` | Restore session, route to Login or Dashboard | FR-1.7 |
 | S2 | Login | `LoginActivity` | Email/password sign-in, demo prefill | FR-1.5, FR-1.6, FR-1.11 |
 | S3 | Register | `RegisterActivity` | Create an account | FR-1.1–FR-1.4 |
-| S4 | Dashboard | `DashboardActivity` | Month totals, balance, recent transactions | FR-5.1, FR-5.2 |
-| S5 | Transaction list | `TransactionListActivity` | Income/expense tabs, filters | FR-2.5, FR-2.6, FR-3.5, FR-3.6 |
-| S6 | Add/Edit transaction | `TransactionFormActivity` | Create or update a transaction | FR-2.1, FR-2.2, FR-3.1, FR-3.2 |
-| S7 | Budget overview | `BudgetActivity` | Per-category limits and usage | FR-4.5–FR-4.8 |
+| S4 | Dashboard | `DashboardActivity` | Month totals, balance, shortcuts, recent transactions | FR-5.1, FR-5.2, FR-5.9 |
+| S5 | Transaction list | `TransactionListActivity` | All/income/expense tabs, filters, search, sort, undo | FR-2.5, FR-2.6, FR-3.5–FR-3.10 |
+| S6 | Add/Edit transaction | `TransactionFormActivity` | Create, update, duplicate or repeat a transaction | FR-2.1, FR-2.2, FR-3.1, FR-3.2, FR-3.11, FR-6.1 |
+| S7 | Budget overview | `BudgetActivity` | Per-category limits and usage, copy last month's limits | FR-4.5–FR-4.8, FR-4.12 |
 | S8 | Budget editor | dialog in `BudgetActivity` | Set or clear a monthly limit for one category | FR-4.4 |
-| S9 | Category manager | `CategoryActivity` | Create, rename, delete categories | FR-4.1–FR-4.3 |
-| S10 | Reports | `ReportsActivity` | Charts and period summary | FR-5.3–FR-5.6 |
+| S9 | Category manager | `CategoryActivity` | Create, edit, delete categories; see usage, move entries | FR-4.1–FR-4.3, FR-4.9–FR-4.11 |
+| S10 | Reports | `ReportsActivity` | Charts, period summary, CSV export | FR-5.3–FR-5.6, FR-5.9, FR-5.10 |
 | S11 | Profile | `ProfileActivity` | Edit name/email, change password, sign out | FR-1.8–FR-1.10 |
+| S12 | Repeating | `RecurringActivity` | Repeating entries: pause, change amount, stop | FR-6.1–FR-6.3 |
+| S13 | Savings goals | `GoalsActivity` | Goals and progress, add or take out money | FR-6.4, FR-6.5 |
 
 ## 3. Navigation Map
 
@@ -38,12 +42,17 @@ flowchart TD
     D --> G[S7 Budget]
     D --> J[S10 Reports]
     D --> K[S11 Profile]
+    D -->|shortcuts| I
+    D -->|shortcuts| L[S12 Repeating]
+    D -->|shortcuts| M[S13 Savings Goals]
+    D -->|search| E
+    L --> F
     E --> F[S6 Add/Edit Transaction]
     G --> H[S8 Budget Editor]
     G --> I[S9 Category Manager]
     F -->|save| E
     H --> G
-    I --> G
+    I -->|view transactions| E
     K -->|sign out| B
 ```
 
@@ -64,38 +73,71 @@ an authenticated screen after signing out, or to Login after signing in.
 - On success, signs in automatically and opens the Dashboard.
 
 ### S4 Dashboard
-- Month selector chip row at the top (FR-5.2).
-- Three summary cards: **Income**, **Expense**, **Balance** — balance is colour-coded
-  (green ≥ 0, red < 0).
+- Month selector at the top (FR-5.2).
+- Totals card: **Balance** largest on the warm tile, **Income** and **Expense** below it. The
+  balance is ink, and turns red only when it is negative.
+- One line comparing spending with last month (FR-5.9), hidden when there is nothing to compare.
+- Shortcuts: **Search**, **Categories**, **Repeating**, **Goals**.
 - Overall monthly budget progress bar.
 - Recent transactions preview (last 5) with "See all".
 - `FloatingActionButton fab_add` anchored bottom-end.
-- Bottom navigation: Dashboard · Transactions · Budget · Reports.
+- Floating bottom navigation: Dashboard · Transactions · Budget · Reports.
 
 ### S5 Transaction List
-- Tabs: Income / Expense.
+- Tabs: All / Income / Expense; All is shown first.
 - Filter row: month picker + category dropdown.
-- `RecyclerView` rows: category colour dot, category name, note, date, signed amount in ETB.
-- Swipe-to-delete with confirmation; tap to edit.
+- Search (toolbar) replaces the month picker with a search field and looks through every month
+  (FR-3.8).
+- Sort (toolbar): newest, oldest, highest, or lowest amount (FR-3.10).
+- A line above the list gives the number of entries shown and their total.
+- `RecyclerView` rows: category icon, category name, note, date, signed amount in ETB. Income is
+  green with `+`; expenses are ink with `-`.
+- Swipe-to-delete with confirmation, then **Undo** for seven seconds (FR-3.9); tap to edit.
+- Opened from a category, the screen shows only that category's entries from all months, without
+  tabs and filters, and has a Back button.
 
 ### S6 Add/Edit Transaction
 - Segmented type toggle (Income / Expense) — categories reload to match the type (FR-2.4, FR-3.4).
 - Amount field with ETB suffix, numeric keyboard, decimal support.
 - Category spinner (type-filtered), date picker defaulting to today, optional note.
 - Live budget hint when an expense would exceed its category limit (FR-4.8).
-- Save disabled until the form is valid.
+- Save checks the form and shows errors inline.
+- New entries have a **Repeat** choice (FR-6.1). A hint under it says how many entries are added
+  now and when the next one follows.
+- Existing entries have **Duplicate** and Delete in the toolbar (FR-3.11).
 
 ### S7 Budget Overview
 - Month selector; overall budget as the sum of category limits (FR-4.5).
 - One card per expense category: name, `spent / limit`, `ProgressBar`.
-- Progress colour: green < 75%, amber 75–100%, red > 100% (FR-4.7).
+- Progress colour: neutral blue-gray < 75%, amber 75–100%, red > 100% (FR-4.7). The text beside
+  the bar says the same, so colour is never the only signal.
+- Toolbar: copy last month's limits (FR-4.12) and open Categories.
+
+### S9 Category Manager
+- Tabs: Income / Expense. Rows show the icon, the name, and `N entries · total` over all months;
+  built-in categories are marked Default.
+- The add button opens a dialog with the name and a grid of icons.
+- Tapping a row offers View transactions, Edit name and icon, Move transactions to…, and Delete.
+  Choices that do not apply (such as deleting a default category) are left out.
 
 ### S10 Reports
 - Month selector and three totals.
 - `CategoryBarChartView`: custom `Canvas` view, one bar per expense category (FR-5.3).
 - `TrendChartView`: income vs. expense across days of the month (FR-5.4).
 - Highest-spending category callout (FR-5.6).
+- Toolbar: Export to CSV, for the month on screen or all transactions (FR-5.10).
 - Empty state illustration and copy when the month has no data (FR-5.8).
+
+### S12 Repeating
+- One row per entry: icon, note or category, `Every month · next <date>`, signed amount. Paused
+  entries say so.
+- Tapping a row offers Pause or Resume, Change amount, and Stop repeating.
+- The add button opens the transaction form with "Every month" already chosen.
+
+### S13 Savings Goals
+- One card per goal: name, `saved / target`, percentage, progress bar, and "Goal reached" in green.
+- Tapping a card offers Add money, Take money out, Edit goal, and Delete; the title says how much
+  is still missing.
 
 ## 5. Custom Chart Views
 
@@ -104,7 +146,7 @@ library (AD-3).
 
 | View | API surface | Drawing notes |
 |---|---|---|
-| `CategoryBarChartView` | `setData(List<CategoryTotal>)` | Computes max value, scales bar heights, draws value labels, truncates long category names |
+| `CategoryBarChartView` | `setData(List<CategoryTotal>)` | Computes max value, scales bar heights, draws value labels, truncates long category names; the biggest bar is hatched in the warm accent, the rest share one neutral color |
 | `TrendChartView` | `setData(List<DayTotal>)` | Two series (income/expense), Y-axis gridlines, legend |
 
 Rules: recalculate geometry in `onSizeChanged`, respect padding, use theme colours and
@@ -114,14 +156,28 @@ Rules: recalculate geometry in `onSizeChanged`, respect padding, use theme colou
 
 | Token | Value |
 |---|---|
-| Primary colour | `#1B5E20` (deep green) |
-| Secondary/accent | `#FF8F00` (amber) |
-| Income indicator | `#2E7D32` |
-| Expense / over-budget | `#C62828` |
-| Surface | `#FFFFFF` (light theme only) |
-| Corner radius | 12dp (cards), 8dp (buttons) |
+| Ink: text, icons, buttons, selected tab | `#1F2129` |
+| Secondary text | `#5A5F6D` |
+| Background | `#F6F7F9` fading to `#E9ECF2`, with a faint warm glow |
+| Cards | translucent white with a brighter edge |
+| Warm accent: balance card, biggest chart bar | `#F3E0D5`, `#E3BFA9` |
+| Income, goal reached | `#2F6B50` |
+| Negative balance, over budget | `#A4443B` text, `#CF8C82` bar |
+| Near the limit | `#7A5220` text, `#DDB67F` bar |
+| Normal progress bar | `#8F9AB5` |
+| Charts | `#C3CADA` bars; income `#6F7C9C`, expense `#D6A187` lines |
+| Corner radius | 28dp (cards), 22dp (tiles), 18dp (fields); buttons fully rounded |
 | Screen padding | 16dp |
-| Body text | 14sp · Heading 20sp · Total 28sp |
+| Text | Body 14sp · Title 16sp · Amount 20sp · Screen title 30sp |
+
+**When to use color.** Ask what the color would tell the user. If the answer is "nothing", use ink
+or gray.
+
+- Expenses are normal, so their amounts are ink; only income is green.
+- Category icons all look alike in color. The icon and the name tell them apart.
+- Amber and red are reserved for budgets and a negative balance.
+- Text colors keep at least 4.5:1 contrast on the cards. The paler bar and chart fills are never
+  used for text.
 
 - Theme: `Theme.MaterialComponents.Light.NoActionBar` subclassed in `themes.xml` (light-only by
   design; dark mode leaves the app readable rather than restyled).
