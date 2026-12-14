@@ -128,3 +128,37 @@ current version; test data is seeded.
 
 **Exit:** all Must-have test cases pass; no Lint errors; no crash in a 15-minute manual session
 covering sign-in → add transactions → set budgets → view reports → sign out.
+
+## 7. Automation Map and Results
+
+Every test case is covered by an automated test, a manual step, or both. Fill the last column
+after running; a case counts as passed only when its **Result** is recorded. Commands:
+`./gradlew test` (JVM), `./gradlew connectedAndroidTest` (device/emulator), `./gradlew lint`.
+
+| Cases | Automated by | Manual (see `08-release-checklist.md`) | Result |
+|---|---|---|---|
+| T-01, T-02, T-06, T-07 | `AuthRepositoryTest` | - | ☐ |
+| T-03, T-04, T-05 | `AuthValidatorTest` (rules), `AuthScreensTest` (inline errors on screen) | - | ☐ |
+| T-08, T-12 | `AuthScreensTest`, `AuthRepositoryTest` | - | ☐ |
+| T-09, T-10 | `AuthRepositoryTest`, `AuthScreensTest` (unknown email) | wrong password on screen | ☐ |
+| T-11, T-15 | - | relaunch signed in; Back after sign-out | ☐ |
+| T-13, T-14 | `AuthRepositoryTest` | name shown on Dashboard | ☐ |
+| T-20 to T-22, T-25, T-26, T-30 | `TransactionRepositoryTest` (save, edit, delete, order) | confirm dialogs, swipe | ☐ |
+| T-23, T-27 | `AmountParserTest` | inline error on the form | ☐ |
+| T-24, T-28 | `TransactionRepositoryTest` (type/category mismatch rejected) | form lists only matching categories | ☐ |
+| T-29 | `TransactionRepositoryTest` (month, category, boundary days) | filter UI | ☐ |
+| T-40 to T-42 | `TransactionRepositoryTest`, `CategoryRulesTest` | category screen | ☐ |
+| T-43 to T-48 | `TransactionRepositoryTest`, `BudgetMathTest`, `DemoDataTest` | warning dialog | ☐ |
+| T-50 to T-55 | `TransactionRepositoryTest`, `ReportsMathTest`, `ChartScaleTest`, `DemoDataTest` | charts look right | ☐ |
+| T-56 | `MoneyFormatterTest` | - | ☐ |
+| T-57 | `ReportsMathTest`, `TransactionRepositoryTest` | empty state on screen | ☐ |
+| T-60 | - | airplane mode walkthrough | ☐ |
+| T-61 | `PerformanceTest` (1,000 rows, each query under 1 s) | scrolling feels smooth | ☐ |
+| T-62 | - | kill and relaunch | ☐ |
+| T-63 | `./gradlew lint` | - | ☐ |
+| T-64 | chart `contentDescription` summaries | TalkBack pass | ☐ |
+| T-65 | `ManifestTest` (no permissions, no backup, one exported activity) | - | ☐ |
+
+Chart rendering is checked by the spoken summary and by eye, not by pixel comparison, as the
+strategy above states.
+

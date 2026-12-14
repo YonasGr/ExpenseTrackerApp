@@ -7,7 +7,7 @@ and no network dependency; the Room database is the single source of truth.
 
 ```
         ┌─────────────────────────────────────────────┐
-        │  Presentation (Activities, Fragments, XML)  │
+        │  Presentation (Activities, XML)      │
         │  RecyclerView adapters · Custom Canvas Views │
         └───────────────────────┬─────────────────────┘
                                 │ observes LiveData

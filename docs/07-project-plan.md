@@ -16,7 +16,7 @@ timeline and keeps the app demonstrable at every checkpoint.
 - **Exit:** project builds and launches an empty Dashboard on an emulator.
 
 ### M2 — Room Database & Local Authentication (Days 4–7)
-- Entities, DAOs, `AppDatabase`, `Converters`, schema export.
+- Entities, DAOs, `AppDatabase`, schema export (dates are plain `Long`, so no converters).
 - `PasswordHasher` (PBKDF2WithHmacSHA256, per-user salt), `SessionManager`.
 - Registration, sign-in, profile edit, change password, sign-out.
 - Default category seeding on first run.
@@ -35,6 +35,9 @@ timeline and keeps the app demonstrable at every checkpoint.
 - Airplane-mode test, 1,000-transaction performance check, restart persistence check.
 - Produce the debug APK; final read-through of `docs/` for consistency.
 - **Exit:** all Must-have tests pass; APK ready; documents aligned with the shipped app.
+- **Status:** QA suite written and mapped to every test case (`docs/06-test-plan.md` section 7);
+  the manual checklist is in `docs/08-release-checklist.md`. Remaining: run both on a device and
+  record the results.
 
 ## 3. Schedule Summary
 

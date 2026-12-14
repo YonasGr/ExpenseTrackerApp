@@ -15,7 +15,7 @@ charts. Built with **Java and XML only** for a Mobile Application Development co
 
 > **Project status: M1 and M2 verified on a device; M3 (Core Features) code complete.**
 > Accounts, income and expense CRUD with filters, categories, per-category budgets with warnings,
-> the Dashboard and the two Canvas charts exist. Validation sweep, polish and the demo build are M4. See [`docs/07-project-plan.md`](docs/07-project-plan.md).
+> the Dashboard and the two Canvas charts exist. The M4 sweep (this stage) added the QA test suite, the release checklist and demo sample data. See [`docs/07-project-plan.md`](docs/07-project-plan.md).
 
 ## Table of Contents
 
@@ -100,7 +100,7 @@ Three layers, one device, no backend. The Room database is the single source of 
 ```mermaid
 flowchart TB
     subgraph P["Presentation"]
-        A1[Activities & Fragments]
+        A1[Activities & XML layouts]
         A2[RecyclerView Adapters]
         A3[Custom Canvas Views]
     end
@@ -177,6 +177,7 @@ straight to what you need:
 | [`05-ui-design.md`](docs/05-ui-design.md) | Which screens exist and how do they look? | You are building or restyling a screen |
 | [`06-test-plan.md`](docs/06-test-plan.md) | How is each requirement verified? | You are writing tests or triaging a failure |
 | [`07-project-plan.md`](docs/07-project-plan.md) | What is the schedule, risk, and change process? | You are planning work or slipping a date |
+| [`08-release-checklist.md`](docs/08-release-checklist.md) | What must I run and check before submitting? | You are preparing a build for hand-in or a demo |
 
 **Traceability chain:** charter scope → `FR-*` / `NFR-*` requirements → use cases `UC-1`–`UC-7`
 → design decisions `AD-1`–`AD-7` → screens `S1`–`S11` → 49 test cases numbered `T-01`–`T-65`
@@ -215,7 +216,9 @@ cd ExpenseTrackerApp
 ```
 
 Then open the app and either register a new account or tap the demo prefill button on the Login
-screen to load the seeded test account.
+screen to load the seeded test account (`demo@expensetracker.et` / `demo12345`). The demo account
+starts with a realistic month of sample data: an over-budget category, one exactly at its limit,
+an untouched category, and last month's history. Delete everything and it is restored next launch.
 
 ### Commands
 
@@ -224,7 +227,7 @@ screen to load the seeded test account.
 | `./gradlew assembleDebug` | Compile and package the debug APK into `app/build/outputs/apk/debug/` |
 | `./gradlew installDebug` | Build and install onto the connected emulator/device |
 | `./gradlew test` | Run JUnit 4 unit tests in `app/src/test` (no device needed) |
-| `./gradlew connectedAndroidTest` | Run Espresso and Room DAO tests on a device/emulator |
+| `./gradlew connectedAndroidTest` | Run Espresso and Room DAO tests on a device/emulator (needs one connected; first run is slow because of password hashing) |
 | `./gradlew lint` | Static analysis; must report no errors before submitting |
 | `./gradlew clean` | Delete build outputs |
 
