@@ -5,12 +5,19 @@ Run this before submitting. Automated suites come first; the manual steps cover 
 
 ## 1. Automated
 
-| Step | Command | Pass when |
-|---|---|---|
-| Build | `./gradlew assembleDebug` | `BUILD SUCCESSFUL` |
-| Unit tests | `./gradlew test` | All tests green (includes the manifest guard) |
-| Device tests | `./gradlew connectedAndroidTest` | All tests green on an emulator or phone |
-| Lint | `./gradlew lint` | No errors (open `app/build/reports/lint-results-debug.html`) |
+Last run: **2026-12-14** (JDK 21).
+
+| Step | Command | Pass when | Result |
+|---|---|---|---|
+| Build | `./gradlew assembleDebug` | `BUILD SUCCESSFUL` | ✅ pass — APK at `app/build/outputs/apk/debug/app-debug.apk` |
+| Unit tests | `./gradlew test` | All tests green (includes the manifest guard) | ✅ 51 tests, 0 failures |
+| Device tests | `./gradlew connectedAndroidTest` | All tests green on an emulator or phone | ⏳ not run — no emulator/AVD and no `/dev/kvm` in this environment; sources compile (`assembleDebugAndroidTest` ✅) |
+| Lint | `./gradlew lint` | No errors (open `app/build/reports/lint-results-debug.html`) | ✅ 0 errors, 19 warnings |
+
+> **Device-dependent steps are blocked here.** This machine has no emulator package, no AVD, and
+> no `/dev/kvm`, so `connectedAndroidTest` and every step in §2 must be run from Android Studio
+> or on a physical phone. Run them and fill the corresponding **Result** cells in
+> `06-test-plan.md` §7 before submitting.
 
 ## 2. Manual, on a real phone (about 15 minutes)
 

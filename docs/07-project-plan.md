@@ -35,9 +35,13 @@ timeline and keeps the app demonstrable at every checkpoint.
 - Airplane-mode test, 1,000-transaction performance check, restart persistence check.
 - Produce the debug APK; final read-through of `docs/` for consistency.
 - **Exit:** all Must-have tests pass; APK ready; documents aligned with the shipped app.
-- **Status:** QA suite written and mapped to every test case (`docs/06-test-plan.md` section 7);
-  the manual checklist is in `docs/08-release-checklist.md`. Remaining: run both on a device and
-  record the results.
+- **Status:** QA suite written and mapped to every test case (`docs/06-test-plan.md` §7); the
+  manual checklist is in `docs/08-release-checklist.md`. The JVM and static half of the gate
+  passed on 2026-12-14 — `test` 51/51, `lint` 0 errors, `assembleDebug` and
+  `assembleDebugAndroidTest` both build — and the machine-specific `org.gradle.java.home` pin was
+  removed from `gradle.properties`. **Remaining:** run `connectedAndroidTest` and the §2 manual
+  walkthrough on a device (blocked here: no emulator/AVD and no `/dev/kvm`) and fill the ⏳
+  cells in `06-test-plan.md` §7.
 
 ## 3. Schedule Summary
 

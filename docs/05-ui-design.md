@@ -123,7 +123,8 @@ Rules: recalculate geometry in `onSizeChanged`, respect padding, use theme colou
 | Screen padding | 16dp |
 | Body text | 14sp · Heading 20sp · Total 28sp |
 
-- Theme: `Theme.MaterialComponents.DayNight.NoActionBar` subclassed in `themes.xml`.
+- Theme: `Theme.MaterialComponents.Light.NoActionBar` subclassed in `themes.xml` (light-only by
+  design; dark mode leaves the app readable rather than restyled).
 - Components: `MaterialButton`, `TextInputLayout`, `MaterialCardView`, `Chip`, and
   `BottomNavigationView` throughout.
 - All strings in `strings.xml`; all colours and dimensions in `colors.xml` / `dimens.xml` (NFR-9).

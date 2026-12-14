@@ -131,34 +131,42 @@ covering sign-in → add transactions → set budgets → view reports → sign 
 
 ## 7. Automation Map and Results
 
-Every test case is covered by an automated test, a manual step, or both. Fill the last column
-after running; a case counts as passed only when its **Result** is recorded. Commands:
-`./gradlew test` (JVM), `./gradlew connectedAndroidTest` (device/emulator), `./gradlew lint`.
+Every test case is covered by an automated test, a manual step, or both. A case counts as passed
+only when its **Result** is recorded. Commands: `./gradlew test` (JVM),
+`./gradlew connectedAndroidTest` (device/emulator), `./gradlew lint`.
+
+**Legend:** ✅ pass · 🟡 partly verified (JVM logic green; the device/manual half is still open) ·
+⏳ pending (needs a device or a manual pass). Device rows are blocked in the current environment:
+no emulator/AVD is installed and `/dev/kvm` is absent, so `connectedAndroidTest` and the manual
+checklist (`08-release-checklist.md` §2) must be run from Android Studio or a physical phone.
+
+**Run of 2026-12-14 (JVM + static only):** `./gradlew test` → **51 tests, 0 failures**;
+`./gradlew lint` → **0 errors, 19 warnings**; `./gradlew assembleDebug` and
+`./gradlew assembleDebugAndroidTest` → **BUILD SUCCESSFUL** (instrumented sources compile).
 
 | Cases | Automated by | Manual (see `08-release-checklist.md`) | Result |
 |---|---|---|---|
-| T-01, T-02, T-06, T-07 | `AuthRepositoryTest` | - | ☐ |
-| T-03, T-04, T-05 | `AuthValidatorTest` (rules), `AuthScreensTest` (inline errors on screen) | - | ☐ |
-| T-08, T-12 | `AuthScreensTest`, `AuthRepositoryTest` | - | ☐ |
-| T-09, T-10 | `AuthRepositoryTest`, `AuthScreensTest` (unknown email) | wrong password on screen | ☐ |
-| T-11, T-15 | - | relaunch signed in; Back after sign-out | ☐ |
-| T-13, T-14 | `AuthRepositoryTest` | name shown on Dashboard | ☐ |
-| T-20 to T-22, T-25, T-26, T-30 | `TransactionRepositoryTest` (save, edit, delete, order) | confirm dialogs, swipe | ☐ |
-| T-23, T-27 | `AmountParserTest` | inline error on the form | ☐ |
-| T-24, T-28 | `TransactionRepositoryTest` (type/category mismatch rejected) | form lists only matching categories | ☐ |
-| T-29 | `TransactionRepositoryTest` (month, category, boundary days) | filter UI | ☐ |
-| T-40 to T-42 | `TransactionRepositoryTest`, `CategoryRulesTest` | category screen | ☐ |
-| T-43 to T-48 | `TransactionRepositoryTest`, `BudgetMathTest`, `DemoDataTest` | warning dialog | ☐ |
-| T-50 to T-55 | `TransactionRepositoryTest`, `ReportsMathTest`, `ChartScaleTest`, `DemoDataTest` | charts look right | ☐ |
-| T-56 | `MoneyFormatterTest` | - | ☐ |
-| T-57 | `ReportsMathTest`, `TransactionRepositoryTest` | empty state on screen | ☐ |
-| T-60 | - | airplane mode walkthrough | ☐ |
-| T-61 | `PerformanceTest` (1,000 rows, each query under 1 s) | scrolling feels smooth | ☐ |
-| T-62 | - | kill and relaunch | ☐ |
-| T-63 | `./gradlew lint` | - | ☐ |
-| T-64 | chart `contentDescription` summaries | TalkBack pass | ☐ |
-| T-65 | `ManifestTest` (no permissions, no backup, one exported activity) | - | ☐ |
+| T-01, T-02, T-06, T-07 | `AuthRepositoryTest` (device); `PasswordHasherTest` (JVM) | - | 🟡 JVM hashing green; repository rows ⏳ device |
+| T-03, T-04, T-05 | `AuthValidatorTest` (rules), `AuthScreensTest` (inline errors on screen) | - | 🟡 rules ✅ JVM; inline errors ⏳ device |
+| T-08, T-12 | `AuthScreensTest`, `AuthRepositoryTest` | - | ⏳ device |
+| T-09, T-10 | `AuthRepositoryTest`, `AuthScreensTest` (unknown email) | wrong password on screen | ⏳ device + manual |
+| T-11, T-15 | - | relaunch signed in; Back after sign-out | ⏳ manual |
+| T-13, T-14 | `AuthRepositoryTest` | name shown on Dashboard | ⏳ device + manual |
+| T-20 to T-22, T-25, T-26, T-30 | `TransactionRepositoryTest` (save, edit, delete, order) | confirm dialogs, swipe | ⏳ device + manual |
+| T-23, T-27 | `AmountParserTest` | inline error on the form | 🟡 rules ✅ JVM; inline errors ⏳ device |
+| T-24, T-28 | `TransactionRepositoryTest` (type/category mismatch rejected) | form lists only matching categories | ⏳ device + manual |
+| T-29 | `TransactionRepositoryTest` (month, category, boundary days) | filter UI | ⏳ device + manual |
+| T-40 to T-42 | `TransactionRepositoryTest`, `CategoryRulesTest` | category screen | 🟡 rules ✅ JVM; delete/reassign ⏳ device |
+| T-43 to T-48 | `TransactionRepositoryTest`, `BudgetMathTest`, `DemoDataTest` | warning dialog | 🟡 budget math ✅ JVM; storage + warning ⏳ device |
+| T-50 to T-55 | `TransactionRepositoryTest`, `ReportsMathTest`, `ChartScaleTest`, `DemoDataTest` | charts look right | 🟡 math + scale ✅ JVM; charts seen by eye ⏳ manual |
+| T-56 | `MoneyFormatterTest` | - | ✅ JVM |
+| T-57 | `ReportsMathTest`, `TransactionRepositoryTest` | empty state on screen | 🟡 empty-month math ✅ JVM; empty state on screen ⏳ device |
+| T-60 | - | airplane mode walkthrough | ⏳ manual |
+| T-61 | `PerformanceTest` (1,000 rows, each query under 1 s) | scrolling feels smooth | ⏳ device + manual |
+| T-62 | - | kill and relaunch | ⏳ manual |
+| T-63 | `./gradlew lint` | - | ✅ 0 errors, 19 warnings |
+| T-64 | chart `contentDescription` summaries | TalkBack pass | ⏳ manual |
+| T-65 | `ManifestTest` (no permissions, no backup, one exported activity) | - | ✅ JVM |
 
 Chart rendering is checked by the spoken summary and by eye, not by pixel comparison, as the
 strategy above states.
-

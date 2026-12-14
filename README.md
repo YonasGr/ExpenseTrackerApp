@@ -13,9 +13,14 @@ charts. Built with **Java and XML only** for a Mobile Application Development co
 | **Build** | Gradle via Android Studio (JDK 17 or 21) |
 | **Delivery** | Solo developer · 2 weeks · 4 milestones |
 
-> **Project status: M1 and M2 verified on a device; M3 (Core Features) code complete.**
+> **Project status: M1–M3 complete; M4 (Build, QA & Submission) nearly done.**
 > Accounts, income and expense CRUD with filters, categories, per-category budgets with warnings,
-> the Dashboard and the two Canvas charts exist. The M4 sweep (this stage) added the QA test suite, the release checklist and demo sample data. See [`docs/07-project-plan.md`](docs/07-project-plan.md).
+> the Dashboard and the two Canvas charts exist, plus demo sample data. On 2026-12-14 the JVM and
+> static release gate passed: `./gradlew test` 51/51, `./gradlew lint` 0 errors,
+> `./gradlew assembleDebug` builds `app-debug.apk`. Still open: `./gradlew connectedAndroidTest`
+> and the manual phone walkthrough (no emulator/AVD in this environment). See
+> [`docs/07-project-plan.md`](docs/07-project-plan.md) and
+> [`docs/08-release-checklist.md`](docs/08-release-checklist.md).
 
 ## Table of Contents
 
@@ -83,7 +88,7 @@ Every feature traces to a numbered requirement in
 |---|---|---|
 | Language | Java 8+ | No Kotlin anywhere in the project |
 | UI | XML layouts + Material Components | `MaterialButton`, `TextInputLayout`, `MaterialCardView`, `Chip`, `BottomNavigationView` |
-| Theme | `Theme.MaterialComponents.DayNight.NoActionBar` | Subclassed in `themes.xml` |
+| Theme | `Theme.MaterialComponents.Light.NoActionBar` | Light-only by design; subclassed in `themes.xml` |
 | Persistence | Room (`annotationProcessor`, SQLite) | `exportSchema = true`, explicit migrations only |
 | Async / state | `LiveData` + `ViewModel` | Screens refresh automatically after writes |
 | Auth | PBKDF2WithHmacSHA256, per-user salt | 210,000 iterations, 256-bit, `SecureRandom` salt |
@@ -322,13 +327,14 @@ go here rather than into an active milestone:
 5. Use short imperative commit subjects (`Add expense entry screen`), one logical change each,
    and state the affected module and how it was tested in the pull request.
 
-**Known open decision:** `FR-4.3` allows either blocking deletion of a category that has
-transactions *or* reassigning them to "Other". Pick one before implementing and update the
-requirement and its tests.
+**Resolved decision (FR-4.3):** a category that has transactions can be deleted; its
+transactions are reassigned to that type's seeded **"Other"** category first
+(`Repository.deleteCategory`). `CategoryRulesTest` and `TransactionRepositoryTest` cover the
+rule, and `02-requirements.md` records the chosen behaviour.
 
 ## Notes
 
 - No license file is present. Add one before distributing the project publicly.
 - The package ID `com.expensetracker` is provisional; update it if the instructor specifies one.
-- Paths above are the target structure; directories for later milestones (e.g. `data/entity`)
-  currently hold only a `package-info.java`.
+- The `data` package is fully populated (`entity/`, `dao/`, `model/`); only the thin
+  `package-info.java` markers remain, one per module.

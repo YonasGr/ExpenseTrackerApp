@@ -59,7 +59,7 @@ Priority uses MoSCoW: **M** = Must, **S** = Should, **C** = Could.
 |---|---|---|
 | FR-4.1 | The system shall seed default categories (expense: Food, Transport, Rent, Utilities, Health, Education, Other; income: Salary, Allowance, Gift, Freelance, Other) on first run. | M |
 | FR-4.2 | The system shall allow a user to create, rename, and delete custom categories. | S |
-| FR-4.3 | The system shall reject deletion of a category that has transactions, or reassign those transactions to "Other". | M |
+| FR-4.3 | The system shall reject deletion of a category that has transactions, or reassign those transactions to "Other". *(Chosen: reassign to the same type's "Other"; see `Repository.deleteCategory`.)* | M |
 | FR-4.4 | The system shall allow a user to set a monthly limit for each expense category. | M |
 | FR-4.5 | The system shall derive the overall monthly budget as the sum of category limits. | M |
 | FR-4.6 | The system shall display budget usage per category (spent vs. limit) for the selected month. | M |
