@@ -70,4 +70,12 @@ public class MonthPeriodTest {
     public void rejectsInvalidMonth() {
         MonthPeriod.of(2026, 13);
     }
+
+    @Test
+    public void endOfDayIsTheLastInstantOfThatDayAndNeverLeavesTheMonth() {
+        MonthPeriod november = MonthPeriod.of(2026, 11);
+        assertEquals(Dates.startOfDay(2026, 10, 15) - 1, november.endOfDay(14));
+        assertEquals(november.endMillis(), november.endOfDay(30));
+        assertEquals(november.endMillis(), november.endOfDay(31));
+    }
 }

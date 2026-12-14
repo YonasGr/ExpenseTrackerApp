@@ -118,4 +118,15 @@ public class DemoDataTest {
 
         assertEquals(before, db.transactionDao().countForUser(demoUserId));
     }
+
+    @Test
+    public void seedsRepeatingEntriesAndGoalsOnce() throws Exception {
+        repository.seedDemoDataIfEmpty();
+        PlanningRepository planning = new PlanningRepository(db);
+
+        assertEquals(2, LiveDataTestUtil.getValue(planning.observeRecurring(demoUserId)).size());
+        assertEquals(2, LiveDataTestUtil.getValue(planning.observeGoals(demoUserId)).size());
+        // This month is already in the sample, so nothing may be added on top of it.
+        assertEquals(0, planning.postDue(demoUserId, Dates.today()));
+    }
 }
