@@ -13,9 +13,9 @@ charts. Built with **Java and XML only** for a Mobile Application Development co
 | **Build** | Gradle via Android Studio (JDK 17 or 21) |
 | **Delivery** | Solo developer · 2 weeks · 4 milestones |
 
-> **Project status: M1 done and verified on a device; M2 (DB & Auth) code complete.**
-> Room schema v1, local accounts (register, sign in, session, profile, password change, sign out)
-> and the demo account exist. Transaction and category CRUD, budgets and charts arrive in M3. See [`docs/07-project-plan.md`](docs/07-project-plan.md).
+> **Project status: M1 and M2 verified on a device; M3 (Core Features) code complete.**
+> Accounts, income and expense CRUD with filters, categories, per-category budgets with warnings,
+> the Dashboard and the two Canvas charts exist. Validation sweep, polish and the demo build are M4. See [`docs/07-project-plan.md`](docs/07-project-plan.md).
 
 ## Table of Contents
 
@@ -144,12 +144,11 @@ ExpenseTrackerApp/
 │       │   ├── java/com/expensetracker/
 │       │   │   ├── ExpensetrackerApp.java
 │       │   │   ├── auth/          Login, register, profile, session, hashing
-│       │   │   ├── income/        Income CRUD and list
-│       │   │   ├── expense/       Expense CRUD and list
+│       │   │   ├── transaction/   Income and expense list + form (one set, switched by type)
 │       │   │   ├── budget/        Categories, limits, budget overview
-│       │   │   ├── reports/       Totals, charts, reports
-│       │   │   ├── data/          entity/ · dao/ · AppDatabase, Repository
-│       │   │   └── ui/            BaseActivity, MoneyFormatter, custom views
+│       │   │   ├── reports/       Dashboard, reports, Canvas charts
+│       │   │   ├── data/          entity/ · dao/ · model/ · AppDatabase, Repository
+│       │   │   └── ui/            BaseActivity, MoneyFormatter, MonthPeriod, custom views
 │       │   └── res/
 │       │       ├── layout/        activity_login.xml, item_transaction.xml, ...
 │       │       ├── values/        strings.xml, colors.xml, themes.xml, dimens.xml
@@ -234,7 +233,7 @@ screen to load the seeded test account.
 ## Data Model
 
 Four tables in `expense_tracker.db` (schema version 1). Money is `DOUBLE` in ETB; dates are
-epoch millis converted by `Converters`.
+epoch millis (no type converters needed).
 
 | Table | Purpose | Key constraints |
 |---|---|---|

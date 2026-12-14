@@ -1,8 +1,8 @@
 # 04 — Data Model
 
 All data lives in a single on-device Room database (`expense_tracker.db`, version 1). Money is
-stored as `DOUBLE` in ETB; dates are stored as epoch milliseconds (`Long`) and converted at the
-boundary by `Converters`.
+stored as `DOUBLE` in ETB; dates are stored as epoch milliseconds (`Long`), the instant of local
+midnight for a transaction date, and are formatted only at the UI boundary.
 
 ## 1. Entity–Relationship Diagram
 
@@ -138,15 +138,26 @@ Overall budget is always computed, never stored, so it cannot drift from the per
 | | `updateTransaction(Transaction)` | `int` |
 | | `deleteTransaction(Transaction)` | `void` |
 | | `transactionsByPeriod(userId, start, end)` | `LiveData<List<TransactionWithCategory>>` |
-| | `totalsByType(userId, start, end)` | `List<TypeTotal>` |
-| | `expenseTotalsByCategory(userId, start, end)` | `List<CategoryTotal>` |
+| | `observeTotals(userId, start, end)` | `LiveData<List<TypeTotal>>` |
+| | `observeExpenseByCategory(userId, start, end)` | `LiveData<List<CategoryTotal>>` (every expense category, zeros included) |
+| | `observeDaily(userId, start, end)` | `LiveData<List<DayTypeTotal>>` |
+| | `observeRecent(userId, start, end, limit)` | `LiveData<List<TransactionWithCategory>>` |
+| | `expenseSum(userId, categoryId, start, end)` | `double` (budget warning check) |
+| | `reassignCategory(fromId, toId)` | `int` rows |
 | `BudgetDao` | `upsertBudget(Budget)` | `long` |
 | | `budgetsForMonth(userId, yearMonth)` | `LiveData<List<BudgetWithSpent>>` |
 | | `budgetFor(userId, categoryId, yearMonth)` | `Budget?` |
 | | `deleteBudget(Budget)` | `void` |
 
-Aggregation queries return projection POJOs (`TypeTotal`, `CategoryTotal`, `BudgetWithSpent`)
-rather than entities, so the UI never sums rows in a loop.
+Aggregation queries return projection POJOs (`TypeTotal`, `CategoryTotal`, `DayTypeTotal`,
+`BudgetWithSpent`) in `data/model`, rather than entities, so the UI never sums rows in a loop.
+Summary queries return `LiveData` so every screen refreshes when data changes (AD-4). Method
+names in the implementation differ slightly from the sketch above (`observe*` for LiveData).
+
+> **Category rules as implemented.** `Other` (the default fallback) can be neither renamed nor
+> deleted, so the reassignment target is always unambiguous. Names are unique per type ignoring
+> case. Overall budget = the sum of the month's category limits; its "spent" counts only
+> categories that have a limit.
 
 ## 5. Seeded Default Data
 

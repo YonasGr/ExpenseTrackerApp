@@ -38,7 +38,7 @@ and no network dependency; the Room database is the single source of truth.
 | Expense | `expense` | Expense CRUD, expense list, expense filters |
 | Budget & Category | `budget` | Category CRUD, seeded defaults, per-category monthly limits |
 | Reports & Summary | `reports` | Period selection, totals, Canvas charts, budget progress |
-| Data | `data` | Room entities, DAOs, database, converters |
+| Data | `data` | Room entities, DAOs, projections, database, repository |
 | Shared UI | `ui` | Base activity, custom views, adapters, currency helper |
 
 ## 3. Package Layout
@@ -47,17 +47,24 @@ and no network dependency; the Room database is the single source of truth.
 com.expensetracker/
 ├── ExpensetrackerApp.java        Application subclass; builds the Room database
 ├── auth/       LoginActivity, RegisterActivity, ProfileActivity, SessionManager, PasswordHasher
-├── income/     IncomeActivity, IncomeFormActivity, IncomeAdapter, IncomeViewModel
-├── expense/    ExpenseActivity, ExpenseFormActivity, ExpenseAdapter, ExpenseViewModel
-├── budget/     BudgetActivity, BudgetEditorActivity, CategoryActivity, BudgetViewModel
-├── reports/    ReportsActivity, CategoryBarChartView, TrendChartView, ReportsViewModel
+├── transaction/ TransactionListActivity, TransactionFormActivity, TransactionAdapter, view models
+│                (one list and one form serve both income and expense, switched by type)
+├── budget/     BudgetActivity, CategoryActivity, adapters, CategoryViewModel, BudgetMath, CategoryRules
+├── reports/    DashboardActivity, ReportsActivity, SummaryViewModel, CategoryBarChartView,
+│               TrendChartView, PeriodTotals, TrendBuilder
 ├── data/
 │   ├── entity/      User, Category, Transaction, Budget
 │   ├── dao/         UserDao, CategoryDao, TransactionDao, BudgetDao
-│   ├── AppDatabase.java, Converters.java
+│   ├── model/       EntryType and query projections (TypeTotal, CategoryTotal, BudgetWithSpent, ...)
+│   ├── AppDatabase.java
 │   └── Repository.java
-└── ui/         BaseActivity, MoneyFormatter, EmptyStateView, DatePickerFragment
+└── ui/         BaseActivity, BaseViewModel, MoneyFormatter, AmountParser, MonthPeriod,
+                MonthSelectorView, InputDialog, LiveDataUtil, Navigator
 ```
+
+> Dates are stored as plain `Long` epoch millis, so no `Room` type converters are needed. A
+> single transaction list/form replaced the separate income and expense packages because the two
+> differ only by type (see `docs/05-ui-design.md`).
 
 ## 4. Key Design Decisions
 
@@ -98,7 +105,7 @@ sequenceDiagram
 ```mermaid
 sequenceDiagram
     participant U as User
-    participant F as ExpenseFormActivity
+    participant F as TransactionFormActivity
     participant VM as ExpenseViewModel
     participant R as Repository
     participant DB as Room

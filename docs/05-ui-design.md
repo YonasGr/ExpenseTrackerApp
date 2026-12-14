@@ -16,10 +16,10 @@
 | S2 | Login | `LoginActivity` | Email/password sign-in, demo prefill | FR-1.5, FR-1.6, FR-1.11 |
 | S3 | Register | `RegisterActivity` | Create an account | FR-1.1–FR-1.4 |
 | S4 | Dashboard | `DashboardActivity` | Month totals, balance, recent transactions | FR-5.1, FR-5.2 |
-| S5 | Transaction list | `TransactionListFragment` | Income/expense tabs, filters | FR-2.5, FR-2.6, FR-3.5, FR-3.6 |
+| S5 | Transaction list | `TransactionListActivity` | Income/expense tabs, filters | FR-2.5, FR-2.6, FR-3.5, FR-3.6 |
 | S6 | Add/Edit transaction | `TransactionFormActivity` | Create or update a transaction | FR-2.1, FR-2.2, FR-3.1, FR-3.2 |
 | S7 | Budget overview | `BudgetActivity` | Per-category limits and usage | FR-4.5–FR-4.8 |
-| S8 | Budget editor | `BudgetEditorActivity` | Set a monthly limit for one category | FR-4.4 |
+| S8 | Budget editor | dialog in `BudgetActivity` | Set or clear a monthly limit for one category | FR-4.4 |
 | S9 | Category manager | `CategoryActivity` | Create, rename, delete categories | FR-4.1–FR-4.3 |
 | S10 | Reports | `ReportsActivity` | Charts and period summary | FR-5.3–FR-5.6 |
 | S11 | Profile | `ProfileActivity` | Edit name/email, change password, sign out | FR-1.8–FR-1.10 |

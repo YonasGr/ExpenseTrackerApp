@@ -17,8 +17,8 @@ app/src/androidTest/java/               Instrumented tests (emulator/device)
 app/build.gradle                        Module dependencies and SDK versions
 ```
 
-Organize Java code by module matching the system modules: `auth`, `income`, `expense`,
-`budget`, `reports`, plus `data` (models, SQLite/`SQLiteOpenHelper` or Room) and `ui`.
+Organize Java code by module matching the system modules: `auth`, `transaction` (income and
+expense share one list and form), `budget`, `reports`, plus `data` (Room) and `ui`.
 
 ## Build, Test, and Development Commands
 
@@ -41,8 +41,8 @@ IDs likewise (`btn_save`, `tv_balance`). Put all user-visible text in `strings.x
 ## Testing Guidelines
 
 Use JUnit for unit tests (models, validation, total/balance calculations) and Espresso for UI
-flows. Mirror the class under test: `ExpenseValidatorTest` tests `ExpenseValidator`. Cover
-CRUD for income/expense, category assignment, and summary/balance math.
+flows. Mirror the class under test: `AmountParserTest` tests `AmountParser`. Cover
+CRUD for income/expense, category assignment, budget rules, and summary/balance math.
 
 ## Commit & Pull Request Guidelines
 
