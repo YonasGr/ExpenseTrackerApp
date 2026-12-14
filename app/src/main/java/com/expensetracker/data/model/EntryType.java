@@ -6,6 +6,9 @@ public final class EntryType {
     public static final String INCOME = "INCOME";
     public static final String EXPENSE = "EXPENSE";
 
+    /** In filters only: income and expenses together. Never stored. */
+    public static final String ALL = "";
+
     private EntryType() {
     }
 }

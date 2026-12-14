@@ -3,6 +3,8 @@ package com.expensetracker.reports;
 import android.content.Context;
 import android.graphics.Canvas;
 import android.graphics.Paint;
+import android.graphics.Path;
+import android.graphics.RectF;
 import android.text.TextPaint;
 import android.text.TextUtils;
 import android.util.AttributeSet;
@@ -13,7 +15,6 @@ import androidx.core.content.ContextCompat;
 
 import com.expensetracker.R;
 import com.expensetracker.data.model.CategoryTotal;
-import com.expensetracker.ui.Colors;
 import com.expensetracker.ui.MoneyFormatter;
 import com.expensetracker.ui.Px;
 
@@ -23,8 +24,9 @@ import java.util.List;
 
 /**
  * Vertical bar chart of spending per category, drawn directly on a {@link Canvas} (FR-5.3). One
- * bar per category in its own color, the amount above the bar and the name below it. A category
- * with no spending keeps its slot with no bar, so the chart always shows every category.
+ * rounded bar per category with the amount above it and the name below it. The biggest category is
+ * striped and its amount sits in a bubble. A category with no spending keeps its slot with no bar,
+ * so the chart always shows every category.
  */
 public class CategoryBarChartView extends View {
 
@@ -34,8 +36,16 @@ public class CategoryBarChartView extends View {
     private final Paint axisPaint = new Paint();
     private final TextPaint labelPaint = new TextPaint(Paint.ANTI_ALIAS_FLAG);
     private final TextPaint valuePaint = new TextPaint(Paint.ANTI_ALIAS_FLAG);
+    private final Paint hatchPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+    private final RectF bar = new RectF();
+    private final RectF bubble = new RectF();
+    private final Path barShape = new Path();
     private final float padding;
     private final float valueGap;
+    private final float cornerRadius;
+    private final float hatchStep;
+    private final int barColor;
+    private final int topColor;
 
     private List<CategoryTotal> data = Collections.emptyList();
 
@@ -44,15 +54,24 @@ public class CategoryBarChartView extends View {
         padding = Px.dp(context, 8);
         valueGap = Px.dp(context, 4);
 
-        axisPaint.setColor(ContextCompat.getColor(context, R.color.on_surface_variant));
+        cornerRadius = Px.dp(context, 10);
+        hatchStep = Px.dp(context, 7);
+        barColor = ContextCompat.getColor(context, R.color.chart_bar);
+        topColor = ContextCompat.getColor(context, R.color.warm_light);
+
+        hatchPaint.setColor(ContextCompat.getColor(context, R.color.warm_deep));
+        hatchPaint.setStyle(Paint.Style.STROKE);
+        hatchPaint.setStrokeWidth(Px.dp(context, 2));
+
+        axisPaint.setColor(ContextCompat.getColor(context, R.color.track));
         axisPaint.setStrokeWidth(Px.dp(context, 1));
 
         labelPaint.setColor(ContextCompat.getColor(context, R.color.on_surface_variant));
-        labelPaint.setTextSize(Px.sp(context, 11));
+        labelPaint.setTextSize(Px.sp(context, 10));
         labelPaint.setTextAlign(Paint.Align.CENTER);
 
         valuePaint.setColor(ContextCompat.getColor(context, R.color.on_surface));
-        valuePaint.setTextSize(Px.sp(context, 10));
+        valuePaint.setTextSize(Px.sp(context, 11));
         valuePaint.setTextAlign(Paint.Align.CENTER);
     }
 
@@ -86,15 +105,20 @@ public class CategoryBarChartView extends View {
             return;
         }
 
-        float left = padding;
-        float right = getWidth() - padding;
-        float top = padding + valuePaint.getFontSpacing();
+        float left = 0;
+        float right = getWidth();
+        // Room above the tallest bar for its bubble.
+        float top = valuePaint.getFontSpacing() + padding * 2;
         float baseline = getHeight() - padding - (labelPaint.descent() - labelPaint.ascent());
         float plotHeight = baseline - top;
 
         double max = 0;
-        for (CategoryTotal category : data) {
-            max = Math.max(max, category.total);
+        int topIndex = 0;
+        for (int i = 0; i < count; i++) {
+            if (data.get(i).total > max) {
+                max = data.get(i).total;
+                topIndex = i;
+            }
         }
 
         float slot = (right - left) / count;
@@ -103,21 +127,55 @@ public class CategoryBarChartView extends View {
 
         for (int i = 0; i < count; i++) {
             CategoryTotal category = data.get(i);
-            float slotLeft = left + slot * i;
-            float centerX = slotLeft + slot / 2f;
+            float centerX = left + slot * i + slot / 2f;
             float barHeight = max > 0 ? (float) (category.total / max * plotHeight) : 0f;
 
             if (barHeight > 0) {
-                float barLeft = slotLeft + (slot - barWidth) / 2f;
-                barPaint.setColor(Colors.parse(category.colorHex));
-                canvas.drawRect(barLeft, baseline - barHeight, barLeft + barWidth, baseline, barPaint);
-                canvas.drawText(MoneyFormatter.formatCompact(category.total),
-                        centerX, baseline - barHeight - valueGap, valuePaint);
+                bar.set(centerX - barWidth / 2f, baseline - barHeight,
+                        centerX + barWidth / 2f, baseline);
+                boolean isTop = i == topIndex;
+                drawBar(canvas, isTop);
+                drawValue(canvas, MoneyFormatter.formatCompact(category.total), centerX, isTop);
             }
 
             CharSequence name = TextUtils.ellipsize(
-                    category.name, labelPaint, slot - valueGap, TextUtils.TruncateAt.END);
-            canvas.drawText(name.toString(), centerX, baseline - labelPaint.ascent() + valueGap, labelPaint);
+                    category.name, labelPaint, slot - valueGap / 2f, TextUtils.TruncateAt.END);
+            canvas.drawText(name.toString(), centerX,
+                    baseline - labelPaint.ascent() + valueGap, labelPaint);
         }
+    }
+
+    private void drawBar(Canvas canvas, boolean isTop) {
+        float radius = Math.min(cornerRadius, bar.height() / 2f);
+        barPaint.setColor(isTop ? topColor : barColor);
+        canvas.drawRoundRect(bar, radius, radius, barPaint);
+        if (!isTop) {
+            return;
+        }
+        barShape.reset();
+        barShape.addRoundRect(bar, radius, radius, Path.Direction.CW);
+        canvas.save();
+        canvas.clipPath(barShape);
+        for (float y = bar.top; y < bar.bottom + bar.width(); y += hatchStep) {
+            canvas.drawLine(bar.left, y, bar.right, y - bar.width(), hatchPaint);
+        }
+        canvas.restore();
+    }
+
+    private void drawValue(Canvas canvas, String text, float centerX, boolean isTop) {
+        float textY = bar.top - valueGap - valuePaint.descent();
+        if (isTop) {
+            textY -= valueGap;
+            float halfWidth = valuePaint.measureText(text) / 2f + padding;
+            bubble.set(centerX - halfWidth, textY + valuePaint.ascent() - valueGap / 2f,
+                    centerX + halfWidth, textY + valuePaint.descent() + valueGap / 2f);
+            // Keep the bubble inside the view when the first or last bar is the biggest.
+            float shift = Math.max(0, -bubble.left) - Math.max(0, bubble.right - getWidth());
+            bubble.offset(shift, 0);
+            centerX += shift;
+            barPaint.setColor(hatchPaint.getColor());
+            canvas.drawRoundRect(bubble, bubble.height() / 2f, bubble.height() / 2f, barPaint);
+        }
+        canvas.drawText(text, centerX, textY, valuePaint);
     }
 }

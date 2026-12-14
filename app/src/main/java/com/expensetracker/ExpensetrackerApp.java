@@ -6,7 +6,9 @@ import android.util.Log;
 
 import com.expensetracker.auth.SessionManager;
 import com.expensetracker.data.AppDatabase;
+import com.expensetracker.data.PlanningRepository;
 import com.expensetracker.data.Repository;
+import com.expensetracker.ui.Dates;
 
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
@@ -18,6 +20,7 @@ public class ExpensetrackerApp extends Application {
 
     private ExecutorService ioExecutor;
     private Repository repository;
+    private PlanningRepository planningRepository;
     private SessionManager sessionManager;
 
     @Override
@@ -25,6 +28,7 @@ public class ExpensetrackerApp extends Application {
         super.onCreate();
         ioExecutor = Executors.newFixedThreadPool(2);
         repository = new Repository(AppDatabase.getInstance(this));
+        planningRepository = new PlanningRepository(AppDatabase.getInstance(this));
         sessionManager = new SessionManager(this);
 
         ioExecutor.execute(() -> {
@@ -48,6 +52,22 @@ public class ExpensetrackerApp extends Application {
 
     public Repository getRepository() {
         return repository;
+    }
+
+    public PlanningRepository getPlanningRepository() {
+        return planningRepository;
+    }
+
+    /** Adds the signed-in user's recurring entries that have fallen due (FR-6.2). */
+    public void postDueEntries() {
+        long userId = sessionManager.getUserId();
+        ioExecutor.execute(() -> {
+            try {
+                planningRepository.postDue(userId, Dates.today());
+            } catch (RuntimeException e) {
+                Log.w(TAG, "Could not add recurring entries", e);
+            }
+        });
     }
 
     public SessionManager getSessionManager() {

@@ -53,6 +53,16 @@ public abstract class BaseActivity extends AppCompatActivity {
         });
     }
 
+    /** Coming back to any screen is the moment recurring entries are brought up to date. */
+    @Override
+    protected void onStart() {
+        super.onStart();
+        ExpensetrackerApp app = ExpensetrackerApp.from(this);
+        if (app.getSessionManager().isSignedIn()) {
+            app.postDueEntries();
+        }
+    }
+
     @Override
     protected void onResume() {
         super.onResume();

@@ -9,9 +9,9 @@ survives app restarts, and that the app functions with no network connection.
 
 | Level | Tool | Runs on | Scope |
 |---|---|---|---|
-| Unit | JUnit 4 | JVM, no device | Validators, `MoneyFormatter`, `PasswordHasher`, date/period math, summary arithmetic |
-| Instrumented (DAO) | JUnit + Room in-memory | Emulator/device | Insert/update/delete, aggregations, constraints, cascades |
-| UI | Espresso | Emulator/device | Sign-in, registration, transaction CRUD, budget flow, report rendering |
+| Unit | JUnit 4 | JVM, no device | Validators, `MoneyFormatter`, `PasswordHasher`, date/period math, summary arithmetic, due dates, sorting, CSV output |
+| Instrumented (DAO) | JUnit + Room in-memory | Emulator/device | Insert/update/delete, aggregations, constraints, cascades, search, repeating entries, schema upgrade |
+| UI | Espresso | Emulator/device | Sign-in, registration, category creation, search, duplicate, repeat, goals |
 | Static | Android Lint | Gradle | Style violations, missing content descriptions, unused resources |
 
 Room DAO tests use an in-memory database to stay fast and avoid touching real user data.
@@ -58,20 +58,26 @@ covered where practical. NFRs verified manually where automation is impractical 
 | T-28 | Expense form category list | Only expense categories shown | FR-3.4 |
 | T-29 | Filter by month and category | Only matching rows | FR-2.6, FR-3.6 |
 | T-30 | Cancel delete confirmation | Row remains | FR-3.7 |
+| T-31 | Search by note, category, and amount; search text containing `%` or `_` | Matches from every month; wildcards treated as plain text | FR-3.8 |
+| T-32 | Undo a deletion | The same transaction is back, unchanged | FR-3.9 |
+| T-33 | Sort by newest, oldest, highest, lowest | Order correct; equal entries stay newest first | FR-3.10 |
+| T-34 | Line above the list | Number of entries and signed total match the rows shown | FR-3.10 |
+| T-35 | "All" tab and Duplicate | Both types listed together; a copy is a second entry dated today | FR-2.5, FR-3.5, FR-3.11 |
 
 ### 3.3 Budget and Categories (Module 4)
 
 | ID | Case | Expected | Traces |
 |---|---|---|---|
 | T-40 | First launch seeds categories | 7 expense + 5 income categories | FR-4.1 |
-| T-41 | Create and rename custom category | Visible with new name | FR-4.2 |
-| T-42 | Delete category that has transactions | Blocked or reassigned to Other | FR-4.3 |
+| T-41 | Create a custom category with an icon, then edit it | Visible with the new name and icon; duplicate names rejected | FR-4.2, FR-4.9 |
+| T-42 | Delete, inspect, or move a category that has transactions | Delete reassigns to Other; usage counts every month; a move needs a category of the same type | FR-4.3, FR-4.10, FR-4.11 |
 | T-43 | Set monthly limit for a category | Limit stored per `YYYY-MM` | FR-4.4 |
 | T-44 | Overall budget | Equals sum of category limits | FR-4.5 |
 | T-45 | Usage indicator | `spent / limit` matches transactions | FR-4.6 |
 | T-46 | Spend above limit | Category flagged over budget | FR-4.7 |
 | T-47 | Add expense crossing limit | Warning shown, save still possible | FR-4.8 |
 | T-48 | Two limits for same category/month | Only one row (unique index) | FR-4.4 |
+| T-49 | Copy last month's limits | Gaps filled, existing limits kept, number copied reported | FR-4.12 |
 
 ### 3.4 Reports (Module 5)
 
@@ -85,8 +91,22 @@ covered where practical. NFRs verified manually where automation is impractical 
 | T-55 | Highest spending category | Correct category named | FR-5.6 |
 | T-56 | ETB formatting | `1250.5` → `ETB 1,250.50` | FR-5.7 |
 | T-57 | Empty month | Empty state, no crash | FR-5.8 |
+| T-58 | Export to CSV | One month or everything, oldest first; commas, quotes, emoji, and formula-like notes survive | FR-5.10 |
+| T-59 | Comparison with last month | Higher, lower, or about the same; hidden when last month had no spending | FR-5.9 |
 
-### 3.5 Non-Functional
+### 3.5 Planning (Module 6)
+
+| ID | Case | Expected | Traces |
+|---|---|---|---|
+| T-80 | Due dates for each frequency | Correct across month lengths, leap years, and the 31st | FR-6.1 |
+| T-81 | Start a repeating entry in the past | Every date up to today is added once | FR-6.1, FR-6.2 |
+| T-82 | Start one in the future, then open the app twice on the due date | Nothing before the date, exactly one entry after | FR-6.2 |
+| T-83 | Pause, resume, change amount, stop | Missed dates skipped; earlier entries keep their amount and stay | FR-6.3 |
+| T-84 | Goal progress | Percentage, remaining amount, and "reached" correct to the cent | FR-6.4 |
+| T-85 | Create, edit, fund, and delete a goal | Saved amount adds up exactly and never goes below zero | FR-6.4, FR-6.5 |
+| T-86 | Delete a category used by a repeating entry; rules of two users | Entry moves to Other; another user's rules are untouched | FR-4.3, FR-6.2 |
+
+### 3.6 Non-Functional
 
 | ID | Case | Expected | Traces |
 |---|---|---|---|
@@ -96,6 +116,7 @@ covered where practical. NFRs verified manually where automation is impractical 
 | T-63 | Lint scan | No errors | NFR-7, NFR-9 |
 | T-64 | TalkBack on icon buttons | Descriptions announced | NFR-6 |
 | T-65 | Manifest check | No `INTERNET` permission | NFR-1, NFR-3 |
+| T-66 | Update from database version 1 | Every row kept, built-in categories get their icon | NFR-4 |
 
 ## 4. Traceability Matrix
 
@@ -106,18 +127,21 @@ covered where practical. NFRs verified manually where automation is impractical 
 | FR-1.8–FR-1.10 | T-13, T-14, T-15 |
 | FR-2.1–FR-2.7 | T-20, T-21, T-22, T-23, T-24, T-29 |
 | FR-3.1–FR-3.7 | T-25, T-26, T-27, T-28, T-29, T-30 |
-| FR-4.1–FR-4.8 | T-40 … T-48 |
-| FR-5.1–FR-5.8 | T-50 … T-57 |
+| FR-3.8–FR-3.11 | T-31, T-32, T-33, T-34, T-35 |
+| FR-4.1–FR-4.12 | T-40 … T-49 |
+| FR-5.1–FR-5.10 | T-50 … T-59 |
+| FR-6.1–FR-6.5 | T-80 … T-86 |
 | NFR-1, NFR-3 | T-60, T-65 |
 | NFR-2 | T-61 |
-| NFR-4 | T-62 |
+| NFR-4 | T-62, T-66 |
 | NFR-6, NFR-7, NFR-9 | T-63, T-64 |
 
 ## 5. Test Data
 
 - **Demo account:** `demo@expensetracker.et` with a known seeded password, used by T-12.
 - **Seed set:** one month of transactions spanning all expense categories, including one category
-  deliberately over budget and one untouched category to exercise the empty-bar case.
+  deliberately over budget and one untouched category to exercise the empty-bar case, plus two
+  repeating entries that start next month and two goals, one of them reached.
 - **Edge values:** `0.01`, `999999.99`, a note with emoji, a transaction dated the last day of
   the month, and a transaction dated the first day of the month (boundary inclusion).
 
@@ -135,38 +159,46 @@ Every test case is covered by an automated test, a manual step, or both. A case 
 only when its **Result** is recorded. Commands: `./gradlew test` (JVM),
 `./gradlew connectedAndroidTest` (device/emulator), `./gradlew lint`.
 
-**Legend:** ✅ pass · 🟡 partly verified (JVM logic green; the device/manual half is still open) ·
-⏳ pending (needs a device or a manual pass). Device rows are blocked in the current environment:
-no emulator/AVD is installed and `/dev/kvm` is absent, so `connectedAndroidTest` and the manual
-checklist (`08-release-checklist.md` §2) must be run from Android Studio or a physical phone.
+**Legend:** ✅ pass · 🟡 partly verified (the rest is named in the row) · ⏳ pending.
 
-**Run of 2026-12-14 (JVM + static only):** `./gradlew test` → **51 tests, 0 failures**;
-`./gradlew lint` → **0 errors, 19 warnings**; `./gradlew assembleDebug` and
-`./gradlew assembleDebugAndroidTest` → **BUILD SUCCESSFUL** (instrumented sources compile).
+**Run of 2026-12-14:** `./gradlew test` → **68 tests, 0 failures**; device suite on an Android
+emulator (API 37, 1080 × 2400) → **71 tests, 0 failures**; `./gradlew lint` → **0 errors, 35
+warnings**; `./gradlew assembleDebug` → **BUILD SUCCESSFUL**. "Emulator" below means the step was
+also carried out on screen on that emulator. Nothing has been run on a physical phone or on the
+oldest supported version (API 24) yet.
 
-| Cases | Automated by | Manual (see `08-release-checklist.md`) | Result |
+| Cases | Automated by | On screen | Result |
 |---|---|---|---|
-| T-01, T-02, T-06, T-07 | `AuthRepositoryTest` (device); `PasswordHasherTest` (JVM) | - | 🟡 JVM hashing green; repository rows ⏳ device |
-| T-03, T-04, T-05 | `AuthValidatorTest` (rules), `AuthScreensTest` (inline errors on screen) | - | 🟡 rules ✅ JVM; inline errors ⏳ device |
-| T-08, T-12 | `AuthScreensTest`, `AuthRepositoryTest` | - | ⏳ device |
-| T-09, T-10 | `AuthRepositoryTest`, `AuthScreensTest` (unknown email) | wrong password on screen | ⏳ device + manual |
-| T-11, T-15 | - | relaunch signed in; Back after sign-out | ⏳ manual |
-| T-13, T-14 | `AuthRepositoryTest` | name shown on Dashboard | ⏳ device + manual |
-| T-20 to T-22, T-25, T-26, T-30 | `TransactionRepositoryTest` (save, edit, delete, order) | confirm dialogs, swipe | ⏳ device + manual |
-| T-23, T-27 | `AmountParserTest` | inline error on the form | 🟡 rules ✅ JVM; inline errors ⏳ device |
-| T-24, T-28 | `TransactionRepositoryTest` (type/category mismatch rejected) | form lists only matching categories | ⏳ device + manual |
-| T-29 | `TransactionRepositoryTest` (month, category, boundary days) | filter UI | ⏳ device + manual |
-| T-40 to T-42 | `TransactionRepositoryTest`, `CategoryRulesTest` | category screen | 🟡 rules ✅ JVM; delete/reassign ⏳ device |
-| T-43 to T-48 | `TransactionRepositoryTest`, `BudgetMathTest`, `DemoDataTest` | warning dialog | 🟡 budget math ✅ JVM; storage + warning ⏳ device |
-| T-50 to T-55 | `TransactionRepositoryTest`, `ReportsMathTest`, `ChartScaleTest`, `DemoDataTest` | charts look right | 🟡 math + scale ✅ JVM; charts seen by eye ⏳ manual |
-| T-56 | `MoneyFormatterTest` | - | ✅ JVM |
-| T-57 | `ReportsMathTest`, `TransactionRepositoryTest` | empty state on screen | 🟡 empty-month math ✅ JVM; empty state on screen ⏳ device |
-| T-60 | - | airplane mode walkthrough | ⏳ manual |
-| T-61 | `PerformanceTest` (1,000 rows, each query under 1 s) | scrolling feels smooth | ⏳ device + manual |
-| T-62 | - | kill and relaunch | ⏳ manual |
-| T-63 | `./gradlew lint` | - | ✅ 0 errors, 19 warnings |
-| T-64 | chart `contentDescription` summaries | TalkBack pass | ⏳ manual |
-| T-65 | `ManifestTest` (no permissions, no backup, one exported activity) | - | ✅ JVM |
+| T-01, T-02, T-06, T-07 | `AuthRepositoryTest`, `PasswordHasherTest` | registering, emulator | ✅ |
+| T-03, T-04, T-05 | `AuthValidatorTest`, `AuthScreensTest` | - | ✅ |
+| T-08, T-12 | `AuthScreensTest`, `AuthRepositoryTest` | emulator | ✅ |
+| T-09, T-10 | `AuthRepositoryTest`, `AuthScreensTest` (unknown email) | - | ✅ |
+| T-11, T-15 | - | emulator | ✅ |
+| T-13, T-14 | `AuthRepositoryTest` | name shown on Dashboard after an edit | 🟡 on-screen step ⏳ |
+| T-20 to T-22, T-25, T-26, T-30 | `TransactionRepositoryTest`, `FeatureScreensTest` | swipe, cancel, delete, emulator | ✅ |
+| T-23, T-27 | `AmountParserTest` | `0` and `1.005` rejected on the form, emulator | ✅ |
+| T-24, T-28 | `TransactionRepositoryTest` | - | ✅ |
+| T-29 | `TransactionRepositoryTest` (month, category, boundary days) | - | ✅ |
+| T-31, T-32, T-35 | `TransactionRepositoryTest`, `FeatureScreensTest` | search, undo, duplicate, emulator | ✅ |
+| T-33, T-34 | `TransactionSortTest` | emulator | ✅ |
+| T-40 to T-42 | `TransactionRepositoryTest`, `CategoryRulesTest`, `FeatureScreensTest` | category screen, emulator | ✅ |
+| T-43 to T-48 | `TransactionRepositoryTest`, `BudgetMathTest`, `DemoDataTest` | warning dialog, emulator | ✅ |
+| T-49 | `TransactionRepositoryTest` | 5 limits copied into an empty month, emulator | ✅ |
+| T-50 to T-55 | `TransactionRepositoryTest`, `ReportsMathTest`, `ChartScaleTest`, `DemoDataTest` | charts, emulator | ✅ |
+| T-56 | `MoneyFormatterTest` | - | ✅ |
+| T-57 | `ReportsMathTest`, `TransactionRepositoryTest` | empty states of a new account, emulator | ✅ |
+| T-58 | `CsvWriterTest`, `TransactionRepositoryTest` | file saved through the picker and read back, emulator | ✅ |
+| T-59 | `SpendingComparisonTest`, `MonthPeriodTest` | emulator | ✅ |
+| T-60 | `ManifestTest` (no network permission) | signing in, the list, the form, the budget warning and signing out in airplane mode, emulator | ✅ |
+| T-61 | `PerformanceTest` (1,000 rows, each query under 1 s) | scrolling on a phone | 🟡 scrolling ⏳ |
+| T-62 | - | force-stop and relaunch, emulator | ✅ |
+| T-63 | `./gradlew lint` | - | ✅ 0 errors, 35 warnings |
+| T-64 | chart `contentDescription` summaries | TalkBack pass on a phone | ⏳ |
+| T-65 | `ManifestTest` (no permissions, no backup, one exported activity) | - | ✅ |
+| T-66 | `MigrationTest` | older build updated in place with its data, emulator | ✅ |
+| T-80 | `RecurrenceTest` | - | ✅ |
+| T-81 to T-83, T-86 | `PlanningRepositoryTest`, `FeatureScreensTest` (repeat from the form) | - | ✅ |
+| T-84, T-85 | `GoalMathTest`, `PlanningRepositoryTest`, `FeatureScreensTest` | goal screen, emulator | ✅ |
 
 Chart rendering is checked by the spoken summary and by eye, not by pixel comparison, as the
 strategy above states.

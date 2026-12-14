@@ -2,6 +2,8 @@ package com.expensetracker.data;
 
 import com.expensetracker.data.entity.Budget;
 import com.expensetracker.data.entity.Category;
+import com.expensetracker.data.entity.Goal;
+import com.expensetracker.data.entity.RecurringRule;
 import com.expensetracker.data.entity.Transaction;
 import com.expensetracker.data.model.EntryType;
 import com.expensetracker.ui.Dates;
@@ -57,7 +59,10 @@ final class DemoData {
     private DemoData() {
     }
 
-    /** Inserts the sample month, last month, and this month's budgets in one transaction. */
+    /**
+     * Inserts the sample month, last month, this month's budgets, two recurring
+     * entries and two goals in one transaction.
+     */
     static void seed(AppDatabase db, long userId, MonthPeriod thisMonth, int todayDayOfMonth) {
         db.runInTransaction(() -> {
             insert(db, userId, thisMonth, THIS_MONTH, todayDayOfMonth);
@@ -70,7 +75,40 @@ final class DemoData {
                 budget.limitAmount = (Double) limit[1];
                 db.budgetDao().upsert(budget);
             }
+            if (db.recurringDao().countForUser(userId) == 0) {
+                recurring(db, userId, thisMonth, I, "Salary", 12000.0, "Monthly salary");
+                recurring(db, userId, thisMonth, E, "Rent", 3500.0, "Room rent");
+            }
+            if (db.goalDao().countForUser(userId) == 0) {
+                goal(db, userId, "New laptop", 30000.0, 11500.0);
+                goal(db, userId, "Emergency fund", 10000.0, 10000.0);
+            }
         });
+    }
+
+    /** Repeats on the 1st; this month's entry is already in the sample, so it starts next month. */
+    private static void recurring(AppDatabase db, long userId, MonthPeriod thisMonth, String type,
+            String category, double amount, String note) {
+        RecurringRule rule = new RecurringRule();
+        rule.userId = userId;
+        rule.categoryId = category(db, userId, type, category).id;
+        rule.type = type;
+        rule.amount = amount;
+        rule.note = note;
+        rule.startDate = thisMonth.startMillis();
+        rule.nextDate = thisMonth.next().startMillis();
+        db.recurringDao().insert(rule);
+    }
+
+    private static void goal(AppDatabase db, long userId, String name, double target,
+            double saved) {
+        Goal goal = new Goal();
+        goal.userId = userId;
+        goal.name = name;
+        goal.targetAmount = target;
+        goal.savedAmount = saved;
+        goal.createdAt = System.currentTimeMillis();
+        db.goalDao().insert(goal);
     }
 
     private static void insert(AppDatabase db, long userId, MonthPeriod month, Object[][] rows,

@@ -5,6 +5,7 @@ import com.expensetracker.data.model.EntryType;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 
 /** The categories every new account starts with (FR-4.1). */
 public final class DefaultCategories {
@@ -39,7 +40,8 @@ public final class DefaultCategories {
 
     private static void add(List<Category> out, long userId, String type, String[][] rows) {
         for (String[] row : rows) {
-            out.add(Category.create(userId, row[0], type, row[1], true));
+            out.add(Category.create(
+                    userId, row[0], type, row[1], row[0].toLowerCase(Locale.ROOT), true));
         }
     }
 }

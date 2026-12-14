@@ -10,31 +10,41 @@ Last run: **2026-12-14** (JDK 21).
 | Step | Command | Pass when | Result |
 |---|---|---|---|
 | Build | `./gradlew assembleDebug` | `BUILD SUCCESSFUL` | ✅ pass — APK at `app/build/outputs/apk/debug/app-debug.apk` |
-| Unit tests | `./gradlew test` | All tests green (includes the manifest guard) | ✅ 51 tests, 0 failures |
-| Device tests | `./gradlew connectedAndroidTest` | All tests green on an emulator or phone | ⏳ not run — no emulator/AVD and no `/dev/kvm` in this environment; sources compile (`assembleDebugAndroidTest` ✅) |
-| Lint | `./gradlew lint` | No errors (open `app/build/reports/lint-results-debug.html`) | ✅ 0 errors, 19 warnings |
+| Unit tests | `./gradlew test` | All tests green (includes the manifest guard) | ✅ 68 tests, 0 failures |
+| Device tests | `./gradlew connectedAndroidTest` | All tests green on an emulator or phone | ✅ 71 tests, 0 failures on an emulator (API 37) |
+| Lint | `./gradlew lint` | No errors (open `app/build/reports/lint-results-debug.html`) | ✅ 0 errors, 35 warnings |
 
-> **Device-dependent steps are blocked here.** This machine has no emulator package, no AVD, and
-> no `/dev/kvm`, so `connectedAndroidTest` and every step in §2 must be run from Android Studio
-> or on a physical phone. Run them and fill the corresponding **Result** cells in
-> `06-test-plan.md` §7 before submitting.
+> **Device tests need an idle screen.** Keep the emulator unlocked with no system dialog open
+> ("System UI isn't responding" on a freshly started one is enough to fail every screen test), and
+> turn animations off in Developer options. The suite was started directly with
+> `adb shell am instrument`; `./gradlew connectedAndroidTest` runs the same tests on every
+> connected device.
+>
+> Many of the steps in §2 were tried on an emulator, as recorded in `06-test-plan.md` §7. They
+> still need one pass on a physical phone.
 
 ## 2. Manual, on a real phone (about 15 minutes)
 
 1. **Fresh install.** Uninstall the app, install `app-debug.apk`, open it. Login appears.
 2. **Demo account.** Tap the demo button, sign in. Dashboard shows a populated month: balance,
-   an over-budget bar (Food, red), Rent at its limit (amber), and recent transactions.
+   the comparison with last month, shortcuts, and recent transactions. The Budget tab shows Food
+   over budget (red) and Rent at its limit (amber).
 3. **Register.** Sign out, register a new account. Dashboard shows the empty state; categories
    exist (7 expense, 5 income).
 4. **Transactions.** Add an expense and an income. Edit one. Swipe one to delete and press Cancel
-   (row stays), then delete it (row goes). Try amounts `0`, `-5`, `abc`, `1.005`: each is rejected.
+   (row stays), then delete it (row goes) and tap Undo (row is back). Open one and tap Duplicate:
+   a new form opens with the same values and today's date. Try amounts `0`, `-5`, `abc`, `1.005`: each is rejected.
 5. **Filters.** Switch tabs, change month, pick a category. Add one dated the 1st and one on the
-   last day of a month; both appear in that month only.
+   last day of a month; both appear in that month only. Search for part of a note from last month:
+   it is found. Sort by highest amount: the order changes.
 6. **Budgets.** Set a limit, add an expense that crosses it: warning appears, "Save anyway" saves.
-   Bar color moves green, amber (75%+), red (over).
-7. **Categories.** Add, rename, delete one that has transactions: they move to "Other".
+   Bar color moves blue-gray, amber (75%+), red (over). Go to next month and copy last month's
+   limits: the same limits appear.
+7. **Categories.** Add one with an icon, edit it, and move another category's transactions into it:
+   both counts change. Delete it: its transactions move to "Other".
 8. **Reports.** Both charts draw, labels are not clipped, the highest-spending line is right.
-   Go to an empty month: empty state, no crash.
+   Go to an empty month: empty state, no crash. Export to CSV, save the file, and open it in a
+   spreadsheet: the rows match the app.
 9. **Rotation.** Rotate on the Dashboard, a list, and the transaction form with half-typed data;
    nothing is lost or crashes.
 10. **Persistence (T-62).** Force-stop the app from Settings, relaunch: still signed in, data intact.
@@ -43,11 +53,18 @@ Last run: **2026-12-14** (JDK 21).
 13. **TalkBack (T-64).** With TalkBack on, move over the month arrows, the add button, the bottom
     tabs and both charts; each announces a meaningful description.
 14. **Dark mode.** Switch the phone to dark mode: the app stays readable (it is light-only).
+15. **Repeating entries.** Add an expense that repeats every month, dated two months ago: the form
+    announces 3 entries, and all 3 are listed after saving. Pause it, change its amount, stop it:
+    the 3 entries stay as they were.
+16. **Goals.** Create a goal, add money, try to take out more than is saved (rejected), and reach
+    the target: "Goal reached" appears and the balance on the Dashboard has not changed.
+17. **Update in place (T-66).** Install the new APK over an older build that has data: the account
+    and every transaction are still there.
 
 ## 3. Submission
 
-- `git status` is clean and `git push` succeeded; the schema file `app/schemas/.../1.json` is
-  committed.
+- `git status` is clean and `git push` succeeded; the schema files `app/schemas/.../1.json`
+  and `2.json` are committed.
 - `gradle.properties` contains no machine-specific paths (such as `org.gradle.java.home`).
 - Docs match the app: README status, `03` package layout, `04` data model, `06` results filled.
 - The APK is at `app/build/outputs/apk/debug/app-debug.apk`.

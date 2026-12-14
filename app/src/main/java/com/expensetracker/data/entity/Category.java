@@ -1,6 +1,7 @@
 package com.expensetracker.data.entity;
 
 import androidx.annotation.NonNull;
+import androidx.room.ColumnInfo;
 import androidx.room.Entity;
 import androidx.room.ForeignKey;
 import androidx.room.Index;
@@ -31,20 +32,26 @@ public class Category {
     @NonNull
     public String type = EntryType.EXPENSE;
 
-    /** Display color such as {@code #4CAF50}. */
+    /** Color such as {@code #4CAF50}. Kept with the data; the calmer design no longer shows it. */
     @NonNull
     public String colorHex = "#757575";
+
+    /** Name of the icon chosen for this category; empty for the plain label icon. */
+    @NonNull
+    @ColumnInfo(defaultValue = "")
+    public String iconKey = "";
 
     /** Default categories may be renamed but not deleted. */
     public boolean isDefault;
 
     public static Category create(long userId, String name, String type, String colorHex,
-            boolean isDefault) {
+            String iconKey, boolean isDefault) {
         Category category = new Category();
         category.userId = userId;
         category.name = name;
         category.type = type;
         category.colorHex = colorHex;
+        category.iconKey = iconKey;
         category.isDefault = isDefault;
         return category;
     }

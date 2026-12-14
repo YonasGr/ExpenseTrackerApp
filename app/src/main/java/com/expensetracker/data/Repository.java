@@ -18,8 +18,10 @@ import com.expensetracker.data.entity.User;
 import com.expensetracker.data.model.BudgetWarning;
 import com.expensetracker.data.model.BudgetWithSpent;
 import com.expensetracker.data.model.CategoryTotal;
+import com.expensetracker.data.model.CategoryUsage;
 import com.expensetracker.data.model.DayTypeTotal;
 import com.expensetracker.data.model.EntryType;
+import com.expensetracker.data.model.TransactionExport;
 import com.expensetracker.data.model.TransactionWithCategory;
 import com.expensetracker.data.model.TypeTotal;
 import com.expensetracker.ui.MonthPeriod;
@@ -121,25 +123,35 @@ public class Repository {
 
     // ---- Categories ----
 
+    /** Categories of {@code type}, or all of them for {@link EntryType#ALL}. */
     public LiveData<List<Category>> observeCategories(long userId, String type) {
-        return db.categoryDao().observeByType(userId, type);
+        return EntryType.ALL.equals(type)
+                ? db.categoryDao().observeAll(userId)
+                : db.categoryDao().observeByType(userId, type);
     }
 
-    public CategoryResult addCategory(long userId, String name, String type) {
+    public LiveData<List<CategoryUsage>> observeCategoryUsage(long userId, String type) {
+        return db.categoryDao().observeUsage(userId, type);
+    }
+
+    public CategoryResult addCategory(long userId, String name, String type, String iconKey) {
         String trimmed = name.trim();
         if (db.categoryDao().findByName(userId, type, trimmed) != null) {
             return CategoryResult.NAME_TAKEN;
         }
         String color = CategoryRules.colorFor(db.categoryDao().countCustom(userId));
         try {
-            db.categoryDao().insertCategory(Category.create(userId, trimmed, type, color, false));
+            db.categoryDao().insertCategory(Category.create(
+                    userId, trimmed, type, color, iconKey, false));
             return CategoryResult.OK;
         } catch (SQLiteConstraintException duplicate) {
             return CategoryResult.NAME_TAKEN;
         }
     }
 
-    public CategoryResult renameCategory(long userId, long categoryId, String newName) {
+    /** Changes a category's name and icon (FR-4.2, FR-4.9). */
+    public CategoryResult editCategory(
+            long userId, long categoryId, String newName, String iconKey) {
         Category category = db.categoryDao().findById(categoryId);
         if (category == null || category.userId != userId) {
             return CategoryResult.NOT_FOUND;
@@ -153,7 +165,7 @@ public class Repository {
             return CategoryResult.NAME_TAKEN;
         }
         try {
-            db.categoryDao().rename(categoryId, trimmed);
+            db.categoryDao().edit(categoryId, trimmed, iconKey);
             return CategoryResult.OK;
         } catch (SQLiteConstraintException duplicate) {
             return CategoryResult.NAME_TAKEN;
@@ -161,8 +173,9 @@ public class Repository {
     }
 
     /**
-     * Deletes a custom category. Its transactions move to the same type's "Other" category first
-     * (FR-4.3, AD-7); its budgets are removed by the cascade. Default categories are protected.
+     * Deletes a custom category. Its transactions and recurring entries move to the same type's
+     * "Other" category first (FR-4.3, AD-7); its budgets are removed by the cascade. Default
+     * categories are protected.
      */
     public CategoryResult deleteCategory(long userId, long categoryId) {
         Category category = db.categoryDao().findById(categoryId);
@@ -177,10 +190,30 @@ public class Repository {
             return CategoryResult.ERROR;
         }
         db.runInTransaction(() -> {
-            db.transactionDao().reassignCategory(categoryId, other.id);
+            reassign(categoryId, other.id);
             db.categoryDao().delete(category);
         });
         return CategoryResult.OK;
+    }
+
+    /**
+     * Moves every transaction and recurring entry of one category to another of the same type
+     * (FR-4.11). Both categories and their budgets stay.
+     */
+    public CategoryResult moveCategoryEntries(long userId, long fromId, long toId) {
+        Category from = db.categoryDao().findById(fromId);
+        Category to = db.categoryDao().findById(toId);
+        if (from == null || to == null || from.userId != userId || to.userId != userId
+                || !from.type.equals(to.type)) {
+            return CategoryResult.NOT_FOUND;
+        }
+        db.runInTransaction(() -> reassign(fromId, toId));
+        return CategoryResult.OK;
+    }
+
+    private void reassign(long fromId, long toId) {
+        db.transactionDao().reassignCategory(fromId, toId);
+        db.recurringDao().reassignCategory(fromId, toId);
     }
 
     // ---- Transactions ----
@@ -189,6 +222,16 @@ public class Repository {
             long userId, MonthPeriod month, String type, long categoryId) {
         return db.transactionDao().observeByPeriod(
                 userId, month.startMillis(), month.endMillis(), type, categoryId);
+    }
+
+    /** Searches notes, category names and amounts across every month (FR-3.8). */
+    public LiveData<List<TransactionWithCategory>> searchTransactions(
+            long userId, String query, String type, long categoryId) {
+        String pattern = "%" + query.trim()
+                .replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_") + "%";
+        // Amounts are shown as 1,250.50 but compared without the separator.
+        return db.transactionDao().observeMatching(
+                userId, pattern, pattern.replace(",", ""), type, categoryId);
     }
 
     public LiveData<List<TransactionWithCategory>> observeRecent(
@@ -204,11 +247,7 @@ public class Repository {
 
     /** Inserts when {@code id == 0}, otherwise updates. The category must match the entry type. */
     public void saveTransaction(Transaction transaction) {
-        Category category = db.categoryDao().findById(transaction.categoryId);
-        if (category == null || category.userId != transaction.userId
-                || !category.type.equals(transaction.type)) {
-            throw new IllegalArgumentException("Category does not match the transaction");
-        }
+        requireMatchingCategory(db, transaction);
         if (transaction.id == 0) {
             transaction.createdAt = System.currentTimeMillis();
             db.transactionDao().insert(transaction);
@@ -217,8 +256,21 @@ public class Repository {
         }
     }
 
+    static void requireMatchingCategory(AppDatabase db, Transaction transaction) {
+        Category category = db.categoryDao().findById(transaction.categoryId);
+        if (category == null || category.userId != transaction.userId
+                || !category.type.equals(transaction.type)) {
+            throw new IllegalArgumentException("Category does not match the transaction");
+        }
+    }
+
     public void deleteTransaction(Transaction transaction) {
         db.transactionDao().delete(transaction);
+    }
+
+    /** Puts a deleted transaction back exactly as it was, under its old id (FR-3.9). */
+    public void restoreTransaction(Transaction transaction) {
+        db.transactionDao().insert(transaction);
     }
 
     /**
@@ -268,6 +320,18 @@ public class Repository {
         return db.transactionDao().observeDaily(userId, month.startMillis(), month.endMillis());
     }
 
+    /** Total expenses between two instants, inclusive. */
+    public LiveData<Double> observeExpenseTotal(long userId, long start, long end) {
+        return db.transactionDao().observeExpenseTotal(userId, start, end);
+    }
+
+    /** Transactions for an exported file; a null {@code month} means all of them (FR-5.10). */
+    public List<TransactionExport> exportRows(long userId, @Nullable MonthPeriod month) {
+        return month == null
+                ? db.transactionDao().exportRows(userId, Long.MIN_VALUE, Long.MAX_VALUE)
+                : db.transactionDao().exportRows(userId, month.startMillis(), month.endMillis());
+    }
+
     // ---- Budgets ----
 
     public LiveData<List<BudgetWithSpent>> observeBudgets(long userId, MonthPeriod month) {
@@ -287,6 +351,15 @@ public class Repository {
         budget.yearMonth = month.yearMonth();
         budget.limitAmount = limit;
         db.budgetDao().upsert(budget);
+    }
+
+    /** Copies last month's limits into {@code month} where none is set; returns how many. */
+    public int copyPreviousLimits(long userId, MonthPeriod month) {
+        return db.runInTransaction(() -> {
+            int before = db.budgetDao().countForMonth(userId, month.yearMonth());
+            db.budgetDao().copyLimits(userId, month.previous().yearMonth(), month.yearMonth());
+            return db.budgetDao().countForMonth(userId, month.yearMonth()) - before;
+        });
     }
 
     /**

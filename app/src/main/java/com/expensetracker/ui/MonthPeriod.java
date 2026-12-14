@@ -71,6 +71,11 @@ public final class MonthPeriod {
         return next().startMillis() - 1;
     }
 
+    /** Last millisecond of a day of this month; days past the end mean the month's last day. */
+    public long endOfDay(int day) {
+        return Dates.startOfDay(year, month - 1, Math.min(day, daysInMonth()) + 1) - 1;
+    }
+
     public int daysInMonth() {
         Calendar c = new GregorianCalendar(year, month - 1, 1);
         return c.getActualMaximum(Calendar.DAY_OF_MONTH);
@@ -84,6 +89,11 @@ public final class MonthPeriod {
     /** Display text such as {@code December 2026}. */
     public String label() {
         return NAMES[month - 1] + " " + year;
+    }
+
+    /** The month alone, such as {@code December}, for where the year is obvious. */
+    public String monthName() {
+        return NAMES[month - 1];
     }
 
     @Override

@@ -22,6 +22,10 @@ public final class LiveDataUtil {
         LiveData<O> apply(I input);
     }
 
+    public interface Combiner<A, B, O> {
+        O apply(A first, B second);
+    }
+
     private LiveDataUtil() {
     }
 
@@ -57,6 +61,22 @@ public final class LiveDataUtil {
                 }
             }
         });
+        return result;
+    }
+
+    /** A LiveData that emits once both sources have a value, and again whenever either changes. */
+    public static <A, B, O> LiveData<O> combine(
+            LiveData<A> first, LiveData<B> second, Combiner<A, B, O> combiner) {
+        MediatorLiveData<O> result = new MediatorLiveData<>();
+        Runnable update = () -> {
+            A a = first.getValue();
+            B b = second.getValue();
+            if (a != null && b != null) {
+                result.setValue(combiner.apply(a, b));
+            }
+        };
+        result.addSource(first, value -> update.run());
+        result.addSource(second, value -> update.run());
         return result;
     }
 

@@ -1,13 +1,23 @@
 package com.expensetracker.ui;
 
+import android.content.Context;
+
+import androidx.annotation.Nullable;
 import androidx.annotation.StringRes;
 
 import com.expensetracker.R;
 
-/** Maps amount-parsing errors to user-facing strings. */
+/** User-facing messages for amounts that cannot be used. */
 public final class AmountMessages {
 
     private AmountMessages() {
+    }
+
+    /** The message for an unusable amount, or null when {@code input} is fine. */
+    @Nullable
+    public static String validate(Context context, String input) {
+        AmountParser.Result result = AmountParser.parse(input);
+        return result.isValid() ? null : context.getString(forError(result.error));
     }
 
     @StringRes

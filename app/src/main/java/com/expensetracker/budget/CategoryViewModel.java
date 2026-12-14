@@ -7,7 +7,7 @@ import androidx.lifecycle.LiveData;
 import androidx.lifecycle.MutableLiveData;
 
 import com.expensetracker.data.CategoryResult;
-import com.expensetracker.data.entity.Category;
+import com.expensetracker.data.model.CategoryUsage;
 import com.expensetracker.data.model.EntryType;
 import com.expensetracker.ui.BaseViewModel;
 import com.expensetracker.ui.Event;
@@ -16,10 +16,10 @@ import com.expensetracker.ui.LiveDataUtil;
 import java.util.List;
 import java.util.concurrent.Callable;
 
-/** S9: list, add, rename and delete categories of one type at a time (FR-4.2, FR-4.3). */
+/** S9: categories of one type at a time, with their usage (FR-4.2, FR-4.3, FR-4.9 to FR-4.11). */
 public class CategoryViewModel extends BaseViewModel {
 
-    public enum Action { ADD, RENAME, DELETE }
+    public enum Action { ADD, EDIT, MOVE, DELETE }
 
     /** The result of one requested change, with what was attempted. */
     public static final class Outcome {
@@ -33,15 +33,16 @@ public class CategoryViewModel extends BaseViewModel {
     }
 
     private final MutableLiveData<String> type = new MutableLiveData<>(EntryType.EXPENSE);
-    private final LiveData<List<Category>> categories;
+    private final LiveData<List<CategoryUsage>> categories;
     private final MutableLiveData<Event<Outcome>> outcome = new MutableLiveData<>();
 
     public CategoryViewModel(@NonNull Application application) {
         super(application);
-        categories = LiveDataUtil.switchMap(type, t -> repository.observeCategories(userId(), t));
+        categories = LiveDataUtil.switchMap(
+                type, t -> repository.observeCategoryUsage(userId(), t));
     }
 
-    public LiveData<List<Category>> getCategories() {
+    public LiveData<List<CategoryUsage>> getCategories() {
         return categories;
     }
 
@@ -59,15 +60,21 @@ public class CategoryViewModel extends BaseViewModel {
         return outcome;
     }
 
-    public void add(String name) {
+    public void add(String name, String iconKey) {
         long user = userId();
         String currentType = getType();
-        run(Action.ADD, () -> repository.addCategory(user, name, currentType));
+        run(Action.ADD, () -> repository.addCategory(user, name, currentType, iconKey));
     }
 
-    public void rename(long categoryId, String newName) {
+    public void edit(long categoryId, String newName, String iconKey) {
         long user = userId();
-        run(Action.RENAME, () -> repository.renameCategory(user, categoryId, newName));
+        run(Action.EDIT, () -> repository.editCategory(user, categoryId, newName, iconKey));
+    }
+
+    /** Moves everything in one category to another of the same type. */
+    public void moveEntries(long fromId, long toId) {
+        long user = userId();
+        run(Action.MOVE, () -> repository.moveCategoryEntries(user, fromId, toId));
     }
 
     public void delete(long categoryId) {

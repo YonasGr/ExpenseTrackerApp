@@ -16,34 +16,56 @@ import com.expensetracker.ui.MonthPeriod;
 
 import java.util.List;
 
-/** S5: the transaction list filtered by type, month and category (FR-2.5, FR-2.6, FR-3.5). */
+/**
+ * S5: the transaction list filtered by type, month and category, or searched across every month
+ * (FR-2.5, FR-2.6, FR-3.5, FR-3.6, FR-3.8 to FR-3.10).
+ */
 public class TransactionListViewModel extends BaseViewModel {
 
+    /** Everything that decides which rows are shown; a change always makes a new instance. */
     private static final class Filter {
-        final String type;
-        final MonthPeriod month;
-        final long categoryId;
+        String type = EntryType.ALL;
+        MonthPeriod month = MonthPeriod.current();
+        long categoryId;
+        String query = "";
+        boolean everyMonth;
+        TransactionSort sort = TransactionSort.NEWEST;
 
-        Filter(String type, MonthPeriod month, long categoryId) {
-            this.type = type;
-            this.month = month;
-            this.categoryId = categoryId;
+        Filter copy() {
+            Filter copy = new Filter();
+            copy.type = type;
+            copy.month = month;
+            copy.categoryId = categoryId;
+            copy.query = query;
+            copy.everyMonth = everyMonth;
+            copy.sort = sort;
+            return copy;
         }
     }
 
-    private final MutableLiveData<Filter> filter =
-            new MutableLiveData<>(new Filter(EntryType.EXPENSE, MonthPeriod.current(), 0));
+    private final MutableLiveData<Filter> filter = new MutableLiveData<>(new Filter());
     private final LiveData<List<TransactionWithCategory>> transactions;
     private final LiveData<List<Category>> categories;
+    private boolean searchOpen;
 
     public TransactionListViewModel(@NonNull Application application) {
         super(application);
-        transactions = LiveDataUtil.switchMap(filter, f ->
-                repository.observeTransactions(userId(), f.month, f.type, f.categoryId));
-        // Only re-query categories when the type changes, not on every month or category change.
+        transactions = LiveDataUtil.switchMap(filter,
+                f -> LiveDataUtil.map(query(f), f.sort::apply));
+        // Only re-query categories when the type changes, not on every other filter change.
         LiveData<String> type = LiveDataUtil.distinctUntilChanged(
                 LiveDataUtil.map(filter, f -> f.type));
         categories = LiveDataUtil.switchMap(type, t -> repository.observeCategories(userId(), t));
+    }
+
+    private LiveData<List<TransactionWithCategory>> query(Filter f) {
+        return coversEveryMonth(f)
+                ? repository.searchTransactions(userId(), f.query, f.type, f.categoryId)
+                : repository.observeTransactions(userId(), f.month, f.type, f.categoryId);
+    }
+
+    private static boolean coversEveryMonth(Filter f) {
+        return f.everyMonth || !f.query.isEmpty();
     }
 
     public LiveData<List<TransactionWithCategory>> getTransactions() {
@@ -68,29 +90,88 @@ public class TransactionListViewModel extends BaseViewModel {
         return filter.getValue().categoryId;
     }
 
+    public String getQuery() {
+        return filter.getValue().query;
+    }
+
+    public TransactionSort getSort() {
+        return filter.getValue().sort;
+    }
+
+    /** True while the month is ignored, because of a search or a single-category list. */
+    public boolean coversEveryMonth() {
+        return coversEveryMonth(filter.getValue());
+    }
+
+    public boolean isSearchOpen() {
+        return searchOpen;
+    }
+
+    /** Opening only shows the field; closing also clears the search. */
+    public void setSearchOpen(boolean open) {
+        searchOpen = open;
+        if (!open) {
+            setQuery("");
+        }
+    }
+
     /** Switching type resets the category filter, since categories belong to one type. */
     public void setType(String type) {
-        Filter current = filter.getValue();
-        if (!current.type.equals(type)) {
-            filter.setValue(new Filter(type, current.month, 0));
+        if (!getType().equals(type)) {
+            Filter next = filter.getValue().copy();
+            next.type = type;
+            next.categoryId = 0;
+            filter.setValue(next);
         }
     }
 
     public void setMonth(MonthPeriod month) {
-        Filter current = filter.getValue();
-        if (!current.month.equals(month)) {
-            filter.setValue(new Filter(current.type, month, current.categoryId));
+        if (!getMonth().equals(month)) {
+            Filter next = filter.getValue().copy();
+            next.month = month;
+            filter.setValue(next);
         }
     }
 
     public void setCategoryId(long categoryId) {
-        Filter current = filter.getValue();
-        if (current.categoryId != categoryId) {
-            filter.setValue(new Filter(current.type, current.month, categoryId));
+        if (getCategoryId() != categoryId) {
+            Filter next = filter.getValue().copy();
+            next.categoryId = categoryId;
+            filter.setValue(next);
         }
+    }
+
+    public void setQuery(String query) {
+        String trimmed = query.trim();
+        if (!getQuery().equals(trimmed)) {
+            Filter next = filter.getValue().copy();
+            next.query = trimmed;
+            filter.setValue(next);
+        }
+    }
+
+    public void setSort(TransactionSort sort) {
+        if (getSort() != sort) {
+            Filter next = filter.getValue().copy();
+            next.sort = sort;
+            filter.setValue(next);
+        }
+    }
+
+    /** Shows one category's entries from every month. */
+    public void showOnlyCategory(String type, long categoryId) {
+        Filter next = filter.getValue().copy();
+        next.type = type;
+        next.categoryId = categoryId;
+        next.everyMonth = true;
+        filter.setValue(next);
     }
 
     public void deleteTransaction(Transaction transaction) {
         background(() -> repository.deleteTransaction(transaction));
+    }
+
+    public void undoDelete(Transaction transaction) {
+        background(() -> repository.restoreTransaction(transaction));
     }
 }

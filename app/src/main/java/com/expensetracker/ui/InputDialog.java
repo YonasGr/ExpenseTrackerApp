@@ -14,7 +14,7 @@ import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import com.google.android.material.textfield.TextInputEditText;
 import com.google.android.material.textfield.TextInputLayout;
 
-/** A one-field dialog whose Save button stays disabled-by-validation: errors keep it open. */
+/** Input dialogs that stay open, showing the error, until what was entered is valid. */
 public final class InputDialog {
 
     /** Returns an error message to show under the field, or null when the input is acceptable. */
@@ -25,6 +25,11 @@ public final class InputDialog {
 
     public interface OnSubmit {
         void onSubmit(String input);
+    }
+
+    public interface Form {
+        /** Submits the form, or shows what is wrong with it and returns false. */
+        boolean trySubmit();
     }
 
     private InputDialog() {
@@ -53,23 +58,37 @@ public final class InputDialog {
             input.setSelection(initial.length());
         }
 
+        showForm(context, context.getString(title), view, () -> {
+            String text = text(input);
+            String error = validator.validate(text);
+            if (error != null) {
+                inputLayout.setError(error);
+                return false;
+            }
+            onSubmit.onSubmit(text);
+            return true;
+        });
+    }
+
+    /** Shows any form with Save and Cancel; Save closes it only once {@code form} accepts. */
+    public static void showForm(Context context, CharSequence title, View content, Form form) {
         AlertDialog dialog = new MaterialAlertDialogBuilder(context)
                 .setTitle(title)
-                .setView(view)
+                .setView(content)
                 .setPositiveButton(R.string.action_save, null)
                 .setNegativeButton(R.string.action_cancel, null)
                 .create();
         dialog.setOnShowListener(d -> dialog.getButton(AlertDialog.BUTTON_POSITIVE)
                 .setOnClickListener(v -> {
-                    String text = input.getText() == null ? "" : input.getText().toString();
-                    String error = validator.validate(text);
-                    if (error != null) {
-                        inputLayout.setError(error);
-                    } else {
+                    if (form.trySubmit()) {
                         dialog.dismiss();
-                        onSubmit.onSubmit(text);
                     }
                 }));
         dialog.show();
+    }
+
+    /** The text of a field, never null. */
+    public static String text(TextInputEditText field) {
+        return field.getText() == null ? "" : field.getText().toString();
     }
 }

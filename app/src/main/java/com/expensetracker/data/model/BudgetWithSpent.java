@@ -4,7 +4,7 @@ package com.expensetracker.data.model;
 public class BudgetWithSpent {
     public long categoryId;
     public String categoryName;
-    public String colorHex;
+    public String iconKey;
     /** Zero when no limit is set for the month. */
     public double limitAmount;
     public double spent;

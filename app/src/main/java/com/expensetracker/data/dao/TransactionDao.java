@@ -11,6 +11,7 @@ import androidx.room.Update;
 import com.expensetracker.data.entity.Transaction;
 import com.expensetracker.data.model.CategoryTotal;
 import com.expensetracker.data.model.DayTypeTotal;
+import com.expensetracker.data.model.TransactionExport;
 import com.expensetracker.data.model.TransactionWithCategory;
 import com.expensetracker.data.model.TypeTotal;
 
@@ -33,17 +34,35 @@ public interface TransactionDao {
     @Query("SELECT * FROM transactions WHERE id = :id AND userId = :userId")
     Transaction findById(long userId, long id);
 
-    /** Newest first. A {@code categoryId} of 0 means every category of the type. */
-    @Query("SELECT t.*, c.name AS categoryName, c.colorHex AS categoryColor "
+    /**
+     * Newest first. A {@code categoryId} of 0 means every category, an empty {@code type} means
+     * both types.
+     */
+    @Query("SELECT t.*, c.name AS categoryName, c.iconKey AS categoryIcon "
             + "FROM transactions t JOIN categories c ON c.id = t.categoryId "
-            + "WHERE t.userId = :userId AND t.type = :type "
+            + "WHERE t.userId = :userId AND (:type = '' OR t.type = :type) "
             + "AND t.date BETWEEN :start AND :end "
             + "AND (:categoryId = 0 OR t.categoryId = :categoryId) "
             + "ORDER BY t.date DESC, t.id DESC")
     LiveData<List<TransactionWithCategory>> observeByPeriod(
             long userId, long start, long end, String type, long categoryId);
 
-    @Query("SELECT t.*, c.name AS categoryName, c.colorHex AS categoryColor "
+    /**
+     * Every month's transactions whose note or category matches a LIKE {@code pattern}, or whose
+     * amount such as 1250.50 matches {@code amountPattern}; a backslash escapes wildcards. Other
+     * filters work as in {@link #observeByPeriod}.
+     */
+    @Query("SELECT t.*, c.name AS categoryName, c.iconKey AS categoryIcon "
+            + "FROM transactions t JOIN categories c ON c.id = t.categoryId "
+            + "WHERE t.userId = :userId AND (:type = '' OR t.type = :type) "
+            + "AND (:categoryId = 0 OR t.categoryId = :categoryId) "
+            + "AND (t.note LIKE :pattern ESCAPE '\\' OR c.name LIKE :pattern ESCAPE '\\' "
+            + "OR PRINTF('%.2f', t.amount) LIKE :amountPattern ESCAPE '\\') "
+            + "ORDER BY t.date DESC, t.id DESC")
+    LiveData<List<TransactionWithCategory>> observeMatching(
+            long userId, String pattern, String amountPattern, String type, long categoryId);
+
+    @Query("SELECT t.*, c.name AS categoryName, c.iconKey AS categoryIcon "
             + "FROM transactions t JOIN categories c ON c.id = t.categoryId "
             + "WHERE t.userId = :userId AND t.date BETWEEN :start AND :end "
             + "ORDER BY t.date DESC, t.id DESC LIMIT :limit")
@@ -55,7 +74,7 @@ public interface TransactionDao {
     LiveData<List<TypeTotal>> observeTotals(long userId, long start, long end);
 
     /** Every expense category, including those with no spending (total 0), biggest first. */
-    @Query("SELECT c.id AS categoryId, c.name AS name, c.colorHex AS colorHex, "
+    @Query("SELECT c.id AS categoryId, c.name AS name, "
             + "COALESCE(SUM(t.amount), 0) AS total "
             + "FROM categories c LEFT JOIN transactions t ON t.categoryId = c.id "
             + "AND t.type = 'EXPENSE' AND t.date BETWEEN :start AND :end "
@@ -67,6 +86,16 @@ public interface TransactionDao {
             + "type, SUM(amount) AS total FROM transactions "
             + "WHERE userId = :userId AND date BETWEEN :start AND :end GROUP BY day, type")
     LiveData<List<DayTypeTotal>> observeDaily(long userId, long start, long end);
+
+    @Query("SELECT COALESCE(SUM(amount), 0) FROM transactions "
+            + "WHERE userId = :userId AND type = 'EXPENSE' AND date BETWEEN :start AND :end")
+    LiveData<Double> observeExpenseTotal(long userId, long start, long end);
+
+    /** Oldest first, for the exported file. */
+    @Query("SELECT t.date AS date, t.type AS type, c.name AS category, t.amount AS amount, "
+            + "t.note AS note FROM transactions t JOIN categories c ON c.id = t.categoryId "
+            + "WHERE t.userId = :userId AND t.date BETWEEN :start AND :end ORDER BY t.date, t.id")
+    List<TransactionExport> exportRows(long userId, long start, long end);
 
     @Query("SELECT COALESCE(SUM(amount), 0) FROM transactions "
             + "WHERE userId = :userId AND categoryId = :categoryId AND type = 'EXPENSE' "

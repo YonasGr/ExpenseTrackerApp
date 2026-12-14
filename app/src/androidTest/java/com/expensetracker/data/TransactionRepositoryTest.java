@@ -18,8 +18,10 @@ import com.expensetracker.data.entity.Transaction;
 import com.expensetracker.data.model.BudgetWarning;
 import com.expensetracker.data.model.BudgetWithSpent;
 import com.expensetracker.data.model.CategoryTotal;
+import com.expensetracker.data.model.CategoryUsage;
 import com.expensetracker.data.model.DayTypeTotal;
 import com.expensetracker.data.model.EntryType;
+import com.expensetracker.data.model.TransactionExport;
 import com.expensetracker.data.model.TransactionWithCategory;
 import com.expensetracker.data.model.TypeTotal;
 import com.expensetracker.ui.Dates;
@@ -342,24 +344,28 @@ public class TransactionRepositoryTest {
 
     @Test
     public void customCategoryCanBeAddedAndRenamed() throws Exception {
-        assertEquals(CategoryResult.OK, repository.addCategory(userId, "  Coffee ", EntryType.EXPENSE));
+        assertEquals(CategoryResult.OK,
+                repository.addCategory(userId, "  Coffee ", EntryType.EXPENSE, "coffee"));
         long coffee = categoryId(EntryType.EXPENSE, "Coffee");
 
-        assertEquals(CategoryResult.OK, repository.renameCategory(userId, coffee, "Cafe"));
+        assertEquals(CategoryResult.OK, repository.editCategory(userId, coffee, "Cafe", "fun"));
 
         assertEquals(coffee, categoryId(EntryType.EXPENSE, "Cafe"));
+        assertEquals("fun", db.categoryDao().findById(coffee).iconKey);
     }
 
     @Test
     public void duplicateCategoryNameIsRejectedIgnoringCase() throws Exception {
-        assertEquals(CategoryResult.NAME_TAKEN, repository.addCategory(userId, "food", EntryType.EXPENSE));
+        assertEquals(CategoryResult.NAME_TAKEN,
+                repository.addCategory(userId, "food", EntryType.EXPENSE, ""));
         // The same name is fine under the other type.
-        assertEquals(CategoryResult.OK, repository.addCategory(userId, "Food", EntryType.INCOME));
+        assertEquals(CategoryResult.OK,
+                repository.addCategory(userId, "Food", EntryType.INCOME, ""));
     }
 
     @Test
     public void deletingACategoryMovesItsTransactionsToOther() throws Exception {
-        repository.addCategory(userId, "Coffee", EntryType.EXPENSE);
+        repository.addCategory(userId, "Coffee", EntryType.EXPENSE, "");
         long coffee = categoryId(EntryType.EXPENSE, "Coffee");
         Transaction t = newTransaction(EntryType.EXPENSE, "Coffee", 25, date(2026, 12, 6));
         repository.saveTransaction(t);
@@ -379,8 +385,143 @@ public class TransactionRepositoryTest {
         assertEquals(CategoryResult.DEFAULT_PROTECTED,
                 repository.deleteCategory(userId, categoryId(EntryType.EXPENSE, "Food")));
         assertEquals(CategoryResult.DEFAULT_PROTECTED,
-                repository.renameCategory(userId, categoryId(EntryType.EXPENSE, "Other"), "Misc"));
+                repository.editCategory(
+                        userId, categoryId(EntryType.EXPENSE, "Other"), "Misc", ""));
         assertEquals(CategoryResult.OK,
-                repository.renameCategory(userId, categoryId(EntryType.EXPENSE, "Food"), "Groceries"));
+                repository.editCategory(
+                        userId, categoryId(EntryType.EXPENSE, "Food"), "Groceries", "shopping"));
+    }
+
+    private CategoryUsage usage(String name) throws Exception {
+        for (CategoryUsage item : LiveDataTestUtil.getValue(
+                repository.observeCategoryUsage(userId, EntryType.EXPENSE))) {
+            if (item.category.name.equals(name)) {
+                return item;
+            }
+        }
+        throw new AssertionError("No usage row for " + name);
+    }
+
+    @Test
+    public void usageCountsAndSumsEveryMonth() throws Exception {
+        saveExpense("Food", 10, date(2026, 11, 3));
+        saveExpense("Food", 20, date(2026, 12, 3));
+
+        assertEquals(2, usage("Food").entryCount);
+        assertEquals(30.0, usage("Food").total, 0.0);
+        assertEquals(0, usage("Rent").entryCount);
+        assertEquals("food", usage("Food").category.iconKey);
+    }
+
+    @Test
+    public void movingEntriesKeepsBothCategoriesAndRejectsTheOtherType() throws Exception {
+        saveExpense("Food", 10, date(2026, 12, 3));
+        long food = categoryId(EntryType.EXPENSE, "Food");
+        long transport = categoryId(EntryType.EXPENSE, "Transport");
+
+        assertEquals(CategoryResult.NOT_FOUND, repository.moveCategoryEntries(
+                userId, food, categoryId(EntryType.INCOME, "Salary")));
+        assertEquals(CategoryResult.OK, repository.moveCategoryEntries(userId, food, transport));
+
+        assertEquals(0, usage("Food").entryCount);
+        assertEquals(1, usage("Transport").entryCount);
+    }
+
+    // ---- Search, undo and the mixed list (T-31, T-32, T-35) ----
+
+    private Transaction saveWithNote(String type, String category, double amount, String note)
+            throws Exception {
+        Transaction t = newTransaction(type, category, amount, date(2026, 10, 5));
+        t.note = note;
+        repository.saveTransaction(t);
+        return t;
+    }
+
+    private int found(String query, String type) throws Exception {
+        return LiveDataTestUtil.getValue(
+                repository.searchTransactions(userId, query, type, 0)).size();
+    }
+
+    @Test
+    public void searchLooksAtNotesCategoriesAndAmountsInEveryMonth() throws Exception {
+        saveWithNote(EntryType.EXPENSE, "Food", 1250.5, "Birthday dinner");
+        saveExpense("Transport", 40, date(2026, 12, 1));
+        saveWithNote(EntryType.INCOME, "Gift", 500, "From the birthday");
+
+        assertEquals(2, found("birthday", EntryType.ALL));
+        assertEquals(1, found("birthday", EntryType.INCOME));
+        assertEquals(1, found("transp", EntryType.ALL));
+        assertEquals(1, found("1,250.50", EntryType.ALL));
+        assertEquals(0, found("nothing like this", EntryType.ALL));
+        assertEquals(3, found("", EntryType.ALL));
+    }
+
+    @Test
+    public void searchTreatsWildcardsAsOrdinaryText() throws Exception {
+        saveWithNote(EntryType.EXPENSE, "Food", 10, "50% off");
+        saveWithNote(EntryType.EXPENSE, "Food", 10, "full price");
+
+        assertEquals(1, found("%", EntryType.ALL));
+        assertEquals(0, found("_", EntryType.ALL));
+    }
+
+    @Test
+    public void mixedListHoldsBothTypes() throws Exception {
+        saveExpense("Food", 10, date(2026, 12, 3));
+        Transaction salary = newTransaction(EntryType.INCOME, "Salary", 99, date(2026, 12, 4));
+        repository.saveTransaction(salary);
+
+        assertEquals(2, list(DECEMBER, EntryType.ALL, 0).size());
+        assertEquals(1, list(DECEMBER, EntryType.INCOME, 0).size());
+        assertEquals(12, LiveDataTestUtil.getValue(
+                repository.observeCategories(userId, EntryType.ALL)).size());
+    }
+
+    @Test
+    public void undoPutsADeletedTransactionBackUnchanged() throws Exception {
+        saveWithNote(EntryType.EXPENSE, "Food", 12.34, "Lunch");
+        Transaction stored = LiveDataTestUtil.getValue(
+                repository.searchTransactions(userId, "Lunch", EntryType.ALL, 0))
+                .get(0).transaction;
+
+        repository.deleteTransaction(stored);
+        assertNull(repository.findTransaction(userId, stored.id));
+        repository.restoreTransaction(stored);
+
+        Transaction restored = repository.findTransaction(userId, stored.id);
+        assertNotNull(restored);
+        assertEquals(12.34, restored.amount, 0.0);
+        assertEquals("Lunch", restored.note);
+        assertEquals(stored.createdAt, restored.createdAt);
+    }
+
+    // ---- Copying limits and exporting (T-49, T-58) ----
+
+    @Test
+    public void copyingLimitsFillsGapsAndKeepsWhatIsAlreadySet() throws Exception {
+        MonthPeriod november = DECEMBER.previous();
+        long food = categoryId(EntryType.EXPENSE, "Food");
+        long rent = categoryId(EntryType.EXPENSE, "Rent");
+        repository.setBudgetLimit(userId, food, november, 300);
+        repository.setBudgetLimit(userId, rent, november, 1000);
+        repository.setBudgetLimit(userId, rent, DECEMBER, 1200);
+
+        assertEquals(1, repository.copyPreviousLimits(userId, DECEMBER));
+        assertEquals(0, repository.copyPreviousLimits(userId, DECEMBER)); // nothing left to copy
+
+        assertEquals(300.0, budgetFor("Food").limitAmount, 0.0);
+        assertEquals(1200.0, budgetFor("Rent").limitAmount, 0.0);
+    }
+
+    @Test
+    public void exportHoldsOneMonthOrEverythingOldestFirst() throws Exception {
+        saveExpense("Food", 20, date(2026, 12, 3));
+        saveExpense("Food", 10, date(2026, 11, 3));
+
+        assertEquals(1, repository.exportRows(userId, DECEMBER).size());
+        List<TransactionExport> all = repository.exportRows(userId, null);
+        assertEquals(2, all.size());
+        assertEquals(10.0, all.get(0).amount, 0.0);
+        assertEquals("Food", all.get(0).category);
     }
 }

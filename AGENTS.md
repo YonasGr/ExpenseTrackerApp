@@ -18,7 +18,12 @@ app/build.gradle                        Module dependencies and SDK versions
 ```
 
 Organize Java code by module matching the system modules: `auth`, `transaction` (income and
-expense share one list and form), `budget`, `reports`, plus `data` (Room) and `ui`.
+expense share one list and form), `budget` (limits and the category manager), `reports`, and
+`planning` (repeating entries and savings goals), plus `data` (Room) and `ui`.
+
+Changing a table means raising the version in `AppDatabase`, adding a `Migration` in
+`Migrations.java`, committing the new file under `app/schemas/`, and covering it in
+`MigrationTest`. Never use a destructive fallback: people's records must survive updates.
 
 ## Build, Test, and Development Commands
 
@@ -37,6 +42,10 @@ Class names `PascalCase`, methods and variables `camelCase`, constants `UPPER_SN
 Layout files `snake_case` with a type prefix (`activity_login.xml`, `item_transaction.xml`);
 IDs likewise (`btn_save`, `tv_balance`). Put all user-visible text in `strings.xml`
 (`@string/...`), never hardcoded in XML. Run `./gradlew lint` before pushing.
+
+Use color only where it means something: green for income, amber and red for a budget or balance
+that needs attention, and the one warm accent. Everything else stays neutral, and every color
+comes from `colors.xml`. See `docs/05-ui-design.md` §6.
 
 ## Testing Guidelines
 

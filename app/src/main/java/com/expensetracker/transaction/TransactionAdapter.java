@@ -1,10 +1,10 @@
 package com.expensetracker.transaction;
 
 import android.content.Context;
-import android.content.res.ColorStateList;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
+import android.widget.ImageView;
 import android.widget.TextView;
 
 import androidx.annotation.NonNull;
@@ -17,13 +17,13 @@ import com.expensetracker.R;
 import com.expensetracker.data.entity.Transaction;
 import com.expensetracker.data.model.EntryType;
 import com.expensetracker.data.model.TransactionWithCategory;
-import com.expensetracker.ui.Colors;
+import com.expensetracker.ui.CategoryIcons;
 import com.expensetracker.ui.Dates;
 import com.expensetracker.ui.MoneyFormatter;
 
 import java.util.Objects;
 
-/** Rows of transactions: category dot and name, date and note, signed amount. */
+/** Rows of transactions: category icon and name, date and note, signed amount. */
 public class TransactionAdapter
         extends ListAdapter<TransactionWithCategory, TransactionAdapter.Holder> {
 
@@ -50,7 +50,7 @@ public class TransactionAdapter
                             && x.type.equals(y.type)
                             && Objects.equals(x.note, y.note)
                             && Objects.equals(a.categoryName, b.categoryName)
-                            && Objects.equals(a.categoryColor, b.categoryColor);
+                            && Objects.equals(a.categoryIcon, b.categoryIcon);
                 }
             };
 
@@ -85,20 +85,20 @@ public class TransactionAdapter
         holder.details.setText(Dates.format(t.date) + note);
         holder.amount.setText((income ? "+" : "-") + MoneyFormatter.format(t.amount));
         holder.amount.setTextColor(
-                ContextCompat.getColor(context, income ? R.color.income : R.color.expense));
-        holder.dot.setBackgroundTintList(ColorStateList.valueOf(Colors.parse(item.categoryColor)));
+                ContextCompat.getColor(context, income ? R.color.income : R.color.on_surface));
+        CategoryIcons.show(holder.icon, item.categoryIcon);
         holder.itemView.setOnClickListener(v -> listener.onItemClick(item));
     }
 
     static final class Holder extends RecyclerView.ViewHolder {
-        final View dot;
+        final ImageView icon;
         final TextView category;
         final TextView details;
         final TextView amount;
 
         Holder(@NonNull View itemView) {
             super(itemView);
-            dot = itemView.findViewById(R.id.view_dot);
+            icon = itemView.findViewById(R.id.iv_icon);
             category = itemView.findViewById(R.id.tv_category);
             details = itemView.findViewById(R.id.tv_details);
             amount = itemView.findViewById(R.id.tv_amount);
