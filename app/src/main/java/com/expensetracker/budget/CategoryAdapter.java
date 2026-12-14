@@ -1,9 +1,9 @@
 package com.expensetracker.budget;
 
-import android.content.res.ColorStateList;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
+import android.widget.ImageView;
 import android.widget.TextView;
 
 import androidx.annotation.NonNull;
@@ -13,9 +13,9 @@ import androidx.recyclerview.widget.RecyclerView;
 
 import com.expensetracker.R;
 import com.expensetracker.data.entity.Category;
-import com.expensetracker.ui.Colors;
+import com.expensetracker.ui.CategoryIcons;
 
-/** Category rows with a color dot and a "Default" badge for built-in categories. */
+/** Category rows with an icon and a "Default" badge for built-in categories. */
 public class CategoryAdapter extends ListAdapter<Category, CategoryAdapter.Holder> {
 
     public interface OnItemClick {
@@ -54,18 +54,18 @@ public class CategoryAdapter extends ListAdapter<Category, CategoryAdapter.Holde
         Category category = getItem(position);
         holder.name.setText(category.name);
         holder.badge.setVisibility(category.isDefault ? View.VISIBLE : View.GONE);
-        holder.dot.setBackgroundTintList(ColorStateList.valueOf(Colors.parse(category.colorHex)));
+        CategoryIcons.show(holder.icon, category.name, category.colorHex);
         holder.itemView.setOnClickListener(v -> listener.onItemClick(category));
     }
 
     static final class Holder extends RecyclerView.ViewHolder {
-        final View dot;
+        final ImageView icon;
         final TextView name;
         final TextView badge;
 
         Holder(@NonNull View itemView) {
             super(itemView);
-            dot = itemView.findViewById(R.id.view_dot);
+            icon = itemView.findViewById(R.id.iv_icon);
             name = itemView.findViewById(R.id.tv_name);
             badge = itemView.findViewById(R.id.tv_badge);
         }

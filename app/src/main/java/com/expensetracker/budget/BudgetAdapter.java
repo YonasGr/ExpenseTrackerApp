@@ -5,6 +5,7 @@ import android.content.res.ColorStateList;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
+import android.widget.ImageView;
 import android.widget.ProgressBar;
 import android.widget.TextView;
 
@@ -16,6 +17,7 @@ import androidx.recyclerview.widget.RecyclerView;
 
 import com.expensetracker.R;
 import com.expensetracker.data.model.BudgetWithSpent;
+import com.expensetracker.ui.CategoryIcons;
 import com.expensetracker.ui.Colors;
 import com.expensetracker.ui.MoneyFormatter;
 
@@ -70,7 +72,7 @@ public class BudgetAdapter extends ListAdapter<BudgetWithSpent, BudgetAdapter.Ho
         BudgetMath.Level level = BudgetMath.level(item.spent, item.limitAmount);
 
         holder.name.setText(item.categoryName);
-        holder.dot.setBackgroundTintList(ColorStateList.valueOf(Colors.parse(item.colorHex)));
+        CategoryIcons.show(holder.icon, item.categoryName, item.colorHex);
 
         if (level == BudgetMath.Level.NONE) {
             holder.amounts.setText(MoneyFormatter.format(item.spent));
@@ -83,7 +85,8 @@ public class BudgetAdapter extends ListAdapter<BudgetWithSpent, BudgetAdapter.Ho
             int color = Colors.forLevel(context, level);
             holder.progress.setVisibility(View.VISIBLE);
             holder.progress.setProgress(BudgetMath.progress(item.spent, item.limitAmount));
-            holder.progress.setProgressTintList(ColorStateList.valueOf(color));
+            holder.progress.setProgressTintList(
+                    ColorStateList.valueOf(Colors.barForLevel(context, level)));
             holder.status.setTextColor(color);
             holder.status.setText(level == BudgetMath.Level.OVER
                     ? context.getString(R.string.budget_over_by,
@@ -97,7 +100,7 @@ public class BudgetAdapter extends ListAdapter<BudgetWithSpent, BudgetAdapter.Ho
     }
 
     static final class Holder extends RecyclerView.ViewHolder {
-        final View dot;
+        final ImageView icon;
         final TextView name;
         final TextView amounts;
         final ProgressBar progress;
@@ -105,7 +108,7 @@ public class BudgetAdapter extends ListAdapter<BudgetWithSpent, BudgetAdapter.Ho
 
         Holder(@NonNull View itemView) {
             super(itemView);
-            dot = itemView.findViewById(R.id.view_dot);
+            icon = itemView.findViewById(R.id.iv_icon);
             name = itemView.findViewById(R.id.tv_name);
             amounts = itemView.findViewById(R.id.tv_amounts);
             progress = itemView.findViewById(R.id.pb_usage);

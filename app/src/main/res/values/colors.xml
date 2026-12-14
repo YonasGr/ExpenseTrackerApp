@@ -1,15 +1,47 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="primary">#1B5E20</color>
+    <!-- Ink is the one strong color: selected pills, primary buttons, headings. -->
+    <color name="primary">#1C1D26</color>
     <color name="on_primary">#FFFFFF</color>
-    <color name="secondary">#FF8F00</color>
-    <color name="on_secondary">#000000</color>
-    <color name="surface">#FFFFFF</color>
-    <color name="on_surface">#212121</color>
-    <color name="on_surface_variant">#616161</color>
-    <color name="income">#2E7D32</color>
-    <color name="expense">#C62828</color>
-    <color name="budget_ok">#2E7D32</color>
-    <color name="budget_warn">#FF8F00</color>
-    <color name="budget_over">#C62828</color>
+    <color name="secondary">#FFCDB2</color>
+    <color name="on_secondary">#1C1D26</color>
+    <color name="accent">#4B62E0</color>
+    <color name="surface">#FBFBFF</color>
+    <color name="on_surface">#1C1D26</color>
+    <color name="on_surface_variant">#555A6E</color>
+    <color name="ripple">#1F1C1D26</color>
+
+    <!-- App background: pale sky fading to lavender, with a peach and a periwinkle glow. -->
+    <color name="bg_sky">#E4F0FA</color>
+    <color name="bg_mist">#EAEBF8</color>
+    <color name="bg_lavender">#D0D7F4</color>
+    <color name="glow_peach">#99FFCBAD</color>
+    <color name="glow_peach_end">#00FFCBAD</color>
+    <color name="glow_periwinkle">#80AEBBF2</color>
+    <color name="glow_periwinkle_end">#00AEBBF2</color>
+
+    <!-- Frosted cards: translucent white over the background, with a brighter edge. -->
+    <color name="glass">#8CFFFFFF</color>
+    <color name="glass_strong">#CCFFFFFF</color>
+    <color name="glass_stroke">#D9FFFFFF</color>
+
+    <color name="peach_deep">#FFC4A6</color>
+    <color name="peach_light">#FFEDE3</color>
+    <color name="track">#33717DB8</color>
+
+    <!-- Text colors; each keeps at least 4.5:1 contrast on the cards. -->
+    <color name="income">#17653F</color>
+    <color name="expense">#B3362C</color>
+    <color name="income_tint">#265FBF92</color>
+    <color name="expense_tint">#26E9796C</color>
+    <color name="budget_ok">#17653F</color>
+    <color name="budget_warn">#8A4F00</color>
+    <color name="budget_over">#B3362C</color>
+
+    <!-- Softer fills for bars and lines, never used for text. -->
+    <color name="bar_ok">#5FBF92</color>
+    <color name="bar_warn">#F6AD60</color>
+    <color name="bar_over">#E9796C</color>
+    <color name="chart_bar">#A8B3E8</color>
+    <color name="chart_hatch">#FFAF87</color>
 </resources>

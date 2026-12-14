@@ -81,7 +81,7 @@ public class BudgetActivity extends BaseActivity {
         overallProgress.setVisibility(View.VISIBLE);
         overallProgress.setProgress(BudgetMath.progress(overall.spent, overall.limit));
         overallProgress.setProgressTintList(ColorStateList.valueOf(
-                Colors.forLevel(this, BudgetMath.level(overall.spent, overall.limit))));
+                Colors.barForLevel(this, BudgetMath.level(overall.spent, overall.limit))));
     }
 
     private void editLimit(BudgetWithSpent item) {

@@ -128,8 +128,8 @@ public class TransactionListActivity extends BaseActivity {
             }
         }
         ArrayAdapter<String> spinnerAdapter =
-                new ArrayAdapter<>(this, android.R.layout.simple_spinner_item, names);
-        spinnerAdapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
+                new ArrayAdapter<>(this, R.layout.item_spinner, names);
+        spinnerAdapter.setDropDownViewResource(R.layout.item_spinner_dropdown);
         categorySpinner.setOnItemSelectedListener(null);
         categorySpinner.setAdapter(spinnerAdapter);
         categorySpinner.setSelection(selection, false);

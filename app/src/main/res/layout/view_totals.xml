@@ -1,0 +1,132 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Balance, income and expense; shared by the Dashboard and Reports. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:layout_marginTop="@dimen/screen_padding"
+    android:background="@drawable/bg_card"
+    android:orientation="vertical"
+    android:padding="@dimen/panel_padding">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:background="@drawable/bg_tile_peach"
+        android:orientation="vertical"
+        android:padding="14dp">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <ImageView
+                style="@style/Widget.ExpenseTracker.IconCircle"
+                android:contentDescription="@null"
+                android:src="@drawable/ic_nav_budget"
+                app:tint="@color/on_surface" />
+
+            <TextView
+                style="@style/Widget.ExpenseTracker.SummaryLabel"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="10dp"
+                android:layout_weight="1"
+                android:text="@string/label_balance" />
+        </LinearLayout>
+
+        <TextView
+            android:id="@+id/tv_balance"
+            style="@style/Widget.ExpenseTracker.SummaryTotal"
+            android:layout_width="match_parent"
+            android:layout_height="48dp"
+            android:layout_marginTop="@dimen/item_spacing" />
+    </LinearLayout>
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/item_spacing"
+        android:baselineAligned="false"
+        android:orientation="horizontal">
+
+        <LinearLayout
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:background="@drawable/bg_tile"
+            android:orientation="vertical"
+            android:padding="14dp">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
+
+                <ImageView
+                    style="@style/Widget.ExpenseTracker.IconCircle"
+                    android:contentDescription="@null"
+                    android:backgroundTint="@color/income_tint"
+                    android:src="@drawable/ic_income"
+                    app:tint="@color/income" />
+
+                <TextView
+                    style="@style/Widget.ExpenseTracker.SummaryLabel"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="10dp"
+                    android:layout_weight="1"
+                    android:text="@string/label_income" />
+            </LinearLayout>
+
+            <TextView
+                android:id="@+id/tv_income"
+                style="@style/Widget.ExpenseTracker.SummaryAmount"
+                android:layout_width="match_parent"
+                android:layout_height="32dp"
+                android:layout_marginTop="@dimen/item_spacing" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="@dimen/item_spacing"
+            android:layout_weight="1"
+            android:background="@drawable/bg_tile"
+            android:orientation="vertical"
+            android:padding="14dp">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
+
+                <ImageView
+                    style="@style/Widget.ExpenseTracker.IconCircle"
+                    android:contentDescription="@null"
+                    android:backgroundTint="@color/expense_tint"
+                    android:src="@drawable/ic_expense"
+                    app:tint="@color/expense" />
+
+                <TextView
+                    style="@style/Widget.ExpenseTracker.SummaryLabel"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="10dp"
+                    android:layout_weight="1"
+                    android:text="@string/label_expense" />
+            </LinearLayout>
+
+            <TextView
+                android:id="@+id/tv_expense"
+                style="@style/Widget.ExpenseTracker.SummaryAmount"
+                android:layout_width="match_parent"
+                android:layout_height="32dp"
+                android:layout_marginTop="@dimen/item_spacing" />
+        </LinearLayout>
+    </LinearLayout>
+</LinearLayout>

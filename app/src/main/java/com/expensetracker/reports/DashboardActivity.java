@@ -123,6 +123,6 @@ public class DashboardActivity extends BaseActivity {
                 MoneyFormatter.format(overall.spent), MoneyFormatter.format(overall.limit)));
         budgetProgress.setProgress(BudgetMath.progress(overall.spent, overall.limit));
         budgetProgress.setProgressTintList(ColorStateList.valueOf(
-                Colors.forLevel(this, BudgetMath.level(overall.spent, overall.limit))));
+                Colors.barForLevel(this, BudgetMath.level(overall.spent, overall.limit))));
     }
 }

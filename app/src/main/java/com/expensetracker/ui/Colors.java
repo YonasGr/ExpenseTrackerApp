@@ -23,6 +23,7 @@ public final class Colors {
         }
     }
 
+    /** Text color for a budget status; readable on the light cards. */
     public static int forLevel(Context context, BudgetMath.Level level) {
         int res;
         switch (level) {
@@ -37,6 +38,23 @@ public final class Colors {
                 break;
             default:
                 res = R.color.on_surface_variant;
+                break;
+        }
+        return ContextCompat.getColor(context, res);
+    }
+
+    /** Softer version of {@link #forLevel} for filling progress bars. */
+    public static int barForLevel(Context context, BudgetMath.Level level) {
+        int res;
+        switch (level) {
+            case WARNING:
+                res = R.color.bar_warn;
+                break;
+            case OVER:
+                res = R.color.bar_over;
+                break;
+            default:
+                res = R.color.bar_ok;
                 break;
         }
         return ContextCompat.getColor(context, res);

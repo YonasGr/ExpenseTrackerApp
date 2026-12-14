@@ -178,8 +178,8 @@ public class TransactionFormActivity extends BaseActivity {
             }
         }
         ArrayAdapter<String> adapter =
-                new ArrayAdapter<>(this, android.R.layout.simple_spinner_item, names);
-        adapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
+                new ArrayAdapter<>(this, R.layout.item_spinner, names);
+        adapter.setDropDownViewResource(R.layout.item_spinner_dropdown);
         categorySpinner.setAdapter(adapter);
         categorySpinner.setSelection(selection);
     }

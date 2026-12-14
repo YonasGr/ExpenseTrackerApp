@@ -1,28 +1,32 @@
 <?xml version="1.0" encoding="utf-8"?>
-<merge xmlns:android="http://schemas.android.com/apk/res/android">
+<merge xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto">
 
     <ImageButton
         android:id="@+id/btn_prev_month"
         android:layout_width="@dimen/min_touch_target"
         android:layout_height="@dimen/min_touch_target"
-        android:background="?attr/selectableItemBackgroundBorderless"
+        android:background="@drawable/bg_circle_button"
         android:contentDescription="@string/cd_previous_month"
         android:src="@drawable/ic_chevron_left" />
 
     <TextView
         android:id="@+id/tv_month"
+        style="@style/Widget.ExpenseTracker.SectionTitle"
         android:layout_width="0dp"
-        android:layout_height="wrap_content"
+        android:layout_height="@dimen/min_touch_target"
         android:layout_weight="1"
         android:gravity="center"
-        android:textSize="@dimen/text_heading"
-        android:textStyle="bold" />
+        android:maxLines="1"
+        app:autoSizeMaxTextSize="@dimen/text_title"
+        app:autoSizeMinTextSize="10sp"
+        app:autoSizeTextType="uniform" />
 
     <ImageButton
         android:id="@+id/btn_next_month"
         android:layout_width="@dimen/min_touch_target"
         android:layout_height="@dimen/min_touch_target"
-        android:background="?attr/selectableItemBackgroundBorderless"
+        android:background="@drawable/bg_circle_button"
         android:contentDescription="@string/cd_next_month"
         android:src="@drawable/ic_chevron_right" />
 </merge>
