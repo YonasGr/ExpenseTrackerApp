@@ -73,6 +73,9 @@ public interface TransactionDao {
             + "AND date BETWEEN :start AND :end")
     double expenseSum(long userId, long categoryId, long start, long end);
 
+    @Query("SELECT COUNT(*) FROM transactions WHERE userId = :userId")
+    int countForUser(long userId);
+
     /** Moves every transaction of one category to another (used when a category is deleted). */
     @Query("UPDATE transactions SET categoryId = :toCategoryId WHERE categoryId = :fromCategoryId")
     int reassignCategory(long fromCategoryId, long toCategoryId);

@@ -41,6 +41,15 @@ public final class MonthPeriod {
         return containing(System.currentTimeMillis());
     }
 
+    public int startYear() {
+        return year;
+    }
+
+    /** The month as {@link Calendar#MONTH} expects it: 0 for January. */
+    public int startMonthZeroBased() {
+        return month - 1;
+    }
+
     public MonthPeriod previous() {
         return month == 1 ? new MonthPeriod(year - 1, 12) : new MonthPeriod(year, month - 1);
     }

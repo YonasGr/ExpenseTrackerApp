@@ -30,8 +30,9 @@ public class ExpensetrackerApp extends Application {
         ioExecutor.execute(() -> {
             try {
                 repository.ensureDemoAccount();
+                repository.seedDemoDataIfEmpty();
             } catch (RuntimeException e) {
-                Log.w(TAG, "Could not create the demo account", e);
+                Log.w(TAG, "Could not prepare the demo account", e);
             }
         });
     }

@@ -24,6 +24,8 @@ import com.expensetracker.data.model.TransactionWithCategory;
 import com.expensetracker.data.model.TypeTotal;
 import com.expensetracker.ui.MonthPeriod;
 
+import java.util.Calendar;
+import java.util.GregorianCalendar;
 import java.util.List;
 
 /**
@@ -285,6 +287,19 @@ public class Repository {
         budget.yearMonth = month.yearMonth();
         budget.limitAmount = limit;
         db.budgetDao().upsert(budget);
+    }
+
+    /**
+     * Gives the demo account sample data when it has no transactions at all, so a first run shows
+     * a populated Dashboard, charts and budgets. Deleting everything restores it on next launch.
+     */
+    public void seedDemoDataIfEmpty() {
+        User demo = db.userDao().findByEmail(DemoAccount.EMAIL);
+        if (demo == null || db.transactionDao().countForUser(demo.id) > 0) {
+            return;
+        }
+        Calendar today = new GregorianCalendar();
+        DemoData.seed(db, demo.id, MonthPeriod.current(), today.get(Calendar.DAY_OF_MONTH));
     }
 
     /** Creates the demo account on first launch; does nothing if it already exists (FR-1.11). */
