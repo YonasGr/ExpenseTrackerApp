@@ -7,7 +7,6 @@
     <string name="label_income">Income</string>
     <string name="label_expense">Expense</string>
     <string name="label_balance">Balance</string>
-    <string name="dashboard_empty_title">No transactions yet</string>
     <string name="dashboard_empty_message">Your income and expenses for the month will appear here.</string>
 
     <!-- Dashboard additions -->
@@ -126,4 +125,7 @@
     <string name="legend_expense">Expense</string>
     <string name="cd_category_chart">Bar chart of spending per category</string>
     <string name="cd_trend_chart">Line chart of daily income and expense</string>
+    <string name="cd_category_chart_summary">Bar chart of spending per category: %1$s</string>
+    <string name="cd_trend_chart_summary">Line chart of daily income and expense. Total income %1$s, total expense %2$s.</string>
+    <string name="cd_chart_no_data">No data for this month</string>
 </resources>

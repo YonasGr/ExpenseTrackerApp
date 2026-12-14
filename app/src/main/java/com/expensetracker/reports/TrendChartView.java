@@ -66,6 +66,16 @@ public class TrendChartView extends View {
 
     public void setData(List<DayTotal> totals) {
         days = new ArrayList<>(totals);
+        double income = 0;
+        double expense = 0;
+        for (DayTotal day : days) {
+            income += day.income;
+            expense += day.expense;
+        }
+        setContentDescription(income == 0 && expense == 0
+                ? getContext().getString(R.string.cd_chart_no_data)
+                : getContext().getString(R.string.cd_trend_chart_summary,
+                        MoneyFormatter.format(income), MoneyFormatter.format(expense)));
         invalidate();
     }
 

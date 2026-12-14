@@ -58,7 +58,24 @@ public class CategoryBarChartView extends View {
 
     public void setData(List<CategoryTotal> totals) {
         data = new ArrayList<>(totals);
+        setContentDescription(describe(data));
         invalidate();
+    }
+
+    /** A spoken summary for TalkBack, since the chart itself is only pixels (NFR-6). */
+    private String describe(List<CategoryTotal> totals) {
+        StringBuilder spoken = new StringBuilder();
+        for (CategoryTotal category : totals) {
+            if (category.total > 0) {
+                if (spoken.length() > 0) {
+                    spoken.append(", ");
+                }
+                spoken.append(category.name).append(' ').append(MoneyFormatter.format(category.total));
+            }
+        }
+        return spoken.length() == 0
+                ? getContext().getString(R.string.cd_chart_no_data)
+                : getContext().getString(R.string.cd_category_chart_summary, spoken.toString());
     }
 
     @Override

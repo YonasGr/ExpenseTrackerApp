@@ -3,7 +3,6 @@
     <dimen name="screen_padding">16dp</dimen>
     <dimen name="item_spacing">8dp</dimen>
     <dimen name="corner_card">12dp</dimen>
-    <dimen name="corner_button">8dp</dimen>
     <dimen name="min_touch_target">48dp</dimen>
     <dimen name="text_body">14sp</dimen>
     <dimen name="text_heading">20sp</dimen>
@@ -11,4 +10,6 @@
     <dimen name="chart_height">240dp</dimen>
     <dimen name="dot_size">12dp</dimen>
     <dimen name="list_item_min_height">56dp</dimen>
+    <!-- Bottom space so the floating button never covers the last row. -->
+    <dimen name="fab_clearance">88dp</dimen>
 </resources>
