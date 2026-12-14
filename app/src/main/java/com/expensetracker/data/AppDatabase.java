@@ -6,7 +6,9 @@ import androidx.room.Database;
 import androidx.room.Room;
 import androidx.room.RoomDatabase;
 
+import com.expensetracker.data.dao.BudgetDao;
 import com.expensetracker.data.dao.CategoryDao;
+import com.expensetracker.data.dao.TransactionDao;
 import com.expensetracker.data.dao.UserDao;
 import com.expensetracker.data.entity.Budget;
 import com.expensetracker.data.entity.Category;
@@ -30,6 +32,10 @@ public abstract class AppDatabase extends RoomDatabase {
     public abstract UserDao userDao();
 
     public abstract CategoryDao categoryDao();
+
+    public abstract TransactionDao transactionDao();
+
+    public abstract BudgetDao budgetDao();
 
     public static AppDatabase getInstance(Context context) {
         if (instance == null) {

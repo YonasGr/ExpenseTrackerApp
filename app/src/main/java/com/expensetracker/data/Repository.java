@@ -9,7 +9,22 @@ import com.expensetracker.auth.AuthResult;
 import com.expensetracker.auth.AuthValidator;
 import com.expensetracker.auth.DemoAccount;
 import com.expensetracker.auth.PasswordHasher;
+import com.expensetracker.budget.BudgetMath;
+import com.expensetracker.budget.CategoryRules;
+import com.expensetracker.data.entity.Budget;
+import com.expensetracker.data.entity.Category;
+import com.expensetracker.data.entity.Transaction;
 import com.expensetracker.data.entity.User;
+import com.expensetracker.data.model.BudgetWarning;
+import com.expensetracker.data.model.BudgetWithSpent;
+import com.expensetracker.data.model.CategoryTotal;
+import com.expensetracker.data.model.DayTypeTotal;
+import com.expensetracker.data.model.EntryType;
+import com.expensetracker.data.model.TransactionWithCategory;
+import com.expensetracker.data.model.TypeTotal;
+import com.expensetracker.ui.MonthPeriod;
+
+import java.util.List;
 
 /**
  * The only door to the database for the rest of the app. Methods that return an
@@ -100,6 +115,176 @@ public class Repository {
 
     public LiveData<User> observeUser(long userId) {
         return db.userDao().observeById(userId);
+    }
+
+    // ---- Categories ----
+
+    public LiveData<List<Category>> observeCategories(long userId, String type) {
+        return db.categoryDao().observeByType(userId, type);
+    }
+
+    public CategoryResult addCategory(long userId, String name, String type) {
+        String trimmed = name.trim();
+        if (db.categoryDao().findByName(userId, type, trimmed) != null) {
+            return CategoryResult.NAME_TAKEN;
+        }
+        String color = CategoryRules.colorFor(db.categoryDao().countCustom(userId));
+        try {
+            db.categoryDao().insertCategory(Category.create(userId, trimmed, type, color, false));
+            return CategoryResult.OK;
+        } catch (SQLiteConstraintException duplicate) {
+            return CategoryResult.NAME_TAKEN;
+        }
+    }
+
+    public CategoryResult renameCategory(long userId, long categoryId, String newName) {
+        Category category = db.categoryDao().findById(categoryId);
+        if (category == null || category.userId != userId) {
+            return CategoryResult.NOT_FOUND;
+        }
+        if (category.isDefault && CategoryRules.OTHER.equals(category.name)) {
+            return CategoryResult.DEFAULT_PROTECTED;
+        }
+        String trimmed = newName.trim();
+        Category sameName = db.categoryDao().findByName(userId, category.type, trimmed);
+        if (sameName != null && sameName.id != categoryId) {
+            return CategoryResult.NAME_TAKEN;
+        }
+        try {
+            db.categoryDao().rename(categoryId, trimmed);
+            return CategoryResult.OK;
+        } catch (SQLiteConstraintException duplicate) {
+            return CategoryResult.NAME_TAKEN;
+        }
+    }
+
+    /**
+     * Deletes a custom category. Its transactions move to the same type's "Other" category first
+     * (FR-4.3, AD-7); its budgets are removed by the cascade. Default categories are protected.
+     */
+    public CategoryResult deleteCategory(long userId, long categoryId) {
+        Category category = db.categoryDao().findById(categoryId);
+        if (category == null || category.userId != userId) {
+            return CategoryResult.NOT_FOUND;
+        }
+        if (category.isDefault) {
+            return CategoryResult.DEFAULT_PROTECTED;
+        }
+        Category other = db.categoryDao().findOther(userId, category.type);
+        if (other == null) {
+            return CategoryResult.ERROR;
+        }
+        db.runInTransaction(() -> {
+            db.transactionDao().reassignCategory(categoryId, other.id);
+            db.categoryDao().delete(category);
+        });
+        return CategoryResult.OK;
+    }
+
+    // ---- Transactions ----
+
+    public LiveData<List<TransactionWithCategory>> observeTransactions(
+            long userId, MonthPeriod month, String type, long categoryId) {
+        return db.transactionDao().observeByPeriod(
+                userId, month.startMillis(), month.endMillis(), type, categoryId);
+    }
+
+    public LiveData<List<TransactionWithCategory>> observeRecent(
+            long userId, MonthPeriod month, int limit) {
+        return db.transactionDao().observeRecent(
+                userId, month.startMillis(), month.endMillis(), limit);
+    }
+
+    @Nullable
+    public Transaction findTransaction(long userId, long transactionId) {
+        return db.transactionDao().findById(userId, transactionId);
+    }
+
+    /** Inserts when {@code id == 0}, otherwise updates. The category must match the entry type. */
+    public void saveTransaction(Transaction transaction) {
+        Category category = db.categoryDao().findById(transaction.categoryId);
+        if (category == null || category.userId != transaction.userId
+                || !category.type.equals(transaction.type)) {
+            throw new IllegalArgumentException("Category does not match the transaction");
+        }
+        if (transaction.id == 0) {
+            transaction.createdAt = System.currentTimeMillis();
+            db.transactionDao().insert(transaction);
+        } else {
+            db.transactionDao().update(transaction);
+        }
+    }
+
+    public void deleteTransaction(Transaction transaction) {
+        db.transactionDao().delete(transaction);
+    }
+
+    /**
+     * Returns a warning when saving {@code candidate} would take its category past the monthly
+     * limit, or null. When editing, {@code original} is the stored version, whose amount is
+     * discounted so an unchanged expense does not count twice (FR-4.8).
+     */
+    @Nullable
+    public BudgetWarning budgetWarningFor(Transaction candidate, @Nullable Transaction original) {
+        if (!EntryType.EXPENSE.equals(candidate.type)) {
+            return null;
+        }
+        MonthPeriod month = MonthPeriod.containing(candidate.date);
+        Double limit = db.budgetDao().limitFor(
+                candidate.userId, candidate.categoryId, month.yearMonth());
+        if (limit == null || limit <= 0) {
+            return null;
+        }
+        double spent = db.transactionDao().expenseSum(
+                candidate.userId, candidate.categoryId, month.startMillis(), month.endMillis());
+        if (original != null
+                && EntryType.EXPENSE.equals(original.type)
+                && original.categoryId == candidate.categoryId
+                && MonthPeriod.containing(original.date).equals(month)) {
+            spent -= original.amount;
+        }
+        if (!BudgetMath.wouldExceed(limit, spent, candidate.amount)) {
+            return null;
+        }
+        Category category = db.categoryDao().findById(candidate.categoryId);
+        String name = category == null ? "" : category.name;
+        return new BudgetWarning(name, limit, spent + candidate.amount);
+    }
+
+    // ---- Summaries ----
+
+    public LiveData<List<TypeTotal>> observeTotals(long userId, MonthPeriod month) {
+        return db.transactionDao().observeTotals(userId, month.startMillis(), month.endMillis());
+    }
+
+    public LiveData<List<CategoryTotal>> observeExpenseByCategory(long userId, MonthPeriod month) {
+        return db.transactionDao().observeExpenseByCategory(
+                userId, month.startMillis(), month.endMillis());
+    }
+
+    public LiveData<List<DayTypeTotal>> observeDailyTotals(long userId, MonthPeriod month) {
+        return db.transactionDao().observeDaily(userId, month.startMillis(), month.endMillis());
+    }
+
+    // ---- Budgets ----
+
+    public LiveData<List<BudgetWithSpent>> observeBudgets(long userId, MonthPeriod month) {
+        return db.budgetDao().observeForMonth(
+                userId, month.yearMonth(), month.startMillis(), month.endMillis());
+    }
+
+    /** Sets the month's limit for an expense category; a limit of 0 or less clears it (FR-4.4). */
+    public void setBudgetLimit(long userId, long categoryId, MonthPeriod month, double limit) {
+        if (limit <= 0) {
+            db.budgetDao().delete(userId, categoryId, month.yearMonth());
+            return;
+        }
+        Budget budget = new Budget();
+        budget.userId = userId;
+        budget.categoryId = categoryId;
+        budget.yearMonth = month.yearMonth();
+        budget.limitAmount = limit;
+        db.budgetDao().upsert(budget);
     }
 
     /** Creates the demo account on first launch; does nothing if it already exists (FR-1.11). */
