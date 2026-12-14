@@ -1,19 +1,28 @@
 package com.expensetracker.reports;
 
 import android.app.Application;
+import android.net.Uri;
+import android.util.Log;
 
 import androidx.annotation.NonNull;
+import androidx.annotation.Nullable;
 import androidx.lifecycle.LiveData;
 import androidx.lifecycle.MutableLiveData;
 
 import com.expensetracker.budget.BudgetMath;
 import com.expensetracker.data.model.BudgetWithSpent;
 import com.expensetracker.data.model.CategoryTotal;
+import com.expensetracker.data.model.TransactionExport;
 import com.expensetracker.data.model.TransactionWithCategory;
 import com.expensetracker.ui.BaseViewModel;
+import com.expensetracker.ui.Event;
 import com.expensetracker.ui.LiveDataUtil;
 import com.expensetracker.ui.MonthPeriod;
 
+import java.io.IOException;
+import java.io.OutputStream;
+import java.nio.charset.StandardCharsets;
+import java.util.Calendar;
 import java.util.List;
 
 /**
@@ -22,6 +31,9 @@ import java.util.List;
  */
 public class SummaryViewModel extends BaseViewModel {
 
+    public static final int EXPORT_FAILED = -1;
+
+    private static final String TAG = "SummaryViewModel";
     private static final int RECENT_COUNT = 5;
 
     private final MutableLiveData<MonthPeriod> month = new MutableLiveData<>(MonthPeriod.current());
@@ -31,6 +43,9 @@ public class SummaryViewModel extends BaseViewModel {
     private final LiveData<List<BudgetWithSpent>> budgets;
     private final LiveData<BudgetMath.Overall> overall;
     private final LiveData<List<TransactionWithCategory>> recent;
+    private final LiveData<SpendingComparison> comparison;
+    private final MutableLiveData<Event<Integer>> limitsCopied = new MutableLiveData<>();
+    private final MutableLiveData<Event<Integer>> exported = new MutableLiveData<>();
 
     public SummaryViewModel(@NonNull Application application) {
         super(application);
@@ -45,6 +60,25 @@ public class SummaryViewModel extends BaseViewModel {
         overall = LiveDataUtil.map(budgets, BudgetMath::overall);
         recent = LiveDataUtil.switchMap(month, m ->
                 repository.observeRecent(userId(), m, RECENT_COUNT));
+        comparison = LiveDataUtil.switchMap(month, this::compareWithPrevious);
+    }
+
+    /**
+     * Spending in {@code m} against the month before. The current month is not over yet, so it is
+     * compared with the same number of days; a future month is not compared at all.
+     */
+    private LiveData<SpendingComparison> compareWithPrevious(MonthPeriod m) {
+        MonthPeriod now = MonthPeriod.current();
+        if (m.startMillis() > now.startMillis()) {
+            return new MutableLiveData<>(SpendingComparison.none());
+        }
+        MonthPeriod before = m.previous();
+        int day = m.equals(now) ? Calendar.getInstance().get(Calendar.DAY_OF_MONTH) : 31;
+        return LiveDataUtil.combine(
+                repository.observeExpenseTotal(userId(), m.startMillis(), m.endOfDay(day)),
+                repository.observeExpenseTotal(
+                        userId(), before.startMillis(), before.endOfDay(day)),
+                SpendingComparison::of);
     }
 
     public LiveData<MonthPeriod> getMonth() {
@@ -79,6 +113,45 @@ public class SummaryViewModel extends BaseViewModel {
 
     public LiveData<List<TransactionWithCategory>> getRecent() {
         return recent;
+    }
+
+    public LiveData<SpendingComparison> getComparison() {
+        return comparison;
+    }
+
+    /** How many limits the last copy added. */
+    public LiveData<Event<Integer>> getLimitsCopied() {
+        return limitsCopied;
+    }
+
+    /** How many transactions the last export wrote, or {@link #EXPORT_FAILED}. */
+    public LiveData<Event<Integer>> getExported() {
+        return exported;
+    }
+
+    /** Fills in last month's limits for categories that have none in the selected month. */
+    public void copyPreviousLimits() {
+        MonthPeriod selected = month.getValue();
+        long user = userId();
+        background(() -> limitsCopied.postValue(
+                new Event<>(repository.copyPreviousLimits(user, selected))));
+    }
+
+    /** Writes transactions to the file the user chose; a null month means all of them. */
+    public void export(Uri file, @Nullable MonthPeriod exportMonth) {
+        long user = userId();
+        app.getIoExecutor().execute(() -> {
+            int count = EXPORT_FAILED;
+            // "wt" also empties a file that is being replaced.
+            try (OutputStream out = app.getContentResolver().openOutputStream(file, "wt")) {
+                List<TransactionExport> rows = repository.exportRows(user, exportMonth);
+                out.write(CsvWriter.write(rows).getBytes(StandardCharsets.UTF_8));
+                count = rows.size();
+            } catch (IOException | RuntimeException e) {
+                Log.e(TAG, "Export failed", e);
+            }
+            exported.postValue(new Event<>(count));
+        });
     }
 
     public void setBudgetLimit(long categoryId, double limit) {

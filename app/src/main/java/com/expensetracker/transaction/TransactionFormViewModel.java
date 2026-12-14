@@ -3,6 +3,7 @@ package com.expensetracker.transaction;
 import android.app.Application;
 
 import androidx.annotation.NonNull;
+import androidx.annotation.Nullable;
 import androidx.lifecycle.LiveData;
 import androidx.lifecycle.MutableLiveData;
 
@@ -11,12 +12,16 @@ import com.expensetracker.data.entity.Transaction;
 import com.expensetracker.data.model.BudgetWarning;
 import com.expensetracker.data.model.EntryType;
 import com.expensetracker.ui.BaseViewModel;
+import com.expensetracker.ui.Dates;
 import com.expensetracker.ui.Event;
 import com.expensetracker.ui.LiveDataUtil;
 
 import java.util.List;
 
-/** S6: adding, editing and deleting one transaction, including the over-budget check. */
+/**
+ * S6: adding, editing, copying and deleting one transaction, including the over-budget check and
+ * starting a repeating entry.
+ */
 public class TransactionFormViewModel extends BaseViewModel {
 
     /** What happened after a save or delete was requested. */
@@ -29,6 +34,8 @@ public class TransactionFormViewModel extends BaseViewModel {
     private final MutableLiveData<Event<Outcome>> outcome = new MutableLiveData<>();
     private final MutableLiveData<Boolean> busy = new MutableLiveData<>(false);
     private boolean loadRequested;
+    /** True when the loaded transaction is only a template for a new one. */
+    private boolean copying;
 
     public TransactionFormViewModel(@NonNull Application application) {
         super(application);
@@ -49,7 +56,7 @@ public class TransactionFormViewModel extends BaseViewModel {
         return categories;
     }
 
-    /** Emits the stored transaction being edited, or null if it no longer exists. */
+    /** Emits the stored transaction being edited or copied, or null if it no longer exists. */
     public LiveData<Transaction> getExisting() {
         return existing;
     }
@@ -66,12 +73,13 @@ public class TransactionFormViewModel extends BaseViewModel {
         return busy;
     }
 
-    /** Loads the transaction to edit; calling it again (after rotation) does nothing. */
-    public void load(long transactionId) {
+    /** Loads the transaction to edit or copy; calling it again (after rotation) does nothing. */
+    public void load(long transactionId, boolean asCopy) {
         if (loadRequested || transactionId == 0) {
             return;
         }
         loadRequested = true;
+        copying = asCopy;
         long user = userId();
         background(() -> existing.postValue(repository.findTransaction(user, transactionId)));
     }
@@ -80,12 +88,14 @@ public class TransactionFormViewModel extends BaseViewModel {
      * Saves {@code candidate}. Unless {@code skipBudgetCheck} is set, an expense that would exceed
      * its category limit emits a {@link #getWarning() warning} instead and nothing is saved, so
      * the user can confirm and call again with the check skipped (FR-4.8).
+     *
+     * @param frequency how often a new entry repeats (FR-6.1), or null for a single one
      */
-    public void save(Transaction candidate, boolean skipBudgetCheck) {
+    public void save(Transaction candidate, @Nullable String frequency, boolean skipBudgetCheck) {
         if (Boolean.TRUE.equals(busy.getValue())) {
             return;
         }
-        Transaction original = existing.getValue();
+        Transaction original = copying ? null : existing.getValue();
         candidate.userId = userId();
         if (original != null) {
             candidate.id = original.id;
@@ -103,7 +113,11 @@ public class TransactionFormViewModel extends BaseViewModel {
                         return;
                     }
                 }
-                repository.saveTransaction(candidate);
+                if (frequency == null) {
+                    repository.saveTransaction(candidate);
+                } else {
+                    planning.startRecurring(candidate, frequency, Dates.today());
+                }
                 result = Outcome.SAVED;
             } catch (RuntimeException e) {
                 result = Outcome.ERROR;
@@ -115,7 +129,7 @@ public class TransactionFormViewModel extends BaseViewModel {
 
     public void delete() {
         Transaction original = existing.getValue();
-        if (original == null || Boolean.TRUE.equals(busy.getValue())) {
+        if (original == null || copying || Boolean.TRUE.equals(busy.getValue())) {
             return;
         }
         busy.setValue(true);

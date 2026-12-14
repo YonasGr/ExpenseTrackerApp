@@ -4,8 +4,8 @@
         <item name="colorPrimary">@color/primary</item>
         <item name="colorPrimaryVariant">@color/primary</item>
         <item name="colorOnPrimary">@color/on_primary</item>
-        <item name="colorSecondary">@color/secondary</item>
-        <item name="colorOnSecondary">@color/on_secondary</item>
+        <item name="colorSecondary">@color/primary</item>
+        <item name="colorOnSecondary">@color/on_primary</item>
         <item name="colorSurface">@color/surface</item>
         <item name="colorOnSurface">@color/on_surface</item>
         <item name="colorControlActivated">@color/accent</item>
@@ -28,10 +28,26 @@
         <item name="bottomNavigationStyle">@style/Widget.ExpenseTracker.BottomNav</item>
         <item name="floatingActionButtonStyle">@style/Widget.ExpenseTracker.Fab</item>
         <item name="textAppearanceButton">@style/TextAppearance.ExpenseTracker.Button</item>
+        <item name="materialAlertDialogTheme">@style/ThemeOverlay.ExpenseTracker.Dialog</item>
         <item name="shapeAppearanceMediumComponent">@style/ShapeAppearance.ExpenseTracker.Dialog</item>
     </style>
 
     <style name="Theme.ExpenseTracker" parent="Base.Theme.ExpenseTracker" />
+
+    <!-- Messages and listed actions share one style; the default gray makes actions look disabled. -->
+    <style name="ThemeOverlay.ExpenseTracker.Dialog" parent="ThemeOverlay.MaterialComponents.MaterialAlertDialog">
+        <item name="materialAlertDialogBodyTextStyle">@style/Widget.ExpenseTracker.DialogBody</item>
+        <item name="checkedTextViewStyle">@style/Widget.ExpenseTracker.DialogChoice</item>
+    </style>
+
+    <style name="Widget.ExpenseTracker.DialogBody" parent="MaterialAlertDialog.MaterialComponents.Body.Text">
+        <item name="android:textColor">@color/on_surface</item>
+    </style>
+
+    <style name="Widget.ExpenseTracker.DialogChoice" parent="Widget.MaterialComponents.CheckedTextView">
+        <item name="android:textAppearance">?attr/textAppearanceBody2</item>
+        <item name="android:textColor">@color/on_surface</item>
+    </style>
 
     <style name="ShapeAppearance.ExpenseTracker.Dialog" parent="ShapeAppearance.MaterialComponents.MediumComponent">
         <item name="cornerSize">@dimen/corner_card</item>
@@ -132,8 +148,8 @@
     </style>
 
     <style name="Widget.ExpenseTracker.Fab" parent="Widget.MaterialComponents.FloatingActionButton">
-        <item name="backgroundTint">@color/secondary</item>
-        <item name="tint">@color/on_secondary</item>
+        <item name="backgroundTint">@color/primary</item>
+        <item name="tint">@color/on_primary</item>
         <item name="elevation">4dp</item>
     </style>
 
@@ -196,7 +212,30 @@
         <item name="android:padding">9dp</item>
     </style>
 
-    <!-- Rounded square behind a category icon; CategoryIcons tints both -->
+    <!-- One icon-and-label button in the Dashboard shortcuts -->
+    <style name="Widget.ExpenseTracker.Shortcut" parent="">
+        <item name="android:layout_width">0dp</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_weight">1</item>
+        <item name="android:background">?attr/selectableItemBackgroundBorderless</item>
+        <item name="android:clickable">true</item>
+        <item name="android:focusable">true</item>
+        <item name="android:gravity">center_horizontal</item>
+        <item name="android:orientation">vertical</item>
+        <item name="android:paddingTop">@dimen/item_spacing</item>
+        <item name="android:paddingBottom">@dimen/item_spacing</item>
+    </style>
+
+    <style name="Widget.ExpenseTracker.ShortcutLabel" parent="Widget.ExpenseTracker.SummaryLabel">
+        <item name="android:layout_width">wrap_content</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_marginTop">6dp</item>
+        <item name="android:ellipsize">end</item>
+        <item name="android:maxLines">1</item>
+        <item name="android:textSize">12sp</item>
+    </style>
+
+    <!-- Rounded square behind a category icon -->
     <style name="Widget.ExpenseTracker.IconTile" parent="">
         <item name="android:layout_width">@dimen/icon_tile</item>
         <item name="android:layout_height">@dimen/icon_tile</item>

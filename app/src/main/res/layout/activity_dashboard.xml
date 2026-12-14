@@ -48,6 +48,8 @@
 
                 <include layout="@layout/view_totals" />
 
+                <include layout="@layout/view_shortcuts" />
+
                 <LinearLayout
                     android:id="@+id/card_budget"
                     android:layout_width="match_parent"

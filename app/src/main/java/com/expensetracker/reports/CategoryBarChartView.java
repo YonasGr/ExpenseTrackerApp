@@ -57,9 +57,9 @@ public class CategoryBarChartView extends View {
         cornerRadius = Px.dp(context, 10);
         hatchStep = Px.dp(context, 7);
         barColor = ContextCompat.getColor(context, R.color.chart_bar);
-        topColor = ContextCompat.getColor(context, R.color.peach_light);
+        topColor = ContextCompat.getColor(context, R.color.warm_light);
 
-        hatchPaint.setColor(ContextCompat.getColor(context, R.color.chart_hatch));
+        hatchPaint.setColor(ContextCompat.getColor(context, R.color.warm_deep));
         hatchPaint.setStyle(Paint.Style.STROKE);
         hatchPaint.setStrokeWidth(Px.dp(context, 2));
 

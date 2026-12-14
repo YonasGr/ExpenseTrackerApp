@@ -8,6 +8,7 @@ import android.view.MenuItem;
 import android.view.View;
 import android.widget.ProgressBar;
 import android.widget.TextView;
+import android.widget.Toast;
 
 import androidx.annotation.Nullable;
 import androidx.lifecycle.ViewModelProvider;
@@ -20,6 +21,7 @@ import com.expensetracker.ui.AmountMessages;
 import com.expensetracker.ui.AmountParser;
 import com.expensetracker.ui.BaseActivity;
 import com.expensetracker.ui.Colors;
+import com.expensetracker.ui.Event;
 import com.expensetracker.ui.InputDialog;
 import com.expensetracker.ui.MoneyFormatter;
 import com.expensetracker.ui.MonthSelectorView;
@@ -53,6 +55,7 @@ public class BudgetActivity extends BaseActivity {
         ((RecyclerView) findViewById(R.id.rv_budget)).setAdapter(adapter);
         viewModel.getBudgets().observe(this, adapter::submitList);
         viewModel.getOverall().observe(this, this::showOverall);
+        viewModel.getLimitsCopied().observe(this, this::onLimitsCopied);
     }
 
     @Override
@@ -67,7 +70,24 @@ public class BudgetActivity extends BaseActivity {
             startActivity(new Intent(this, CategoryActivity.class));
             return true;
         }
+        if (item.getItemId() == R.id.action_copy_limits) {
+            viewModel.copyPreviousLimits();
+            return true;
+        }
         return super.onOptionsItemSelected(item);
+    }
+
+    private void onLimitsCopied(Event<Integer> event) {
+        Integer count = event == null ? null : event.getContentIfNotHandled();
+        if (count == null) {
+            return;
+        }
+        String previous = viewModel.getMonth().getValue().previous().label();
+        Toast.makeText(this, count == 0
+                ? getString(R.string.budget_copy_none, previous)
+                : getResources().getQuantityString(
+                        R.plurals.budget_copied, count, count, previous),
+                Toast.LENGTH_SHORT).show();
     }
 
     private void showOverall(BudgetMath.Overall overall) {
@@ -100,7 +120,6 @@ public class BudgetActivity extends BaseActivity {
         if (text.isEmpty() || text.matches("0+(\\.0*)?")) {
             return null;
         }
-        AmountParser.Result result = AmountParser.parse(text);
-        return result.isValid() ? null : getString(AmountMessages.forError(result.error));
+        return AmountMessages.validate(this, text);
     }
 }

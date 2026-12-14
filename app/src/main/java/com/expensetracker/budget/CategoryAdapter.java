@@ -1,5 +1,6 @@
 package com.expensetracker.budget;
 
+import android.content.res.Resources;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
@@ -12,28 +13,34 @@ import androidx.recyclerview.widget.ListAdapter;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.expensetracker.R;
-import com.expensetracker.data.entity.Category;
+import com.expensetracker.data.model.CategoryUsage;
 import com.expensetracker.ui.CategoryIcons;
+import com.expensetracker.ui.MoneyFormatter;
 
-/** Category rows with an icon and a "Default" badge for built-in categories. */
-public class CategoryAdapter extends ListAdapter<Category, CategoryAdapter.Holder> {
+/** Category rows: icon, name, how much it is used, and a badge for built-in categories. */
+public class CategoryAdapter extends ListAdapter<CategoryUsage, CategoryAdapter.Holder> {
 
     public interface OnItemClick {
-        void onItemClick(Category category);
+        void onItemClick(CategoryUsage item);
     }
 
-    private static final DiffUtil.ItemCallback<Category> DIFF = new DiffUtil.ItemCallback<Category>() {
-        @Override
-        public boolean areItemsTheSame(@NonNull Category a, @NonNull Category b) {
-            return a.id == b.id;
-        }
+    private static final DiffUtil.ItemCallback<CategoryUsage> DIFF =
+            new DiffUtil.ItemCallback<CategoryUsage>() {
+                @Override
+                public boolean areItemsTheSame(@NonNull CategoryUsage a, @NonNull CategoryUsage b) {
+                    return a.category.id == b.category.id;
+                }
 
-        @Override
-        public boolean areContentsTheSame(@NonNull Category a, @NonNull Category b) {
-            return a.name.equals(b.name) && a.colorHex.equals(b.colorHex)
-                    && a.isDefault == b.isDefault;
-        }
-    };
+                @Override
+                public boolean areContentsTheSame(
+                        @NonNull CategoryUsage a, @NonNull CategoryUsage b) {
+                    return a.category.name.equals(b.category.name)
+                            && a.category.iconKey.equals(b.category.iconKey)
+                            && a.category.isDefault == b.category.isDefault
+                            && a.entryCount == b.entryCount
+                            && Double.compare(a.total, b.total) == 0;
+                }
+            };
 
     private final OnItemClick listener;
 
@@ -51,22 +58,29 @@ public class CategoryAdapter extends ListAdapter<Category, CategoryAdapter.Holde
 
     @Override
     public void onBindViewHolder(@NonNull Holder holder, int position) {
-        Category category = getItem(position);
-        holder.name.setText(category.name);
-        holder.badge.setVisibility(category.isDefault ? View.VISIBLE : View.GONE);
-        CategoryIcons.show(holder.icon, category.name, category.colorHex);
-        holder.itemView.setOnClickListener(v -> listener.onItemClick(category));
+        CategoryUsage item = getItem(position);
+        Resources res = holder.itemView.getResources();
+        holder.name.setText(item.category.name);
+        holder.usage.setText(item.entryCount == 0
+                ? res.getString(R.string.category_unused)
+                : res.getQuantityString(R.plurals.entries_with_total, item.entryCount,
+                        item.entryCount, MoneyFormatter.format(item.total)));
+        holder.badge.setVisibility(item.category.isDefault ? View.VISIBLE : View.GONE);
+        CategoryIcons.show(holder.icon, item.category.iconKey);
+        holder.itemView.setOnClickListener(v -> listener.onItemClick(item));
     }
 
     static final class Holder extends RecyclerView.ViewHolder {
         final ImageView icon;
         final TextView name;
+        final TextView usage;
         final TextView badge;
 
         Holder(@NonNull View itemView) {
             super(itemView);
             icon = itemView.findViewById(R.id.iv_icon);
             name = itemView.findViewById(R.id.tv_name);
+            usage = itemView.findViewById(R.id.tv_usage);
             badge = itemView.findViewById(R.id.tv_badge);
         }
     }

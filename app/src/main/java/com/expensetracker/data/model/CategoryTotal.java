@@ -4,6 +4,5 @@ package com.expensetracker.data.model;
 public class CategoryTotal {
     public long categoryId;
     public String name;
-    public String colorHex;
     public double total;
 }

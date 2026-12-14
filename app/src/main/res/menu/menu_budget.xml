@@ -2,6 +2,11 @@
 <menu xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto">
     <item
+        android:id="@+id/action_copy_limits"
+        android:icon="@drawable/ic_copy"
+        android:title="@string/budget_menu_copy"
+        app:showAsAction="always" />
+    <item
         android:id="@+id/action_categories"
         android:icon="@drawable/ic_categories"
         android:title="@string/budget_menu_categories"

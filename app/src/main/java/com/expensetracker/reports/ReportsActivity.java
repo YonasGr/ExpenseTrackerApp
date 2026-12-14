@@ -1,9 +1,18 @@
 package com.expensetracker.reports;
 
+import android.content.ActivityNotFoundException;
+import android.net.Uri;
 import android.os.Bundle;
+import android.view.Menu;
+import android.view.MenuItem;
 import android.view.View;
 import android.widget.TextView;
+import android.widget.Toast;
 
+import androidx.activity.result.ActivityResultLauncher;
+import androidx.activity.result.contract.ActivityResultContracts;
+import androidx.annotation.NonNull;
+import androidx.annotation.Nullable;
 import androidx.core.content.ContextCompat;
 import androidx.lifecycle.ViewModelProvider;
 import androidx.recyclerview.widget.RecyclerView;
@@ -13,14 +22,19 @@ import com.expensetracker.budget.BudgetAdapter;
 import com.expensetracker.data.model.BudgetWithSpent;
 import com.expensetracker.data.model.CategoryTotal;
 import com.expensetracker.ui.BaseActivity;
+import com.expensetracker.ui.Event;
 import com.expensetracker.ui.MoneyFormatter;
+import com.expensetracker.ui.MonthPeriod;
 import com.expensetracker.ui.MonthSelectorView;
+import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 
 import java.util.ArrayList;
 import java.util.List;
 
-/** S10: totals, both charts, the top spending category and budget usage for a month (FR-5.x). */
+/** S10: totals, charts, top category and budget usage for a month, and CSV export (FR-5.x). */
 public class ReportsActivity extends BaseActivity {
+
+    private static final String STATE_EXPORT_MONTH = "export_month";
 
     private TextView incomeView;
     private TextView expenseView;
@@ -33,6 +47,13 @@ public class ReportsActivity extends BaseActivity {
     private TrendChartView trendChart;
     private BudgetAdapter budgetAdapter;
 
+    private SummaryViewModel viewModel;
+    /** What the file being chosen will hold; null for every transaction. */
+    @Nullable
+    private MonthPeriod exportMonth;
+    private final ActivityResultLauncher<String> exportFile = registerForActivityResult(
+            new ActivityResultContracts.CreateDocument("text/csv"), this::onExportFileChosen);
+
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
@@ -40,9 +61,12 @@ public class ReportsActivity extends BaseActivity {
             return;
         }
         setContentView(R.layout.activity_reports);
+        if (savedInstanceState != null && savedInstanceState.containsKey(STATE_EXPORT_MONTH)) {
+            exportMonth = MonthPeriod.containing(savedInstanceState.getLong(STATE_EXPORT_MONTH));
+        }
         setUpToolbar(R.string.reports_title, false);
         setUpBottomNav(R.id.nav_reports);
-        SummaryViewModel viewModel = new ViewModelProvider(this).get(SummaryViewModel.class);
+        viewModel = new ViewModelProvider(this).get(SummaryViewModel.class);
 
         MonthSelectorView selector = findViewById(R.id.month_selector);
         selector.setMonth(viewModel.getMonth().getValue());
@@ -65,14 +89,80 @@ public class ReportsActivity extends BaseActivity {
         viewModel.getCategoryTotals().observe(this, this::showCategories);
         viewModel.getTrend().observe(this, trendChart::setData);
         viewModel.getBudgets().observe(this, this::showBudgets);
+        TextView comparisonView = findViewById(R.id.tv_comparison);
+        viewModel.getComparison().observe(this, comparison ->
+                ComparisonText.show(comparisonView, comparison, viewModel.getMonth().getValue()));
+        viewModel.getExported().observe(this, this::onExported);
     }
+
+    @Override
+    protected void onSaveInstanceState(@NonNull Bundle outState) {
+        super.onSaveInstanceState(outState);
+        if (exportMonth != null) {
+            outState.putLong(STATE_EXPORT_MONTH, exportMonth.startMillis());
+        }
+    }
+
+    @Override
+    public boolean onCreateOptionsMenu(Menu menu) {
+        getMenuInflater().inflate(R.menu.menu_reports, menu);
+        return true;
+    }
+
+    @Override
+    public boolean onOptionsItemSelected(MenuItem item) {
+        if (item.getItemId() == R.id.action_export) {
+            chooseExport();
+            return true;
+        }
+        return super.onOptionsItemSelected(item);
+    }
+
+    // ---- Export ----
+
+    private void chooseExport() {
+        MonthPeriod shown = viewModel.getMonth().getValue();
+        CharSequence[] choices = {shown.label(), getString(R.string.export_everything)};
+        new MaterialAlertDialogBuilder(this)
+                .setTitle(R.string.export_title)
+                .setItems(choices, (dialog, which) -> chooseExportFile(which == 0 ? shown : null))
+                .show();
+    }
+
+    private void chooseExportFile(@Nullable MonthPeriod month) {
+        exportMonth = month;
+        try {
+            exportFile.launch(getString(R.string.export_file_name,
+                    month == null ? "all" : month.yearMonth()));
+        } catch (ActivityNotFoundException noFilePicker) {
+            Toast.makeText(this, R.string.error_generic, Toast.LENGTH_SHORT).show();
+        }
+    }
+
+    private void onExportFileChosen(@Nullable Uri file) {
+        if (file != null) {
+            viewModel.export(file, exportMonth);
+        }
+    }
+
+    private void onExported(Event<Integer> event) {
+        Integer count = event == null ? null : event.getContentIfNotHandled();
+        if (count != null) {
+            Toast.makeText(this, count == SummaryViewModel.EXPORT_FAILED
+                    ? getString(R.string.export_failed)
+                    : getResources().getQuantityString(R.plurals.exported, count, count),
+                    Toast.LENGTH_SHORT).show();
+        }
+    }
+
+    // ---- Showing state ----
 
     private void showTotals(PeriodTotals totals) {
         incomeView.setText(MoneyFormatter.format(totals.income));
         expenseView.setText(MoneyFormatter.format(totals.expense));
         balanceView.setText(MoneyFormatter.format(totals.balance()));
         balanceView.setTextColor(ContextCompat.getColor(this,
-                totals.balance() >= 0 ? R.color.income : R.color.expense));
+                totals.balance() >= 0 ? R.color.on_surface : R.color.negative));
         contentGroup.setVisibility(totals.hasTransactions ? View.VISIBLE : View.GONE);
         emptyView.setVisibility(totals.hasTransactions ? View.GONE : View.VISIBLE);
     }

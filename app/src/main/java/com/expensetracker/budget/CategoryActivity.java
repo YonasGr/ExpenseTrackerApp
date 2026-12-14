@@ -9,10 +9,11 @@ import androidx.recyclerview.widget.RecyclerView;
 
 import com.expensetracker.R;
 import com.expensetracker.data.entity.Category;
+import com.expensetracker.data.model.CategoryUsage;
 import com.expensetracker.data.model.EntryType;
+import com.expensetracker.transaction.TransactionListActivity;
 import com.expensetracker.ui.BaseActivity;
 import com.expensetracker.ui.Event;
-import com.expensetracker.ui.InputDialog;
 import com.expensetracker.ui.SimpleTabListener;
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import com.google.android.material.tabs.TabLayout;
@@ -20,13 +21,13 @@ import com.google.android.material.tabs.TabLayout;
 import java.util.ArrayList;
 import java.util.List;
 
-/** S9: create, rename and delete categories (FR-4.2, FR-4.3). */
+/** S9: create, edit, merge and delete categories (FR-4.2, FR-4.3, FR-4.9 to FR-4.11). */
 public class CategoryActivity extends BaseActivity {
 
     private static final int TAB_INCOME = 0;
 
     private CategoryViewModel viewModel;
-    private List<Category> current = new ArrayList<>();
+    private List<CategoryUsage> current = new ArrayList<>();
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -55,36 +56,76 @@ public class CategoryActivity extends BaseActivity {
         });
         viewModel.getOutcome().observe(this, this::onOutcome);
 
-        findViewById(R.id.fab_add).setOnClickListener(v -> InputDialog.showText(this,
-                R.string.category_new_title, R.string.category_name_hint, null,
+        findViewById(R.id.fab_add).setOnClickListener(v -> CategoryEditor.show(this,
+                R.string.category_new_title, null,
                 input -> validateName(input, 0), viewModel::add));
     }
 
-    private void onCategoryClicked(Category category) {
-        if (category.isDefault && CategoryRules.OTHER.equals(category.name)) {
+    /** Offers what can be done with this category; "Other" and unused ones allow less. */
+    private void onCategoryClicked(CategoryUsage item) {
+        Category category = item.category;
+        boolean isOther = category.isDefault && CategoryRules.OTHER.equals(category.name);
+        List<CharSequence> labels = new ArrayList<>();
+        List<Runnable> actions = new ArrayList<>();
+        if (item.entryCount > 0) {
+            labels.add(getString(R.string.category_view_entries));
+            actions.add(() -> TransactionListActivity.openCategory(this, category));
+        }
+        if (!isOther) {
+            labels.add(getString(R.string.category_edit));
+            actions.add(() -> edit(category));
+        }
+        if (item.entryCount > 0) {
+            labels.add(getString(R.string.category_move));
+            actions.add(() -> chooseMoveTarget(item));
+        }
+        if (!category.isDefault) {
+            labels.add(getString(R.string.action_delete));
+            actions.add(() -> confirmDelete(category));
+        }
+        if (actions.isEmpty()) {
             Toast.makeText(this, R.string.category_protected, Toast.LENGTH_SHORT).show();
             return;
         }
-        // Default categories can be renamed but never deleted.
-        CharSequence[] actions = category.isDefault
-                ? new CharSequence[] {getString(R.string.action_rename)}
-                : new CharSequence[] {getString(R.string.action_rename), getString(R.string.action_delete)};
         new MaterialAlertDialogBuilder(this)
                 .setTitle(category.name)
-                .setItems(actions, (dialog, which) -> {
-                    if (which == 0) {
-                        rename(category);
-                    } else {
-                        confirmDelete(category);
-                    }
-                })
+                .setItems(labels.toArray(new CharSequence[0]),
+                        (dialog, which) -> actions.get(which).run())
                 .show();
     }
 
-    private void rename(Category category) {
-        InputDialog.showText(this, R.string.category_edit_title, R.string.category_name_hint,
-                category.name, input -> validateName(input, category.id),
-                input -> viewModel.rename(category.id, input));
+    private void edit(Category category) {
+        CategoryEditor.show(this, R.string.category_edit_title, category,
+                input -> validateName(input, category.id),
+                (name, icon) -> viewModel.edit(category.id, name, icon));
+    }
+
+    private void chooseMoveTarget(CategoryUsage from) {
+        List<Category> targets = new ArrayList<>();
+        List<CharSequence> names = new ArrayList<>();
+        for (CategoryUsage item : current) {
+            if (item.category.id != from.category.id) {
+                targets.add(item.category);
+                names.add(item.category.name);
+            }
+        }
+        new MaterialAlertDialogBuilder(this)
+                .setTitle(getString(R.string.category_move_title, from.category.name))
+                .setItems(names.toArray(new CharSequence[0]),
+                        (dialog, which) -> confirmMove(from, targets.get(which)))
+                .setNegativeButton(R.string.action_cancel, null)
+                .show();
+    }
+
+    private void confirmMove(CategoryUsage from, Category to) {
+        new MaterialAlertDialogBuilder(this)
+                .setTitle(R.string.category_move_confirm_title)
+                .setMessage(getResources().getQuantityString(R.plurals.category_move_message,
+                        from.entryCount, from.entryCount, from.category.name, to.name))
+                .setPositiveButton(R.string.action_move,
+                        (dialog, which) -> viewModel.moveEntries(from.category.id, to.id))
+                .setNegativeButton(R.string.action_cancel, null)
+                .show();
     }
 
     private void confirmDelete(Category category) {
@@ -109,8 +150,9 @@ public class CategoryActivity extends BaseActivity {
                 break;
         }
         String name = input.trim();
-        for (Category category : current) {
-            if (category.id != ignoreCategoryId && category.name.equalsIgnoreCase(name)) {
+        for (CategoryUsage item : current) {
+            if (item.category.id != ignoreCategoryId
+                    && item.category.name.equalsIgnoreCase(name)) {
                 return getString(R.string.error_category_name_taken);
             }
         }
@@ -125,10 +167,13 @@ public class CategoryActivity extends BaseActivity {
         int message;
         switch (outcome.result) {
             case OK:
-                if (outcome.action != CategoryViewModel.Action.DELETE) {
+                if (outcome.action == CategoryViewModel.Action.DELETE) {
+                    message = R.string.category_deleted;
+                } else if (outcome.action == CategoryViewModel.Action.MOVE) {
+                    message = R.string.category_moved;
+                } else {
                     return;
                 }
-                message = R.string.category_deleted;
                 break;
             case NAME_TAKEN:
                 message = R.string.error_category_name_taken;

@@ -91,7 +91,7 @@
                 android:layout_height="wrap_content"
                 android:layout_marginTop="@dimen/item_spacing"
                 android:text="@string/error_generic"
-                android:textColor="@color/expense"
+                android:textColor="@color/negative"
                 android:textSize="@dimen/text_body"
                 android:visibility="gone" />
 

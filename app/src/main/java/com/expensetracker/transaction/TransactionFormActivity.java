@@ -1,14 +1,19 @@
 package com.expensetracker.transaction;
 
 import android.app.DatePickerDialog;
+import android.content.Intent;
 import android.os.Bundle;
 import android.view.Menu;
 import android.view.MenuItem;
+import android.view.View;
+import android.widget.AdapterView;
 import android.widget.ArrayAdapter;
 import android.widget.Button;
 import android.widget.Spinner;
+import android.widget.TextView;
 import android.widget.Toast;
 
+import androidx.annotation.Nullable;
 import androidx.lifecycle.ViewModelProvider;
 
 import com.expensetracker.R;
@@ -16,6 +21,8 @@ import com.expensetracker.data.entity.Category;
 import com.expensetracker.data.entity.Transaction;
 import com.expensetracker.data.model.BudgetWarning;
 import com.expensetracker.data.model.EntryType;
+import com.expensetracker.data.model.Frequency;
+import com.expensetracker.planning.Recurrence;
 import com.expensetracker.ui.AmountMessages;
 import com.expensetracker.ui.AmountParser;
 import com.expensetracker.ui.BaseActivity;
@@ -28,15 +35,26 @@ import com.google.android.material.textfield.TextInputEditText;
 import com.google.android.material.textfield.TextInputLayout;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Calendar;
 import java.util.GregorianCalendar;
 import java.util.List;
 
-/** S6: one form for adding and editing both income and expenses (FR-2.x, FR-3.x). */
+/** S6: one form for adding, editing and copying both income and expenses (FR-2.x, FR-3.x). */
 public class TransactionFormActivity extends BaseActivity {
 
     public static final String EXTRA_ID = "transaction_id";
     public static final String EXTRA_TYPE = "transaction_type";
+
+    /** Fills a new entry from this transaction, dated today (FR-3.11). */
+    public static final String EXTRA_COPY_ID = "copy_transaction_id";
+
+    /** Starts a new entry with "Every month" chosen, for the Repeating screen. */
+    public static final String EXTRA_REPEAT = "repeat";
+
+    /** Frequencies in the order of the repeat list; the first entry there means "once". */
+    private static final String[] FREQUENCIES =
+            {null, Frequency.DAILY, Frequency.WEEKLY, Frequency.MONTHLY, Frequency.YEARLY};
 
     private static final String STATE_DATE = "date";
     private static final String STATE_CATEGORY = "category";
@@ -48,8 +66,11 @@ public class TransactionFormActivity extends BaseActivity {
     private TextInputEditText etDate;
     private TextInputEditText etNote;
     private Spinner categorySpinner;
+    private Spinner repeatSpinner;
+    private TextView repeatHint;
     private Button saveButton;
 
+    private long transactionId;
     private boolean editing;
     private boolean existingShown;
     private long dateMillis = Dates.today();
@@ -64,7 +85,7 @@ public class TransactionFormActivity extends BaseActivity {
         if (!requireSession()) {
             return;
         }
-        long transactionId = getIntent().getLongExtra(EXTRA_ID, 0);
+        transactionId = getIntent().getLongExtra(EXTRA_ID, 0);
         editing = transactionId != 0;
         setContentView(R.layout.activity_transaction_form);
         setUpToolbar(editing ? R.string.transaction_title_edit : R.string.transaction_title_add, true);
@@ -80,6 +101,10 @@ public class TransactionFormActivity extends BaseActivity {
         } else {
             String type = getIntent().getStringExtra(EXTRA_TYPE);
             viewModel.setType(EntryType.INCOME.equals(type) ? EntryType.INCOME : EntryType.EXPENSE);
+            if (getIntent().getBooleanExtra(EXTRA_REPEAT, false)) {
+                repeatSpinner.setSelection(
+                        Arrays.asList(FREQUENCIES).indexOf(Frequency.MONTHLY));
+            }
         }
         showDate();
         typeToggle.check(EntryType.INCOME.equals(viewModel.getType().getValue())
@@ -95,9 +120,10 @@ public class TransactionFormActivity extends BaseActivity {
         viewModel.getWarning().observe(this, this::onWarning);
         viewModel.getOutcome().observe(this, this::onOutcome);
         viewModel.getBusy().observe(this, busy -> saveButton.setEnabled(!busy));
-        if (editing) {
+        long copyId = getIntent().getLongExtra(EXTRA_COPY_ID, 0);
+        if (editing || copyId != 0) {
             viewModel.getExisting().observe(this, this::showExisting);
-            viewModel.load(transactionId);
+            viewModel.load(editing ? transactionId : copyId, !editing);
         }
     }
 
@@ -109,8 +135,50 @@ public class TransactionFormActivity extends BaseActivity {
         etNote = findViewById(R.id.et_note);
         categorySpinner = findViewById(R.id.sp_category);
         saveButton = findViewById(R.id.btn_save);
+        setUpRepeat();
         etDate.setOnClickListener(v -> pickDate());
         saveButton.setOnClickListener(v -> attemptSave());
+    }
+
+    /** Only new entries can start repeating; existing ones are managed on the Repeating screen. */
+    private void setUpRepeat() {
+        repeatSpinner = findViewById(R.id.sp_repeat);
+        repeatHint = findViewById(R.id.tv_repeat_hint);
+        findViewById(R.id.group_repeat).setVisibility(editing ? View.GONE : View.VISIBLE);
+        ArrayAdapter<CharSequence> options = ArrayAdapter.createFromResource(
+                this, R.array.repeat_options, R.layout.item_spinner);
+        options.setDropDownViewResource(R.layout.item_spinner_dropdown);
+        repeatSpinner.setAdapter(options);
+        repeatSpinner.setOnItemSelectedListener(new AdapterView.OnItemSelectedListener() {
+            @Override
+            public void onItemSelected(AdapterView<?> parent, View view, int position, long id) {
+                showRepeatHint();
+            }
+
+            @Override
+            public void onNothingSelected(AdapterView<?> parent) {
+            }
+        });
+    }
+
+    @Nullable
+    private String selectedFrequency() {
+        return editing ? null : FREQUENCIES[Math.max(0, repeatSpinner.getSelectedItemPosition())];
+    }
+
+    /** Says what saving will add, because a start date in the past adds several entries at once. */
+    private void showRepeatHint() {
+        String frequency = selectedFrequency();
+        repeatHint.setVisibility(frequency == null ? View.GONE : View.VISIBLE);
+        if (frequency == null) {
+            return;
+        }
+        int now = Recurrence.countUpTo(frequency, dateMillis, Dates.today());
+        repeatHint.setText(now == 0
+                ? getString(R.string.repeat_hint_future, Dates.format(dateMillis))
+                : getResources().getQuantityString(R.plurals.repeat_hint_now, now, now,
+                        Dates.format(Recurrence.onOrAfter(frequency, dateMillis, dateMillis,
+                                Dates.today() + 1))));
     }
 
     @Override
@@ -124,6 +192,7 @@ public class TransactionFormActivity extends BaseActivity {
     public boolean onCreateOptionsMenu(Menu menu) {
         getMenuInflater().inflate(R.menu.menu_transaction_form, menu);
         menu.findItem(R.id.action_delete).setVisible(editing);
+        menu.findItem(R.id.action_duplicate).setVisible(editing);
         return true;
     }
 
@@ -136,6 +205,12 @@ public class TransactionFormActivity extends BaseActivity {
                     .setPositiveButton(R.string.action_delete, (d, w) -> viewModel.delete())
                     .setNegativeButton(R.string.action_cancel, null)
                     .show();
+            return true;
+        }
+        if (item.getItemId() == R.id.action_duplicate) {
+            startActivity(new Intent(this, TransactionFormActivity.class)
+                    .putExtra(EXTRA_COPY_ID, transactionId));
+            finish();
             return true;
         }
         return super.onOptionsItemSelected(item);
@@ -152,7 +227,7 @@ public class TransactionFormActivity extends BaseActivity {
             return;
         }
         existingShown = true;
-        dateMillis = transaction.date;
+        dateMillis = editing ? transaction.date : Dates.today();
         pendingCategoryId = transaction.categoryId;
         showDate();
         etAmount.setText(AmountParser.toInputText(transaction.amount));
@@ -160,6 +235,8 @@ public class TransactionFormActivity extends BaseActivity {
         typeToggle.check(EntryType.INCOME.equals(transaction.type)
                 ? R.id.btn_type_income : R.id.btn_type_expense);
         viewModel.setType(transaction.type);
+        // The list may have arrived first and will not be sent again if the type did not change.
+        showCategories(categories);
     }
 
     /** Fills the spinner, selecting the pending category if it is in this list, else the same one as before. */
@@ -191,6 +268,7 @@ public class TransactionFormActivity extends BaseActivity {
 
     private void showDate() {
         etDate.setText(Dates.format(dateMillis));
+        showRepeatHint();
     }
 
     private void pickDate() {
@@ -229,7 +307,7 @@ public class TransactionFormActivity extends BaseActivity {
         candidate.note = note.isEmpty() ? null : note;
 
         lastCandidate = candidate;
-        viewModel.save(candidate, false);
+        viewModel.save(candidate, selectedFrequency(), false);
     }
 
     private void onWarning(Event<BudgetWarning> event) {
@@ -243,7 +321,7 @@ public class TransactionFormActivity extends BaseActivity {
                         MoneyFormatter.format(warning.projectedSpent),
                         MoneyFormatter.format(warning.limit)))
                 .setPositiveButton(R.string.action_save_anyway,
-                        (d, w) -> viewModel.save(lastCandidate, true))
+                        (d, w) -> viewModel.save(lastCandidate, selectedFrequency(), true))
                 .setNegativeButton(R.string.action_cancel, null)
                 .show();
     }

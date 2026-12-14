@@ -33,7 +33,7 @@ public class TrendChartView extends View {
 
     private static final int GRID_LINES = 4;
     /** Opacity of the shading at the top of the plot, out of 255; it fades out downwards. */
-    private static final int FILL_ALPHA = 0x59;
+    private static final int FILL_ALPHA = 0x40;
 
     private final Paint linePaint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Paint dotPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
@@ -55,8 +55,8 @@ public class TrendChartView extends View {
 
     public TrendChartView(Context context, @Nullable AttributeSet attrs) {
         super(context, attrs);
-        incomeColor = ContextCompat.getColor(context, R.color.bar_ok);
-        expenseColor = ContextCompat.getColor(context, R.color.bar_over);
+        incomeColor = ContextCompat.getColor(context, R.color.chart_income);
+        expenseColor = ContextCompat.getColor(context, R.color.chart_expense);
         padding = Px.dp(context, 8);
         dotRadius = Px.dp(context, 3);
         incomeLegend = context.getString(R.string.legend_income);

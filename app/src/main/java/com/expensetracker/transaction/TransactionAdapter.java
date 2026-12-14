@@ -50,7 +50,7 @@ public class TransactionAdapter
                             && x.type.equals(y.type)
                             && Objects.equals(x.note, y.note)
                             && Objects.equals(a.categoryName, b.categoryName)
-                            && Objects.equals(a.categoryColor, b.categoryColor);
+                            && Objects.equals(a.categoryIcon, b.categoryIcon);
                 }
             };
 
@@ -85,8 +85,8 @@ public class TransactionAdapter
         holder.details.setText(Dates.format(t.date) + note);
         holder.amount.setText((income ? "+" : "-") + MoneyFormatter.format(t.amount));
         holder.amount.setTextColor(
-                ContextCompat.getColor(context, income ? R.color.income : R.color.expense));
-        CategoryIcons.show(holder.icon, item.categoryName, item.categoryColor);
+                ContextCompat.getColor(context, income ? R.color.income : R.color.on_surface));
+        CategoryIcons.show(holder.icon, item.categoryIcon);
         holder.itemView.setOnClickListener(v -> listener.onItemClick(item));
     }
 

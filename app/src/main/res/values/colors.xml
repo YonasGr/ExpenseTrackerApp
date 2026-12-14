@@ -1,47 +1,45 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- Ink is the one strong color: selected pills, primary buttons, headings. -->
-    <color name="primary">#1C1D26</color>
+    <!--
+        Color is used only where it says something. Everything is ink on near-white except one warm
+        accent (the balance card, the top chart bar), green for income, and amber or red when a
+        budget needs attention.
+    -->
+    <color name="primary">#1F2129</color>
     <color name="on_primary">#FFFFFF</color>
-    <color name="secondary">#FFCDB2</color>
-    <color name="on_secondary">#1C1D26</color>
-    <color name="accent">#4B62E0</color>
-    <color name="surface">#FBFBFF</color>
-    <color name="on_surface">#1C1D26</color>
-    <color name="on_surface_variant">#555A6E</color>
-    <color name="ripple">#1F1C1D26</color>
+    <color name="accent">#55607F</color>
+    <color name="surface">#FCFCFD</color>
+    <color name="on_surface">#1F2129</color>
+    <color name="on_surface_variant">#5A5F6D</color>
+    <color name="ripple">#1F1F2129</color>
 
-    <!-- App background: pale sky fading to lavender, with a peach and a periwinkle glow. -->
-    <color name="bg_sky">#E4F0FA</color>
-    <color name="bg_mist">#EAEBF8</color>
-    <color name="bg_lavender">#D0D7F4</color>
-    <color name="glow_peach">#99FFCBAD</color>
-    <color name="glow_peach_end">#00FFCBAD</color>
-    <color name="glow_periwinkle">#80AEBBF2</color>
-    <color name="glow_periwinkle_end">#00AEBBF2</color>
+    <!-- App background: near-white fading to a cool gray, with a faint warm glow. -->
+    <color name="bg_top">#F6F7F9</color>
+    <color name="bg_bottom">#E9ECF2</color>
+    <color name="glow_warm">#66F6E6DC</color>
+    <color name="glow_warm_end">#00F6E6DC</color>
 
     <!-- Frosted cards: translucent white over the background, with a brighter edge. -->
-    <color name="glass">#8CFFFFFF</color>
-    <color name="glass_strong">#CCFFFFFF</color>
-    <color name="glass_stroke">#D9FFFFFF</color>
+    <color name="glass">#99FFFFFF</color>
+    <color name="glass_strong">#D9FFFFFF</color>
+    <color name="glass_stroke">#E6FFFFFF</color>
+    <color name="tile">#EEF0F5</color>
+    <color name="track">#E1E4EC</color>
 
-    <color name="peach_deep">#FFC4A6</color>
-    <color name="peach_light">#FFEDE3</color>
-    <color name="track">#33717DB8</color>
+    <color name="warm">#F3E0D5</color>
+    <color name="warm_light">#FBF5F1</color>
+    <color name="warm_deep">#E3BFA9</color>
 
-    <!-- Text colors; each keeps at least 4.5:1 contrast on the cards. -->
-    <color name="income">#17653F</color>
-    <color name="expense">#B3362C</color>
-    <color name="income_tint">#265FBF92</color>
-    <color name="expense_tint">#26E9796C</color>
-    <color name="budget_ok">#17653F</color>
-    <color name="budget_warn">#8A4F00</color>
-    <color name="budget_over">#B3362C</color>
+    <!-- Text colors with a meaning; each keeps at least 4.5:1 contrast on the cards. -->
+    <color name="income">#2F6B50</color>
+    <color name="negative">#A4443B</color>
+    <color name="budget_warn">#7A5220</color>
 
-    <!-- Softer fills for bars and lines, never used for text. -->
-    <color name="bar_ok">#5FBF92</color>
-    <color name="bar_warn">#F6AD60</color>
-    <color name="bar_over">#E9796C</color>
-    <color name="chart_bar">#A8B3E8</color>
-    <color name="chart_hatch">#FFAF87</color>
+    <!-- Fills for bars and lines, never used for text. -->
+    <color name="bar_ok">#8F9AB5</color>
+    <color name="bar_warn">#DDB67F</color>
+    <color name="bar_over">#CF8C82</color>
+    <color name="chart_bar">#C3CADA</color>
+    <color name="chart_income">#6F7C9C</color>
+    <color name="chart_expense">#D6A187</color>
 </resources>

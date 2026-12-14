@@ -45,7 +45,7 @@ public class BudgetAdapter extends ListAdapter<BudgetWithSpent, BudgetAdapter.Ho
                     return Double.compare(a.limitAmount, b.limitAmount) == 0
                             && Double.compare(a.spent, b.spent) == 0
                             && Objects.equals(a.categoryName, b.categoryName)
-                            && Objects.equals(a.colorHex, b.colorHex);
+                            && Objects.equals(a.iconKey, b.iconKey);
                 }
             };
 
@@ -72,7 +72,7 @@ public class BudgetAdapter extends ListAdapter<BudgetWithSpent, BudgetAdapter.Ho
         BudgetMath.Level level = BudgetMath.level(item.spent, item.limitAmount);
 
         holder.name.setText(item.categoryName);
-        CategoryIcons.show(holder.icon, item.categoryName, item.colorHex);
+        CategoryIcons.show(holder.icon, item.iconKey);
 
         if (level == BudgetMath.Level.NONE) {
             holder.amounts.setText(MoneyFormatter.format(item.spent));

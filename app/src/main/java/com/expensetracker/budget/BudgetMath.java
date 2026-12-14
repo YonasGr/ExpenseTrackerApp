@@ -31,7 +31,7 @@ public final class BudgetMath {
     private BudgetMath() {
     }
 
-    /** Green under 75% of the limit, amber from 75% up to and including 100%, red above. */
+    /** Neutral under 75% of the limit, amber from 75% up to and including 100%, red above. */
     public static Level level(double spent, double limit) {
         long limitCents = cents(limit);
         if (limitCents <= 0) {

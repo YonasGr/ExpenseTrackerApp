@@ -17,15 +17,19 @@ import com.expensetracker.R;
 import com.expensetracker.auth.ProfileActivity;
 import com.expensetracker.auth.ProfileViewModel;
 import com.expensetracker.budget.BudgetMath;
+import com.expensetracker.budget.CategoryActivity;
 import com.expensetracker.data.entity.User;
+import com.expensetracker.planning.GoalsActivity;
+import com.expensetracker.planning.RecurringActivity;
 import com.expensetracker.transaction.TransactionAdapter;
 import com.expensetracker.transaction.TransactionFormActivity;
+import com.expensetracker.transaction.TransactionListActivity;
 import com.expensetracker.ui.BaseActivity;
 import com.expensetracker.ui.Colors;
 import com.expensetracker.ui.MoneyFormatter;
 import com.expensetracker.ui.MonthSelectorView;
 
-/** S4: the month at a glance - totals, overall budget and the latest transactions. */
+/** S4: the month at a glance - totals, shortcuts, overall budget and the latest transactions. */
 public class DashboardActivity extends BaseActivity {
 
     private TextView greetingView;
@@ -73,11 +77,26 @@ public class DashboardActivity extends BaseActivity {
         summary.getTotals().observe(this, this::showTotals);
         summary.getOverall().observe(this, this::showOverall);
         summary.getRecent().observe(this, adapter::submitList);
+        TextView comparisonView = findViewById(R.id.tv_comparison);
+        summary.getComparison().observe(this, comparison ->
+                ComparisonText.show(comparisonView, comparison, summary.getMonth().getValue()));
 
         new ViewModelProvider(this).get(ProfileViewModel.class)
                 .getUser().observe(this, this::showGreeting);
         findViewById(R.id.fab_add).setOnClickListener(
                 v -> startActivity(new Intent(this, TransactionFormActivity.class)));
+        setUpShortcuts();
+    }
+
+    private void setUpShortcuts() {
+        findViewById(R.id.btn_search).setOnClickListener(
+                v -> TransactionListActivity.openSearch(this));
+        findViewById(R.id.btn_categories).setOnClickListener(
+                v -> startActivity(new Intent(this, CategoryActivity.class)));
+        findViewById(R.id.btn_recurring).setOnClickListener(
+                v -> startActivity(new Intent(this, RecurringActivity.class)));
+        findViewById(R.id.btn_goals).setOnClickListener(
+                v -> startActivity(new Intent(this, GoalsActivity.class)));
     }
 
     @Override
@@ -106,7 +125,7 @@ public class DashboardActivity extends BaseActivity {
         expenseView.setText(MoneyFormatter.format(totals.expense));
         balanceView.setText(MoneyFormatter.format(totals.balance()));
         balanceView.setTextColor(ContextCompat.getColor(this,
-                totals.balance() >= 0 ? R.color.income : R.color.expense));
+                totals.balance() >= 0 ? R.color.on_surface : R.color.negative));
 
         int withData = totals.hasTransactions ? View.VISIBLE : View.GONE;
         recentHeading.setVisibility(withData);

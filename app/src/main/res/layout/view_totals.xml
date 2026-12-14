@@ -12,7 +12,7 @@
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:background="@drawable/bg_tile_peach"
+        android:background="@drawable/bg_tile_warm"
         android:orientation="vertical"
         android:padding="14dp">
 
@@ -69,9 +69,9 @@
                 <ImageView
                     style="@style/Widget.ExpenseTracker.IconCircle"
                     android:contentDescription="@null"
-                    android:backgroundTint="@color/income_tint"
+                    android:backgroundTint="@color/tile"
                     android:src="@drawable/ic_income"
-                    app:tint="@color/income" />
+                    app:tint="@color/on_surface" />
 
                 <TextView
                     style="@style/Widget.ExpenseTracker.SummaryLabel"
@@ -108,9 +108,9 @@
                 <ImageView
                     style="@style/Widget.ExpenseTracker.IconCircle"
                     android:contentDescription="@null"
-                    android:backgroundTint="@color/expense_tint"
+                    android:backgroundTint="@color/tile"
                     android:src="@drawable/ic_expense"
-                    app:tint="@color/expense" />
+                    app:tint="@color/on_surface" />
 
                 <TextView
                     style="@style/Widget.ExpenseTracker.SummaryLabel"
@@ -129,4 +129,15 @@
                 android:layout_marginTop="@dimen/item_spacing" />
         </LinearLayout>
     </LinearLayout>
+
+    <TextView
+        android:id="@+id/tv_comparison"
+        style="@style/Widget.ExpenseTracker.SummaryLabel"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="14dp"
+        android:layout_marginTop="12dp"
+        android:layout_marginEnd="14dp"
+        android:layout_marginBottom="4dp"
+        android:visibility="gone" />
 </LinearLayout>

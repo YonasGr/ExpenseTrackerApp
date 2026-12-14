@@ -4,12 +4,12 @@ import androidx.room.Embedded;
 
 import com.expensetracker.data.entity.Transaction;
 
-/** A transaction joined with its category's name and color, ready for list rows. */
+/** A transaction joined with its category's name and icon, ready for list rows. */
 public class TransactionWithCategory {
 
     @Embedded
     public Transaction transaction;
 
     public String categoryName;
-    public String categoryColor;
+    public String categoryIcon;
 }
