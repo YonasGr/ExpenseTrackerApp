@@ -6,6 +6,8 @@ import androidx.room.ForeignKey;
 import androidx.room.Index;
 import androidx.room.PrimaryKey;
 
+import com.expensetracker.data.model.EntryType;
+
 /** A user-owned income or expense category. Unique per (user, name, type). */
 @Entity(
         tableName = "categories",
@@ -17,9 +19,6 @@ import androidx.room.PrimaryKey;
         indices = {@Index(value = {"userId", "name", "type"}, unique = true)})
 public class Category {
 
-    public static final String TYPE_INCOME = "INCOME";
-    public static final String TYPE_EXPENSE = "EXPENSE";
-
     @PrimaryKey(autoGenerate = true)
     public long id;
 
@@ -28,9 +27,9 @@ public class Category {
     @NonNull
     public String name = "";
 
-    /** {@link #TYPE_INCOME} or {@link #TYPE_EXPENSE}. */
+    /** {@link EntryType#INCOME} or {@link EntryType#EXPENSE}. */
     @NonNull
-    public String type = TYPE_EXPENSE;
+    public String type = EntryType.EXPENSE;
 
     /** Display color such as {@code #4CAF50}. */
     @NonNull

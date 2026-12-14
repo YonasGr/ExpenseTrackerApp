@@ -24,4 +24,22 @@ public final class MoneyFormatter {
         String digits = String.format(Locale.US, "%,.2f", rounded.abs());
         return (negative ? "-" : "") + CURRENCY + " " + digits;
     }
+
+    /** Short form for chart labels, without currency: {@code 950}, {@code 1.2k}, {@code 3M}. */
+    public static String formatCompact(double amount) {
+        double abs = Math.abs(amount);
+        String sign = amount < 0 ? "-" : "";
+        if (abs >= 1_000_000) {
+            return sign + oneDecimal(abs / 1_000_000) + "M";
+        }
+        if (abs >= 1_000) {
+            return sign + oneDecimal(abs / 1_000) + "k";
+        }
+        return sign + String.format(Locale.US, "%.0f", abs);
+    }
+
+    private static String oneDecimal(double value) {
+        String text = String.format(Locale.US, "%.1f", value);
+        return text.endsWith(".0") ? text.substring(0, text.length() - 2) : text;
+    }
 }

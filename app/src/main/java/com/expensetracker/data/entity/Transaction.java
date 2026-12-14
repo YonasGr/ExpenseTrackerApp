@@ -7,6 +7,8 @@ import androidx.room.ForeignKey;
 import androidx.room.Index;
 import androidx.room.PrimaryKey;
 
+import com.expensetracker.data.model.EntryType;
+
 /** One income or expense entry. {@code amount} is always positive; {@code type} gives the sign. */
 @Entity(
         tableName = "transactions",
@@ -33,9 +35,9 @@ public class Transaction {
 
     public long categoryId;
 
-    /** {@link Category#TYPE_INCOME} or {@link Category#TYPE_EXPENSE}. */
+    /** {@link EntryType#INCOME} or {@link EntryType#EXPENSE}. */
     @NonNull
-    public String type = Category.TYPE_EXPENSE;
+    public String type = EntryType.EXPENSE;
 
     /** ETB, greater than zero. */
     public double amount;

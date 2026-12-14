@@ -1,6 +1,7 @@
 package com.expensetracker.data;
 
 import com.expensetracker.data.entity.Category;
+import com.expensetracker.data.model.EntryType;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -31,8 +32,8 @@ public final class DefaultCategories {
 
     public static List<Category> forUser(long userId) {
         List<Category> categories = new ArrayList<>();
-        add(categories, userId, Category.TYPE_EXPENSE, EXPENSE);
-        add(categories, userId, Category.TYPE_INCOME, INCOME);
+        add(categories, userId, EntryType.EXPENSE, EXPENSE);
+        add(categories, userId, EntryType.INCOME, INCOME);
         return categories;
     }
 
