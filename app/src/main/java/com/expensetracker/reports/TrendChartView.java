@@ -1,0 +1,164 @@
+package com.expensetracker.reports;
+
+import android.content.Context;
+import android.graphics.Canvas;
+import android.graphics.Paint;
+import android.graphics.Path;
+import android.text.TextPaint;
+import android.util.AttributeSet;
+import android.view.View;
+
+import androidx.annotation.Nullable;
+import androidx.core.content.ContextCompat;
+
+import com.expensetracker.R;
+import com.expensetracker.ui.ChartScale;
+import com.expensetracker.ui.MoneyFormatter;
+import com.expensetracker.ui.Px;
+
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
+
+/**
+ * Line chart of income and expense for each day of the month, drawn directly on a
+ * {@link Canvas} (FR-5.4). The vertical axis uses a rounded maximum so gridline labels are
+ * readable, and days with activity get a dot so sparse data stays visible.
+ */
+public class TrendChartView extends View {
+
+    private static final int GRID_LINES = 4;
+
+    private final Paint linePaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+    private final Paint dotPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+    private final Paint gridPaint = new Paint();
+    private final TextPaint labelPaint = new TextPaint(Paint.ANTI_ALIAS_FLAG);
+    private final Path path = new Path();
+    private final int incomeColor;
+    private final int expenseColor;
+    private final float padding;
+    private final float dotRadius;
+    private final String incomeLegend;
+    private final String expenseLegend;
+
+    private List<DayTotal> days = Collections.emptyList();
+
+    public TrendChartView(Context context, @Nullable AttributeSet attrs) {
+        super(context, attrs);
+        incomeColor = ContextCompat.getColor(context, R.color.income);
+        expenseColor = ContextCompat.getColor(context, R.color.expense);
+        padding = Px.dp(context, 8);
+        dotRadius = Px.dp(context, 3);
+        incomeLegend = context.getString(R.string.legend_income);
+        expenseLegend = context.getString(R.string.legend_expense);
+
+        linePaint.setStyle(Paint.Style.STROKE);
+        linePaint.setStrokeWidth(Px.dp(context, 2));
+        linePaint.setStrokeJoin(Paint.Join.ROUND);
+
+        gridPaint.setColor(ContextCompat.getColor(context, R.color.on_surface_variant));
+        gridPaint.setAlpha(60);
+        gridPaint.setStrokeWidth(Px.dp(context, 1));
+
+        labelPaint.setColor(ContextCompat.getColor(context, R.color.on_surface_variant));
+        labelPaint.setTextSize(Px.sp(context, 11));
+    }
+
+    public void setData(List<DayTotal> totals) {
+        days = new ArrayList<>(totals);
+        invalidate();
+    }
+
+    @Override
+    protected void onDraw(Canvas canvas) {
+        super.onDraw(canvas);
+        int count = days.size();
+        if (count < 2 || getWidth() == 0) {
+            return;
+        }
+
+        double dataMax = 0;
+        for (DayTotal day : days) {
+            dataMax = Math.max(dataMax, Math.max(day.income, day.expense));
+        }
+        double axisMax = ChartScale.niceMax(dataMax);
+
+        float legendHeight = labelPaint.getFontSpacing() + padding;
+        float left = padding + labelPaint.measureText(MoneyFormatter.formatCompact(axisMax)) + padding;
+        float right = getWidth() - padding;
+        float top = legendHeight + padding;
+        float bottom = getHeight() - padding - labelPaint.getFontSpacing();
+        float plotHeight = bottom - top;
+
+        drawLegend(canvas);
+        drawGrid(canvas, axisMax, left, right, top, bottom, plotHeight);
+        drawDayLabels(canvas, count, left, right, bottom);
+
+        float stepX = (right - left) / (count - 1);
+        drawSeries(canvas, true, incomeColor, axisMax, left, stepX, bottom, plotHeight);
+        drawSeries(canvas, false, expenseColor, axisMax, left, stepX, bottom, plotHeight);
+    }
+
+    private void drawLegend(Canvas canvas) {
+        float size = labelPaint.getTextSize() * 0.8f;
+        float y = padding + labelPaint.getTextSize();
+        float x = padding;
+        labelPaint.setTextAlign(Paint.Align.LEFT);
+
+        dotPaint.setColor(incomeColor);
+        canvas.drawRect(x, y - size, x + size, y, dotPaint);
+        x += size + padding / 2;
+        canvas.drawText(incomeLegend, x, y, labelPaint);
+        x += labelPaint.measureText(incomeLegend) + padding * 2;
+
+        dotPaint.setColor(expenseColor);
+        canvas.drawRect(x, y - size, x + size, y, dotPaint);
+        x += size + padding / 2;
+        canvas.drawText(expenseLegend, x, y, labelPaint);
+    }
+
+    private void drawGrid(Canvas canvas, double axisMax, float left, float right, float top,
+            float bottom, float plotHeight) {
+        labelPaint.setTextAlign(Paint.Align.RIGHT);
+        float textOffset = (labelPaint.descent() - labelPaint.ascent()) / 2f - labelPaint.descent();
+        for (int i = 0; i <= GRID_LINES; i++) {
+            float y = bottom - plotHeight * i / GRID_LINES;
+            canvas.drawLine(left, y, right, y, gridPaint);
+            canvas.drawText(MoneyFormatter.formatCompact(axisMax * i / GRID_LINES),
+                    left - padding / 2, y + textOffset, labelPaint);
+        }
+    }
+
+    private void drawDayLabels(Canvas canvas, int count, float left, float right, float bottom) {
+        labelPaint.setTextAlign(Paint.Align.CENTER);
+        float stepX = (right - left) / (count - 1);
+        float y = bottom - labelPaint.ascent() + padding / 2;
+        for (DayTotal day : days) {
+            if (day.day == 1 || day.day % 5 == 0) {
+                canvas.drawText(String.valueOf(day.day), left + stepX * (day.day - 1), y, labelPaint);
+            }
+        }
+    }
+
+    private void drawSeries(Canvas canvas, boolean income, int color, double axisMax, float left,
+            float stepX, float bottom, float plotHeight) {
+        linePaint.setColor(color);
+        dotPaint.setColor(color);
+        path.reset();
+        for (int i = 0; i < days.size(); i++) {
+            DayTotal day = days.get(i);
+            double value = income ? day.income : day.expense;
+            float x = left + stepX * i;
+            float y = bottom - (float) (value / axisMax * plotHeight);
+            if (i == 0) {
+                path.moveTo(x, y);
+            } else {
+                path.lineTo(x, y);
+            }
+            if (value > 0) {
+                canvas.drawCircle(x, y, dotRadius, dotPaint);
+            }
+        }
+        canvas.drawPath(path, linePaint);
+    }
+}

@@ -52,4 +52,78 @@
     <string name="action_sign_out">Sign out</string>
     <string name="profile_saved">Profile updated</string>
     <string name="password_changed">Password changed</string>
+
+    <!-- Navigation and shared actions -->
+    <string name="nav_dashboard">Home</string>
+    <string name="nav_transactions">Transactions</string>
+    <string name="nav_budget">Budget</string>
+    <string name="nav_reports">Reports</string>
+    <string name="tab_income">Income</string>
+    <string name="tab_expense">Expense</string>
+    <string name="action_save">Save</string>
+    <string name="action_cancel">Cancel</string>
+    <string name="action_delete">Delete</string>
+    <string name="action_rename">Rename</string>
+    <string name="action_save_anyway">Save anyway</string>
+    <string name="cd_add_transaction">Add transaction</string>
+    <string name="cd_add_category">Add category</string>
+    <string name="cd_previous_month">Previous month</string>
+    <string name="cd_next_month">Next month</string>
+
+    <!-- Dashboard -->
+    <string name="dashboard_recent">Recent transactions</string>
+    <string name="dashboard_overall_budget">Monthly budget</string>
+    <string name="dashboard_budget_summary">%1$s of %2$s spent</string>
+
+    <!-- Transactions -->
+    <string name="transactions_empty">No transactions match this filter.</string>
+    <string name="filter_all_categories">All categories</string>
+    <string name="transaction_title_add">Add transaction</string>
+    <string name="transaction_title_edit">Edit transaction</string>
+    <string name="label_amount">Amount</string>
+    <string name="label_category">Category</string>
+    <string name="label_date">Date</string>
+    <string name="label_note">Note (optional)</string>
+    <string name="currency_code">ETB</string>
+    <string name="error_amount_not_a_number">Enter a valid number</string>
+    <string name="error_amount_not_positive">Amount must be greater than zero</string>
+    <string name="error_amount_decimals">Use at most two decimal places</string>
+    <string name="error_amount_too_large">Amount is too large</string>
+    <string name="error_no_category">Choose a category first</string>
+    <string name="delete_transaction_title">Delete transaction?</string>
+    <string name="delete_transaction_message">This cannot be undone.</string>
+    <string name="budget_warning_title">Over budget</string>
+    <string name="budget_warning_message">%1$s would reach %2$s of its %3$s monthly limit.</string>
+
+    <!-- Budget and categories -->
+    <string name="budget_menu_categories">Manage categories</string>
+    <string name="budget_overall_none">Set category limits to see your overall monthly budget.</string>
+    <string name="budget_no_limit">No limit set</string>
+    <string name="budget_amounts">%1$s / %2$s</string>
+    <string name="budget_percent_used">%1$d%% used</string>
+    <string name="budget_over_by">Over budget by %1$s</string>
+    <string name="budget_set_limit_title">Monthly limit</string>
+    <string name="budget_limit_hint">Limit in ETB (0 removes it)</string>
+    <string name="categories_title">Categories</string>
+    <string name="category_new_title">New category</string>
+    <string name="category_edit_title">Rename category</string>
+    <string name="category_name_hint">Category name</string>
+    <string name="category_default_badge">Default</string>
+    <string name="error_category_name_long">Use at most 30 characters</string>
+    <string name="error_category_name_taken">A category with this name already exists</string>
+    <string name="category_protected">Default categories cannot be deleted, and “Other” cannot be renamed.</string>
+    <string name="category_delete_title">Delete category?</string>
+    <string name="category_delete_message">Its transactions will be moved to “Other”.</string>
+    <string name="category_deleted">Category deleted</string>
+
+    <!-- Reports -->
+    <string name="reports_title">Reports</string>
+    <string name="reports_highest">Highest spending: %1$s (%2$s)</string>
+    <string name="reports_chart_category">Spending by category</string>
+    <string name="reports_chart_trend">Income vs expense by day</string>
+    <string name="reports_budget_usage">Budget usage</string>
+    <string name="legend_income">Income</string>
+    <string name="legend_expense">Expense</string>
+    <string name="cd_category_chart">Bar chart of spending per category</string>
+    <string name="cd_trend_chart">Line chart of daily income and expense</string>
 </resources>

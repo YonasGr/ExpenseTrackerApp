@@ -1,0 +1,106 @@
+package com.expensetracker.budget;
+
+import android.content.Intent;
+import android.content.res.ColorStateList;
+import android.os.Bundle;
+import android.view.Menu;
+import android.view.MenuItem;
+import android.view.View;
+import android.widget.ProgressBar;
+import android.widget.TextView;
+
+import androidx.annotation.Nullable;
+import androidx.lifecycle.ViewModelProvider;
+import androidx.recyclerview.widget.RecyclerView;
+
+import com.expensetracker.R;
+import com.expensetracker.data.model.BudgetWithSpent;
+import com.expensetracker.reports.SummaryViewModel;
+import com.expensetracker.ui.AmountMessages;
+import com.expensetracker.ui.AmountParser;
+import com.expensetracker.ui.BaseActivity;
+import com.expensetracker.ui.Colors;
+import com.expensetracker.ui.InputDialog;
+import com.expensetracker.ui.MoneyFormatter;
+import com.expensetracker.ui.MonthSelectorView;
+
+/** S7: monthly limits per expense category, with usage and an overall budget (FR-4.4 to FR-4.7). */
+public class BudgetActivity extends BaseActivity {
+
+    private SummaryViewModel viewModel;
+    private TextView overallSummary;
+    private ProgressBar overallProgress;
+
+    @Override
+    protected void onCreate(Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
+        if (!requireSession()) {
+            return;
+        }
+        setContentView(R.layout.activity_budget);
+        setUpToolbar(R.string.nav_budget, false);
+        setUpBottomNav(R.id.nav_budget);
+        viewModel = new ViewModelProvider(this).get(SummaryViewModel.class);
+
+        MonthSelectorView selector = findViewById(R.id.month_selector);
+        selector.setMonth(viewModel.getMonth().getValue());
+        selector.setOnMonthChangeListener(viewModel::setMonth);
+
+        overallSummary = findViewById(R.id.tv_overall_summary);
+        overallProgress = findViewById(R.id.pb_overall);
+
+        BudgetAdapter adapter = new BudgetAdapter(this::editLimit);
+        ((RecyclerView) findViewById(R.id.rv_budget)).setAdapter(adapter);
+        viewModel.getBudgets().observe(this, adapter::submitList);
+        viewModel.getOverall().observe(this, this::showOverall);
+    }
+
+    @Override
+    public boolean onCreateOptionsMenu(Menu menu) {
+        getMenuInflater().inflate(R.menu.menu_budget, menu);
+        return true;
+    }
+
+    @Override
+    public boolean onOptionsItemSelected(MenuItem item) {
+        if (item.getItemId() == R.id.action_categories) {
+            startActivity(new Intent(this, CategoryActivity.class));
+            return true;
+        }
+        return super.onOptionsItemSelected(item);
+    }
+
+    private void showOverall(BudgetMath.Overall overall) {
+        if (!overall.hasBudget()) {
+            overallSummary.setText(R.string.budget_overall_none);
+            overallProgress.setVisibility(View.GONE);
+            return;
+        }
+        overallSummary.setText(getString(R.string.dashboard_budget_summary,
+                MoneyFormatter.format(overall.spent), MoneyFormatter.format(overall.limit)));
+        overallProgress.setVisibility(View.VISIBLE);
+        overallProgress.setProgress(BudgetMath.progress(overall.spent, overall.limit));
+        overallProgress.setProgressTintList(ColorStateList.valueOf(
+                Colors.forLevel(this, BudgetMath.level(overall.spent, overall.limit))));
+    }
+
+    private void editLimit(BudgetWithSpent item) {
+        String initial = item.limitAmount > 0 ? AmountParser.toInputText(item.limitAmount) : null;
+        InputDialog.showAmount(this, R.string.budget_set_limit_title, R.string.budget_limit_hint,
+                initial, this::validateLimit, input -> {
+                    AmountParser.Result result = AmountParser.parse(input);
+                    viewModel.setBudgetLimit(item.categoryId, result.isValid() ? result.value : 0);
+                });
+    }
+
+    /** Blank or zero clears the limit; anything else must be a valid amount. */
+    @Nullable
+    private String validateLimit(String input) {
+        String text = input.trim();
+        if (text.isEmpty() || text.matches("0+(\\.0*)?")) {
+            return null;
+        }
+        AmountParser.Result result = AmountParser.parse(text);
+        return result.isValid() ? null : getString(AmountMessages.forError(result.error));
+    }
+}

@@ -8,4 +8,7 @@
     <dimen name="text_body">14sp</dimen>
     <dimen name="text_heading">20sp</dimen>
     <dimen name="text_total">28sp</dimen>
+    <dimen name="chart_height">240dp</dimen>
+    <dimen name="dot_size">12dp</dimen>
+    <dimen name="list_item_min_height">56dp</dimen>
 </resources>

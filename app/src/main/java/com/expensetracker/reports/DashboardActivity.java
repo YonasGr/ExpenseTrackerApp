@@ -1,46 +1,83 @@
 package com.expensetracker.reports;
 
 import android.content.Intent;
+import android.content.res.ColorStateList;
 import android.os.Bundle;
 import android.view.Menu;
 import android.view.MenuItem;
+import android.view.View;
+import android.widget.ProgressBar;
 import android.widget.TextView;
 
-import androidx.appcompat.app.AppCompatActivity;
+import androidx.core.content.ContextCompat;
 import androidx.lifecycle.ViewModelProvider;
+import androidx.recyclerview.widget.RecyclerView;
 
-import com.expensetracker.ExpensetrackerApp;
 import com.expensetracker.R;
 import com.expensetracker.auth.ProfileActivity;
 import com.expensetracker.auth.ProfileViewModel;
+import com.expensetracker.budget.BudgetMath;
 import com.expensetracker.data.entity.User;
+import com.expensetracker.transaction.TransactionAdapter;
+import com.expensetracker.transaction.TransactionFormActivity;
+import com.expensetracker.ui.BaseActivity;
+import com.expensetracker.ui.Colors;
 import com.expensetracker.ui.MoneyFormatter;
-import com.expensetracker.ui.Navigator;
-import com.google.android.material.appbar.MaterialToolbar;
+import com.expensetracker.ui.MonthSelectorView;
 
-/** S4 Dashboard. Shows the signed-in user and an empty state until transactions exist (M3). */
-public class DashboardActivity extends AppCompatActivity {
+/** S4: the month at a glance - totals, overall budget and the latest transactions. */
+public class DashboardActivity extends BaseActivity {
 
-    private TextView tvGreeting;
+    private TextView greetingView;
+    private TextView incomeView;
+    private TextView expenseView;
+    private TextView balanceView;
+    private TextView emptyView;
+    private View recentHeading;
+    private View recentList;
+    private View budgetCard;
+    private TextView budgetSummary;
+    private ProgressBar budgetProgress;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-        if (!ExpensetrackerApp.from(this).getSessionManager().isSignedIn()) {
-            Navigator.openLogin(this);
+        if (!requireSession()) {
             return;
         }
         setContentView(R.layout.activity_dashboard);
-        setSupportActionBar((MaterialToolbar) findViewById(R.id.toolbar));
-        setTitle(R.string.dashboard_title);
+        setUpToolbar(R.string.dashboard_title, false);
+        setUpBottomNav(R.id.nav_dashboard);
 
-        tvGreeting = findViewById(R.id.tv_greeting);
-        ((TextView) findViewById(R.id.tv_income)).setText(MoneyFormatter.format(0));
-        ((TextView) findViewById(R.id.tv_expense)).setText(MoneyFormatter.format(0));
-        ((TextView) findViewById(R.id.tv_balance)).setText(MoneyFormatter.format(0));
+        greetingView = findViewById(R.id.tv_greeting);
+        incomeView = findViewById(R.id.tv_income);
+        expenseView = findViewById(R.id.tv_expense);
+        balanceView = findViewById(R.id.tv_balance);
+        emptyView = findViewById(R.id.tv_empty);
+        recentHeading = findViewById(R.id.tv_recent_heading);
+        recentList = findViewById(R.id.rv_recent);
+        budgetCard = findViewById(R.id.card_budget);
+        budgetSummary = findViewById(R.id.tv_budget_summary);
+        budgetProgress = findViewById(R.id.pb_overall_budget);
+
+        SummaryViewModel summary = new ViewModelProvider(this).get(SummaryViewModel.class);
+        MonthSelectorView selector = findViewById(R.id.month_selector);
+        selector.setMonth(summary.getMonth().getValue());
+        selector.setOnMonthChangeListener(summary::setMonth);
+
+        TransactionAdapter adapter = new TransactionAdapter(item ->
+                startActivity(new Intent(this, TransactionFormActivity.class)
+                        .putExtra(TransactionFormActivity.EXTRA_ID, item.transaction.id)));
+        ((RecyclerView) recentList).setAdapter(adapter);
+
+        summary.getTotals().observe(this, this::showTotals);
+        summary.getOverall().observe(this, this::showOverall);
+        summary.getRecent().observe(this, adapter::submitList);
 
         new ViewModelProvider(this).get(ProfileViewModel.class)
                 .getUser().observe(this, this::showGreeting);
+        findViewById(R.id.fab_add).setOnClickListener(
+                v -> startActivity(new Intent(this, TransactionFormActivity.class)));
     }
 
     @Override
@@ -60,7 +97,32 @@ public class DashboardActivity extends AppCompatActivity {
 
     private void showGreeting(User user) {
         if (user != null) {
-            tvGreeting.setText(getString(R.string.dashboard_greeting, user.fullName));
+            greetingView.setText(getString(R.string.dashboard_greeting, user.fullName));
         }
+    }
+
+    private void showTotals(PeriodTotals totals) {
+        incomeView.setText(MoneyFormatter.format(totals.income));
+        expenseView.setText(MoneyFormatter.format(totals.expense));
+        balanceView.setText(MoneyFormatter.format(totals.balance()));
+        balanceView.setTextColor(ContextCompat.getColor(this,
+                totals.balance() >= 0 ? R.color.income : R.color.expense));
+
+        int withData = totals.hasTransactions ? View.VISIBLE : View.GONE;
+        recentHeading.setVisibility(withData);
+        recentList.setVisibility(withData);
+        emptyView.setVisibility(totals.hasTransactions ? View.GONE : View.VISIBLE);
+    }
+
+    private void showOverall(BudgetMath.Overall overall) {
+        budgetCard.setVisibility(overall.hasBudget() ? View.VISIBLE : View.GONE);
+        if (!overall.hasBudget()) {
+            return;
+        }
+        budgetSummary.setText(getString(R.string.dashboard_budget_summary,
+                MoneyFormatter.format(overall.spent), MoneyFormatter.format(overall.limit)));
+        budgetProgress.setProgress(BudgetMath.progress(overall.spent, overall.limit));
+        budgetProgress.setProgressTintList(ColorStateList.valueOf(
+                Colors.forLevel(this, BudgetMath.level(overall.spent, overall.limit))));
     }
 }
