@@ -1,9 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <!--
-        Color is used only where it says something. Everything is ink on near-white except one warm
-        accent (the balance card, the top chart bar), green for income, and amber or red when a
-        budget needs attention.
+        Light theme; values-night/colors.xml holds the dark one under the same names. Color is used
+        only where it says something. Everything is ink on near-white except one warm accent (the
+        balance card, the top chart bar), green for income, and amber or red when a budget needs
+        attention.
     -->
     <color name="primary">#1F2129</color>
     <color name="on_primary">#FFFFFF</color>
