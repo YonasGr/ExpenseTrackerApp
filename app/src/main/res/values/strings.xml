@@ -43,6 +43,11 @@
     <string name="profile_title">Profile</string>
     <string name="profile_section_details">Your details</string>
     <string name="profile_section_password">Change password</string>
+    <string name="profile_section_appearance">Appearance</string>
+    <string name="theme_auto">Automatic</string>
+    <string name="theme_light">Light</string>
+    <string name="theme_dark">Dark</string>
+    <string name="theme_auto_hint">Automatic follows your phone’s dark theme setting.</string>
     <string name="label_current_password">Current password</string>
     <string name="label_new_password">New password</string>
     <string name="label_confirm_new_password">Confirm new password</string>
