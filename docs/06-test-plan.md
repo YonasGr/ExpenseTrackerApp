@@ -42,6 +42,8 @@ covered where practical. NFRs verified manually where automation is impractical 
 | T-13 | Edit profile name | Dashboard/profile reflect new name | FR-1.8 |
 | T-14 | Change password with wrong current password | Rejected | FR-1.9 |
 | T-15 | Sign out, press Back | Login screen; cannot reach Dashboard | FR-1.10 |
+| T-16 | Choose Dark, then Light, in Profile; restart the app | Screens redrawn at once; the choice is kept; Automatic follows the phone | FR-1.12 |
+| T-17 | Compare the light and dark palettes | Same color names; all text at least 4.5:1 on every surface in both | FR-1.12, NFR-6 |
 
 ### 3.2 Income and Expense (Modules 2–3)
 
@@ -125,6 +127,7 @@ covered where practical. NFRs verified manually where automation is impractical 
 | FR-1.1–FR-1.4 | T-01, T-02, T-03, T-04, T-05, T-06, T-07 |
 | FR-1.5–FR-1.7, FR-1.11 | T-08, T-09, T-10, T-11, T-12 |
 | FR-1.8–FR-1.10 | T-13, T-14, T-15 |
+| FR-1.12 | T-16, T-17 |
 | FR-2.1–FR-2.7 | T-20, T-21, T-22, T-23, T-24, T-29 |
 | FR-3.1–FR-3.7 | T-25, T-26, T-27, T-28, T-29, T-30 |
 | FR-3.8–FR-3.11 | T-31, T-32, T-33, T-34, T-35 |
@@ -134,7 +137,7 @@ covered where practical. NFRs verified manually where automation is impractical 
 | NFR-1, NFR-3 | T-60, T-65 |
 | NFR-2 | T-61 |
 | NFR-4 | T-62, T-66 |
-| NFR-6, NFR-7, NFR-9 | T-63, T-64 |
+| NFR-6, NFR-7, NFR-9 | T-17, T-63, T-64 |
 
 ## 5. Test Data
 
@@ -161,8 +164,8 @@ only when its **Result** is recorded. Commands: `./gradlew test` (JVM),
 
 **Legend:** ✅ pass · 🟡 partly verified (the rest is named in the row) · ⏳ pending.
 
-**Run of 2026-12-14:** `./gradlew test` → **68 tests, 0 failures**; device suite on an Android
-emulator (API 37, 1080 × 2400) → **71 tests, 0 failures**; `./gradlew lint` → **0 errors, 35
+**Run of 2026-12-15:** `./gradlew test` → **73 tests, 0 failures**; device suite on an Android
+emulator (API 37, 1080 × 2400) → **72 tests, 0 failures**; `./gradlew lint` → **0 errors, 35
 warnings**; `./gradlew assembleDebug` → **BUILD SUCCESSFUL**. "Emulator" below means the step was
 also carried out on screen on that emulator. Nothing has been run on a physical phone or on the
 oldest supported version (API 24) yet.
@@ -175,6 +178,8 @@ oldest supported version (API 24) yet.
 | T-09, T-10 | `AuthRepositoryTest`, `AuthScreensTest` (unknown email) | - | ✅ |
 | T-11, T-15 | - | emulator | ✅ |
 | T-13, T-14 | `AuthRepositoryTest` | name shown on Dashboard after an edit | 🟡 on-screen step ⏳ |
+| T-16 | `ThemeSettingTest`, `FeatureScreensTest` (switch to Dark and back) | every screen in both themes; Light overriding a dark phone, emulator | ✅ |
+| T-17 | `ThemeColorsTest` | - | ✅ |
 | T-20 to T-22, T-25, T-26, T-30 | `TransactionRepositoryTest`, `FeatureScreensTest` | swipe, cancel, delete, emulator | ✅ |
 | T-23, T-27 | `AmountParserTest` | `0` and `1.005` rejected on the form, emulator | ✅ |
 | T-24, T-28 | `TransactionRepositoryTest` | - | ✅ |
