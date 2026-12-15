@@ -45,7 +45,9 @@ IDs likewise (`btn_save`, `tv_balance`). Put all user-visible text in `strings.x
 
 Use color only where it means something: green for income, amber and red for a budget or balance
 that needs attention, and the one warm accent. Everything else stays neutral, and every color
-comes from `colors.xml`. See `docs/05-ui-design.md` §6.
+comes from `colors.xml`. A new color needs a dark version under the same name in
+`values-night/colors.xml`; `ThemeColorsTest` fails otherwise, and also when text drops below 4.5:1
+contrast in either theme. See `docs/05-ui-design.md` §6.
 
 ## Testing Guidelines
 
