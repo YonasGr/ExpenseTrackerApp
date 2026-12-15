@@ -41,6 +41,7 @@ record income and expenses, organize transactions, and monitor personal financia
 - Repeating entries, added when the app is opened on or after their due date.
 - Savings goals that track progress without affecting the balance.
 - Export of transactions to a CSV file the user saves themselves.
+- Light and dark themes, following the phone's setting or the user's choice.
 - Dashboard totals (income, expense, balance) for a selected period.
 - Reports with custom `Canvas` charts and `ProgressBar` budget indicators.
 - On-device storage only (Room over SQLite).
