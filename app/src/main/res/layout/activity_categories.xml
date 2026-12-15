@@ -38,6 +38,7 @@
 
         <androidx.recyclerview.widget.RecyclerView
             android:id="@+id/rv_categories"
+            android:layoutAnimation="@anim/layout_fade_in"
             android:layout_width="match_parent"
             android:layout_height="0dp"
             android:layout_weight="1"
