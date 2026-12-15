@@ -9,6 +9,7 @@ import android.view.View;
 import android.widget.AdapterView;
 import android.widget.ArrayAdapter;
 import android.widget.Button;
+import android.widget.CheckBox;
 import android.widget.Spinner;
 import android.widget.TextView;
 import android.widget.Toast;
@@ -68,6 +69,8 @@ public class TransactionFormActivity extends BaseActivity {
     private Spinner categorySpinner;
     private Spinner repeatSpinner;
     private TextView repeatHint;
+    private CheckBox repeatToggle;
+    private View repeatGroup;
     private Button saveButton;
 
     private long transactionId;
@@ -102,6 +105,7 @@ public class TransactionFormActivity extends BaseActivity {
             String type = getIntent().getStringExtra(EXTRA_TYPE);
             viewModel.setType(EntryType.INCOME.equals(type) ? EntryType.INCOME : EntryType.EXPENSE);
             if (getIntent().getBooleanExtra(EXTRA_REPEAT, false)) {
+                repeatToggle.setChecked(true);
                 repeatSpinner.setSelection(
                         Arrays.asList(FREQUENCIES).indexOf(Frequency.MONTHLY));
             }
@@ -144,7 +148,17 @@ public class TransactionFormActivity extends BaseActivity {
     private void setUpRepeat() {
         repeatSpinner = findViewById(R.id.sp_repeat);
         repeatHint = findViewById(R.id.tv_repeat_hint);
-        findViewById(R.id.group_repeat).setVisibility(editing ? View.GONE : View.VISIBLE);
+        repeatToggle = findViewById(R.id.cb_repeat);
+        repeatGroup = findViewById(R.id.group_repeat);
+        repeatToggle.setVisibility(editing ? View.GONE : View.VISIBLE);
+        repeatToggle.setOnCheckedChangeListener((button, checked) -> {
+            if (checked && repeatSpinner.getSelectedItemPosition() == 0) {
+                repeatSpinner.setSelection(Arrays.asList(FREQUENCIES)
+                        .indexOf(Frequency.MONTHLY));
+            }
+            repeatGroup.setVisibility(checked ? View.VISIBLE : View.GONE);
+            showRepeatHint();
+        });
         ArrayAdapter<CharSequence> options = ArrayAdapter.createFromResource(
                 this, R.array.repeat_options, R.layout.item_spinner);
         options.setDropDownViewResource(R.layout.item_spinner_dropdown);
@@ -163,7 +177,8 @@ public class TransactionFormActivity extends BaseActivity {
 
     @Nullable
     private String selectedFrequency() {
-        return editing ? null : FREQUENCIES[Math.max(0, repeatSpinner.getSelectedItemPosition())];
+        return editing || !repeatToggle.isChecked() ? null
+                : FREQUENCIES[Math.max(0, repeatSpinner.getSelectedItemPosition())];
     }
 
     /** Says what saving will add, because a start date in the past adds several entries at once. */

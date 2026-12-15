@@ -7,11 +7,14 @@
     <string name="label_income">Income</string>
     <string name="label_expense">Expense</string>
     <string name="label_balance">Balance</string>
+    <string name="dashboard_empty_title">Start with a transaction</string>
     <string name="dashboard_empty_message">Your income and expenses for the month will appear here.</string>
+    <string name="empty_add_transaction">Add transaction</string>
 
     <!-- Dashboard additions -->
     <string name="dashboard_greeting">Hello, %1$s</string>
     <string name="menu_profile">Profile</string>
+    <string name="menu_tools">Planning and categories</string>
 
     <!-- Auth: shared -->
     <string name="label_name">Full name</string>
@@ -31,7 +34,8 @@
     <!-- Login -->
     <string name="login_title">Sign in</string>
     <string name="action_sign_in">Sign in</string>
-    <string name="action_demo_fill">Use demo account</string>
+    <string name="action_demo_fill">Fill demo credentials</string>
+    <string name="auth_local_account_hint">Your account and records stay on this device.</string>
     <string name="login_register_link">No account yet? Register</string>
 
     <!-- Register -->
@@ -73,11 +77,13 @@
     <string name="action_save_anyway">Save anyway</string>
     <string name="cd_add_transaction">Add transaction</string>
     <string name="cd_add_category">Add category</string>
+    <string name="cd_category_actions">Category actions</string>
+    <string name="cd_goal_actions">Savings goal actions</string>
+    <string name="cd_recurring_actions">Repeating entry actions</string>
     <string name="cd_previous_month">Previous month</string>
     <string name="cd_next_month">Next month</string>
 
     <!-- Dashboard -->
-    <string name="shortcut_goals">Goals</string>
     <string name="dashboard_recent">Recent transactions</string>
     <string name="dashboard_overall_budget">Monthly budget</string>
     <string name="dashboard_budget_summary">%1$s of %2$s spent</string>
@@ -85,12 +91,16 @@
     <!-- Transactions -->
     <string name="transactions_empty">No transactions match this filter.</string>
     <string name="filter_all_categories">All categories</string>
+    <string name="filter_category_all_button">Category · All</string>
+    <string name="filter_category_button">Category · %1$s</string>
     <string name="filter_income_category">%1$s (income)</string>
     <string name="action_search">Search</string>
     <string name="action_sort">Sort by</string>
     <string name="action_duplicate">Duplicate</string>
     <string name="transactions_search_hint">Note, category or amount</string>
     <string name="transactions_search_empty">Nothing matches your search in any month.</string>
+    <string name="action_clear_search">Clear search</string>
+    <string name="action_clear_filters">Clear filters</string>
     <!-- Same order as TransactionSort -->
     <string-array name="transaction_sorts">
         <item>Newest first</item>
@@ -120,6 +130,9 @@
     <string name="label_category">Category</string>
     <string name="label_date">Date</string>
     <string name="label_note">Note (optional)</string>
+    <string name="transaction_optional_details">Optional details</string>
+    <string name="repeat_entry_toggle">Repeat this transaction</string>
+    <string name="label_repeat_frequency">Repeat frequency</string>
     <string name="currency_code">ETB</string>
     <string name="error_amount_not_a_number">Enter a valid number</string>
     <string name="error_amount_not_positive">Amount must be greater than zero</string>
@@ -166,10 +179,16 @@
     <string name="category_edit">Edit name and icon</string>
     <string name="category_move">Move transactions to…</string>
     <string name="category_move_title">Move from %1$s to</string>
+    <string name="category_move_target_hint">Search for a category</string>
+    <string name="category_move_choose_result">Choose a category from the list.</string>
     <string name="category_move_confirm_title">Move transactions?</string>
     <plurals name="category_move_message">
         <item quantity="one">%1$d transaction will move from %2$s to %3$s. Repeating entries move too.</item>
         <item quantity="other">%1$d transactions will move from %2$s to %3$s. Repeating entries move too.</item>
+    </plurals>
+    <plurals name="category_move_picker_context">
+        <item quantity="one">Choose a new category for 1 transaction from %2$s.</item>
+        <item quantity="other">Choose a new category for %1$d transactions from %2$s.</item>
     </plurals>
     <string name="category_moved">Transactions moved</string>
     <string name="category_delete_title">Delete category?</string>
@@ -198,6 +217,9 @@
     <!-- Savings goals -->
     <string name="goals_title">Savings goals</string>
     <string name="goals_empty">Set a target and keep track of what you have put aside. Goals never change your balance.</string>
+    <string name="goals_empty_title">Choose a savings goal</string>
+    <string name="recurring_empty_title">Set up an entry that repeats</string>
+    <string name="empty_add_recurring">Add repeating entry</string>
     <string name="goal_new_title">New goal</string>
     <string name="goal_edit">Edit goal</string>
     <string name="goal_name_hint">What are you saving for?</string>
@@ -231,7 +253,9 @@
         <item quantity="other">%1$d transactions exported</item>
     </plurals>
     <string name="reports_chart_category">Spending by category</string>
+    <string name="reports_chart_category_hint">Compare this month’s expenses across categories.</string>
     <string name="reports_chart_trend">Income vs expense by day</string>
+    <string name="reports_chart_trend_hint">Follow daily income and expenses across the month.</string>
     <string name="reports_budget_usage">Budget usage</string>
     <string name="legend_income">Income</string>
     <string name="legend_expense">Expense</string>

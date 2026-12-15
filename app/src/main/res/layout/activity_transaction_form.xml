@@ -113,6 +113,22 @@
                         android:inputType="none" />
                 </com.google.android.material.textfield.TextInputLayout>
 
+            </LinearLayout>
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/item_spacing"
+                android:background="@drawable/bg_card"
+                android:orientation="vertical"
+                android:padding="@dimen/card_padding">
+
+                <TextView
+                    style="@style/Widget.ExpenseTracker.SectionTitle"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="@string/transaction_optional_details" />
+
                 <com.google.android.material.textfield.TextInputLayout
                     android:id="@+id/til_note"
                     android:layout_width="match_parent"
@@ -128,10 +144,19 @@
                         android:maxLength="200" />
                 </com.google.android.material.textfield.TextInputLayout>
 
+                <CheckBox
+                    android:id="@+id/cb_repeat"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/item_spacing"
+                    android:minHeight="@dimen/min_touch_target"
+                    android:text="@string/repeat_entry_toggle" />
+
                 <LinearLayout
                     android:id="@+id/group_repeat"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
+                    android:visibility="gone"
                     android:orientation="vertical">
 
                     <TextView
@@ -141,7 +166,7 @@
                         android:layout_marginStart="@dimen/screen_padding"
                         android:layout_marginTop="@dimen/screen_padding"
                         android:labelFor="@id/sp_repeat"
-                        android:text="@string/label_repeat" />
+                        android:text="@string/label_repeat_frequency" />
 
                     <Spinner
                         android:id="@+id/sp_repeat"

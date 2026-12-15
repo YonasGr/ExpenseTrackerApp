@@ -7,11 +7,10 @@ import android.text.Editable;
 import android.view.Menu;
 import android.view.MenuItem;
 import android.view.View;
+import android.view.ViewGroup;
 import android.view.inputmethod.InputMethodManager;
-import android.widget.AdapterView;
-import android.widget.ArrayAdapter;
 import android.widget.EditText;
-import android.widget.Spinner;
+import android.widget.LinearLayout;
 import android.widget.TextView;
 
 import androidx.annotation.NonNull;
@@ -31,6 +30,7 @@ import com.expensetracker.ui.MonthSelectorView;
 import com.expensetracker.ui.SimpleTabListener;
 import com.expensetracker.ui.SimpleTextWatcher;
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
+import com.google.android.material.button.MaterialButton;
 import com.google.android.material.snackbar.Snackbar;
 import com.google.android.material.tabs.TabLayout;
 
@@ -59,8 +59,10 @@ public class TransactionListActivity extends BaseActivity {
 
     private TransactionListViewModel viewModel;
     private TransactionAdapter adapter;
-    private Spinner categorySpinner;
+    private MaterialButton categoryFilterButton;
+    private View emptyState;
     private TextView emptyView;
+    private View clearSearchButton;
     private TextView totalsView;
     private View searchRow;
     private EditText searchField;
@@ -68,6 +70,8 @@ public class TransactionListActivity extends BaseActivity {
     private boolean singleCategory;
     private TransactionSort shownSort;
     private List<Category> filterCategories = new ArrayList<>();
+    private List<String> filterCategoryLabels = new ArrayList<>();
+    private int selectedCategoryPosition;
 
     /** Opens the entries of one category, from every month. */
     public static void openCategory(Context context, Category category) {
@@ -93,10 +97,12 @@ public class TransactionListActivity extends BaseActivity {
         singleCategory = getIntent().hasExtra(EXTRA_CATEGORY_ID);
         setUpToolbar(R.string.nav_transactions, singleCategory);
         viewModel = new ViewModelProvider(this).get(TransactionListViewModel.class);
+        emptyState = findViewById(R.id.empty_state);
         emptyView = findViewById(R.id.tv_empty);
+        clearSearchButton = findViewById(R.id.btn_clear_search);
         totalsView = findViewById(R.id.tv_totals);
         monthSelector = findViewById(R.id.month_selector);
-        categorySpinner = findViewById(R.id.sp_category);
+        categoryFilterButton = findViewById(R.id.btn_category_filter);
 
         setUpList();
         setUpSearch();
@@ -114,7 +120,14 @@ public class TransactionListActivity extends BaseActivity {
         viewModel.getTransactions().observe(this, this::showTransactions);
         if (savedInstanceState == null && getIntent().getBooleanExtra(EXTRA_SEARCH, false)) {
             viewModel.setSearchOpen(true);
-            showSearchField(true);
+            searchField.requestFocus();
+            searchField.post(() -> {
+                InputMethodManager keyboard =
+                        ContextCompat.getSystemService(this, InputMethodManager.class);
+                if (keyboard != null) {
+                    keyboard.showSoftInput(searchField, 0);
+                }
+            });
         }
     }
 
@@ -127,12 +140,12 @@ public class TransactionListActivity extends BaseActivity {
     @Override
     public boolean onOptionsItemSelected(MenuItem item) {
         if (item.getItemId() == R.id.action_search) {
-            boolean open = !viewModel.isSearchOpen();
-            viewModel.setSearchOpen(open);
-            if (!open) {
-                searchField.setText("");
+            searchField.requestFocus();
+            InputMethodManager keyboard =
+                    ContextCompat.getSystemService(this, InputMethodManager.class);
+            if (keyboard != null) {
+                searchField.post(() -> keyboard.showSoftInput(searchField, 0));
             }
-            showSearchField(open);
             return true;
         }
         if (item.getItemId() == R.id.action_sort) {
@@ -174,27 +187,14 @@ public class TransactionListActivity extends BaseActivity {
     private void setUpSearch() {
         searchRow = findViewById(R.id.til_search);
         searchField = findViewById(R.id.et_search);
-        searchRow.setVisibility(viewModel.isSearchOpen() ? View.VISIBLE : View.GONE);
+        searchRow.setVisibility(View.VISIBLE);
+        viewModel.setSearchOpen(true);
         searchField.addTextChangedListener(new SimpleTextWatcher() {
             @Override
             public void afterTextChanged(Editable text) {
                 viewModel.setQuery(text.toString());
             }
         });
-    }
-
-    private void showSearchField(boolean open) {
-        searchRow.setVisibility(open ? View.VISIBLE : View.GONE);
-        InputMethodManager keyboard =
-                ContextCompat.getSystemService(this, InputMethodManager.class);
-        if (open) {
-            searchField.requestFocus();
-            if (keyboard != null) {
-                searchField.post(() -> keyboard.showSoftInput(searchField, 0));
-            }
-        } else if (keyboard != null) {
-            keyboard.hideSoftInputFromWindow(searchField.getWindowToken(), 0);
-        }
     }
 
     private void chooseSort() {
@@ -240,11 +240,36 @@ public class TransactionListActivity extends BaseActivity {
         shownSort = viewModel.getSort();
         RecyclerView list = findViewById(R.id.rv_transactions);
         adapter.submitList(items, reordered ? () -> list.scrollToPosition(0) : null);
-        emptyView.setVisibility(items.isEmpty() ? View.VISIBLE : View.GONE);
-        emptyView.setText(viewModel.getQuery().isEmpty()
-                ? R.string.transactions_empty : R.string.transactions_search_empty);
+        emptyState.setVisibility(items.isEmpty() ? View.VISIBLE : View.GONE);
+        boolean searching = !viewModel.getQuery().isEmpty();
+        emptyView.setText(searching
+                ? R.string.transactions_search_empty : R.string.transactions_empty);
+        boolean hasFilters = searching || viewModel.getCategoryId() != 0
+                || !EntryType.ALL.equals(viewModel.getType());
+        clearSearchButton.setVisibility(items.isEmpty() && hasFilters
+                ? View.VISIBLE : View.GONE);
+        clearSearchButton.setOnClickListener(v -> {
+            searchField.setText("");
+            viewModel.setCategoryId(0);
+            if (!EntryType.ALL.equals(viewModel.getType())) {
+                TabLayout tabs = findViewById(R.id.tabs);
+                if (tabs.getTabAt(0) != null) {
+                    tabs.getTabAt(0).select();
+                }
+            }
+        });
+        clearSearchButton.setContentDescription(getString(searching
+                ? R.string.action_clear_search : R.string.action_clear_filters));
+        ((MaterialButton) clearSearchButton).setText(searching
+                ? R.string.action_clear_search : R.string.action_clear_filters);
         // A search looks at every month, so the month control would be misleading.
-        monthSelector.setVisibility(viewModel.coversEveryMonth() ? View.GONE : View.VISIBLE);
+        boolean showMonth = !viewModel.coversEveryMonth();
+        monthSelector.setVisibility(showMonth ? View.VISIBLE : View.GONE);
+        LinearLayout.LayoutParams categoryParams =
+                (LinearLayout.LayoutParams) categoryFilterButton.getLayoutParams();
+        categoryParams.width = showMonth ? 0 : ViewGroup.LayoutParams.MATCH_PARENT;
+        categoryParams.weight = showMonth ? 1 : 0;
+        categoryFilterButton.setLayoutParams(categoryParams);
 
         ListTotals totals = ListTotals.of(items);
         totalsView.setVisibility(items.isEmpty() ? View.GONE : View.VISIBLE);
@@ -257,29 +282,36 @@ public class TransactionListActivity extends BaseActivity {
         filterCategories = new ArrayList<>(categories);
         List<String> names = new ArrayList<>();
         names.add(getString(R.string.filter_all_categories));
-        int selection = 0;
+        selectedCategoryPosition = 0;
         for (int i = 0; i < categories.size(); i++) {
             names.add(filterLabel(categories.get(i), categories));
             if (categories.get(i).id == viewModel.getCategoryId()) {
-                selection = i + 1;
+                selectedCategoryPosition = i + 1;
             }
         }
-        ArrayAdapter<String> spinnerAdapter =
-                new ArrayAdapter<>(this, R.layout.item_spinner, names);
-        spinnerAdapter.setDropDownViewResource(R.layout.item_spinner_dropdown);
-        categorySpinner.setOnItemSelectedListener(null);
-        categorySpinner.setAdapter(spinnerAdapter);
-        categorySpinner.setSelection(selection, false);
-        categorySpinner.setOnItemSelectedListener(new AdapterView.OnItemSelectedListener() {
-            @Override
-            public void onItemSelected(AdapterView<?> parent, View view, int position, long id) {
-                viewModel.setCategoryId(position == 0 ? 0 : filterCategories.get(position - 1).id);
-            }
+        filterCategoryLabels = names;
+        updateCategoryFilterLabel();
+        categoryFilterButton.setOnClickListener(v -> chooseCategoryFilter());
+    }
 
-            @Override
-            public void onNothingSelected(AdapterView<?> parent) {
-            }
-        });
+    private void updateCategoryFilterLabel() {
+        String selected = filterCategoryLabels.get(selectedCategoryPosition);
+        categoryFilterButton.setText(getString(R.string.filter_category_button, selected));
+    }
+
+    private void chooseCategoryFilter() {
+        CharSequence[] labels = filterCategoryLabels.toArray(new CharSequence[0]);
+        new MaterialAlertDialogBuilder(this)
+                .setTitle(R.string.label_category)
+                .setSingleChoiceItems(labels, selectedCategoryPosition, (dialog, which) -> {
+                    selectedCategoryPosition = which;
+                    viewModel.setCategoryId(which == 0
+                            ? 0 : filterCategories.get(which - 1).id);
+                    updateCategoryFilterLabel();
+                    dialog.dismiss();
+                })
+                .setNegativeButton(R.string.action_cancel, null)
+                .show();
     }
 
     /** "Other" exists for both types, so in the mixed list its income twin is spelled out. */
@@ -309,7 +341,8 @@ public class TransactionListActivity extends BaseActivity {
                         R.string.transaction_deleted, UNDO_MILLIS)
                 .setActionTextColor(ContextCompat.getColor(this, R.color.on_primary))
                 .setAction(R.string.action_undo, v -> viewModel.undoDelete(transaction));
-        if (!singleCategory) {
+        if (!singleCategory
+                && getResources().getConfiguration().smallestScreenWidthDp < 600) {
             message.setAnchorView(R.id.bottom_nav);
         }
         message.show();

@@ -48,8 +48,6 @@
 
                 <include layout="@layout/view_totals" />
 
-                <include layout="@layout/view_shortcuts" />
-
                 <LinearLayout
                     android:id="@+id/card_budget"
                     android:layout_width="match_parent"
@@ -118,20 +116,48 @@
                     android:nestedScrollingEnabled="false"
                     app:layoutManager="androidx.recyclerview.widget.LinearLayoutManager" />
 
-                <TextView
-                    android:id="@+id/tv_empty"
+                <LinearLayout
+                    android:id="@+id/empty_state"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="@dimen/screen_padding"
                     android:background="@drawable/bg_card"
-                    android:drawablePadding="12dp"
-                    android:gravity="center"
-                    android:padding="@dimen/section_spacing"
-                    android:text="@string/dashboard_empty_message"
-                    android:textColor="@color/on_surface_variant"
-                    android:textSize="@dimen/text_body"
-                    app:drawableTint="@color/on_surface_variant"
-                    app:drawableTopCompat="@drawable/ic_nav_transactions" />
+                    android:gravity="center_horizontal"
+                    android:orientation="vertical"
+                    android:padding="@dimen/section_spacing">
+
+                    <ImageView
+                        android:layout_width="48dp"
+                        android:layout_height="48dp"
+                        android:contentDescription="@null"
+                        android:src="@drawable/ic_nav_transactions"
+                        app:tint="@color/on_surface_variant" />
+
+                    <TextView
+                        android:id="@+id/tv_empty"
+                        style="@style/Widget.ExpenseTracker.SectionTitle"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="@dimen/item_spacing"
+                        android:gravity="center"
+                        android:text="@string/dashboard_empty_title" />
+
+                    <TextView
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="4dp"
+                        android:gravity="center"
+                        android:text="@string/dashboard_empty_message"
+                        android:textColor="@color/on_surface_variant"
+                        android:textSize="@dimen/text_body" />
+
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/btn_empty_add"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="@dimen/item_spacing"
+                        android:text="@string/empty_add_transaction" />
+                </LinearLayout>
             </LinearLayout>
         </androidx.core.widget.NestedScrollView>
     </LinearLayout>

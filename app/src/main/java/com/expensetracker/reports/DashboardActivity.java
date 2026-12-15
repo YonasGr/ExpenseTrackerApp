@@ -23,20 +23,19 @@ import com.expensetracker.planning.GoalsActivity;
 import com.expensetracker.planning.RecurringActivity;
 import com.expensetracker.transaction.TransactionAdapter;
 import com.expensetracker.transaction.TransactionFormActivity;
-import com.expensetracker.transaction.TransactionListActivity;
 import com.expensetracker.ui.BaseActivity;
 import com.expensetracker.ui.Colors;
 import com.expensetracker.ui.MoneyFormatter;
 import com.expensetracker.ui.MonthSelectorView;
 
-/** S4: the month at a glance - totals, shortcuts, overall budget and the latest transactions. */
+/** S4: the month at a glance - totals, budget context and the latest transactions. */
 public class DashboardActivity extends BaseActivity {
 
     private TextView greetingView;
     private TextView incomeView;
     private TextView expenseView;
     private TextView balanceView;
-    private TextView emptyView;
+    private View emptyState;
     private View recentHeading;
     private View recentList;
     private View budgetCard;
@@ -50,14 +49,14 @@ public class DashboardActivity extends BaseActivity {
             return;
         }
         setContentView(R.layout.activity_dashboard);
-        setUpToolbar(R.string.dashboard_title, false);
+        setUpToolbar(R.string.nav_dashboard, false);
         setUpBottomNav(R.id.nav_dashboard);
 
         greetingView = findViewById(R.id.tv_greeting);
         incomeView = findViewById(R.id.tv_income);
         expenseView = findViewById(R.id.tv_expense);
         balanceView = findViewById(R.id.tv_balance);
-        emptyView = findViewById(R.id.tv_empty);
+        emptyState = findViewById(R.id.empty_state);
         recentHeading = findViewById(R.id.tv_recent_heading);
         recentList = findViewById(R.id.rv_recent);
         budgetCard = findViewById(R.id.card_budget);
@@ -85,18 +84,8 @@ public class DashboardActivity extends BaseActivity {
                 .getUser().observe(this, this::showGreeting);
         findViewById(R.id.fab_add).setOnClickListener(
                 v -> startActivity(new Intent(this, TransactionFormActivity.class)));
-        setUpShortcuts();
-    }
-
-    private void setUpShortcuts() {
-        findViewById(R.id.btn_search).setOnClickListener(
-                v -> TransactionListActivity.openSearch(this));
-        findViewById(R.id.btn_categories).setOnClickListener(
-                v -> startActivity(new Intent(this, CategoryActivity.class)));
-        findViewById(R.id.btn_recurring).setOnClickListener(
-                v -> startActivity(new Intent(this, RecurringActivity.class)));
-        findViewById(R.id.btn_goals).setOnClickListener(
-                v -> startActivity(new Intent(this, GoalsActivity.class)));
+        findViewById(R.id.btn_empty_add).setOnClickListener(
+                v -> startActivity(new Intent(this, TransactionFormActivity.class)));
     }
 
     @Override
@@ -109,6 +98,18 @@ public class DashboardActivity extends BaseActivity {
     public boolean onOptionsItemSelected(MenuItem item) {
         if (item.getItemId() == R.id.action_profile) {
             startActivity(new Intent(this, ProfileActivity.class));
+            return true;
+        }
+        if (item.getItemId() == R.id.action_categories) {
+            startActivity(new Intent(this, CategoryActivity.class));
+            return true;
+        }
+        if (item.getItemId() == R.id.action_recurring) {
+            startActivity(new Intent(this, RecurringActivity.class));
+            return true;
+        }
+        if (item.getItemId() == R.id.action_goals) {
+            startActivity(new Intent(this, GoalsActivity.class));
             return true;
         }
         return super.onOptionsItemSelected(item);
@@ -124,13 +125,16 @@ public class DashboardActivity extends BaseActivity {
         incomeView.setText(MoneyFormatter.format(totals.income));
         expenseView.setText(MoneyFormatter.format(totals.expense));
         balanceView.setText(MoneyFormatter.format(totals.balance()));
+        incomeView.setTextColor(ContextCompat.getColor(this, R.color.income));
+        expenseView.setTextColor(ContextCompat.getColor(this, R.color.on_surface));
         balanceView.setTextColor(ContextCompat.getColor(this,
                 totals.balance() >= 0 ? R.color.on_surface : R.color.negative));
 
         int withData = totals.hasTransactions ? View.VISIBLE : View.GONE;
         recentHeading.setVisibility(withData);
         recentList.setVisibility(withData);
-        emptyView.setVisibility(totals.hasTransactions ? View.GONE : View.VISIBLE);
+        emptyState.setVisibility(totals.hasTransactions ? View.GONE : View.VISIBLE);
+        findViewById(R.id.fab_add).setVisibility(withData);
     }
 
     private void showOverall(BudgetMath.Overall overall) {

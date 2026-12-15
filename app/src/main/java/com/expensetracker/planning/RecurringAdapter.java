@@ -66,7 +66,7 @@ public class RecurringAdapter
     @Override
     public Holder onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
         return new Holder(LayoutInflater.from(parent.getContext())
-                .inflate(R.layout.item_transaction, parent, false));
+                .inflate(R.layout.item_recurring, parent, false));
     }
 
     @Override
@@ -87,6 +87,7 @@ public class RecurringAdapter
         CategoryIcons.show(holder.icon, item.categoryIcon);
         holder.itemView.setAlpha(rule.active ? 1f : PAUSED_ALPHA);
         holder.itemView.setOnClickListener(v -> listener.onItemClick(item));
+        holder.more.setOnClickListener(v -> listener.onItemClick(item));
     }
 
     /** The note when there is one, since "Netflix" says more than its category. */
@@ -114,6 +115,7 @@ public class RecurringAdapter
         final TextView title;
         final TextView details;
         final TextView amount;
+        final View more;
 
         Holder(@NonNull View itemView) {
             super(itemView);
@@ -121,6 +123,7 @@ public class RecurringAdapter
             title = itemView.findViewById(R.id.tv_category);
             details = itemView.findViewById(R.id.tv_details);
             amount = itemView.findViewById(R.id.tv_amount);
+            more = itemView.findViewById(R.id.btn_more);
         }
     }
 }

@@ -31,14 +31,19 @@ public class RecurringActivity extends BaseActivity {
         setUpToolbar(R.string.recurring_title, true);
         viewModel = new ViewModelProvider(this).get(PlanningViewModel.class);
 
-        View empty = findViewById(R.id.tv_empty);
+        View empty = findViewById(R.id.empty_state);
+        View add = findViewById(R.id.fab_add);
         RecurringAdapter adapter = new RecurringAdapter(this::showActions);
         ((RecyclerView) findViewById(R.id.rv_recurring)).setAdapter(adapter);
         viewModel.getRecurring().observe(this, list -> {
             adapter.submitList(list);
             empty.setVisibility(list.isEmpty() ? View.VISIBLE : View.GONE);
+            add.setVisibility(list.isEmpty() ? View.GONE : View.VISIBLE);
         });
         findViewById(R.id.fab_add).setOnClickListener(v ->
+                startActivity(new Intent(this, TransactionFormActivity.class)
+                        .putExtra(TransactionFormActivity.EXTRA_REPEAT, true)));
+        findViewById(R.id.btn_empty_add).setOnClickListener(v ->
                 startActivity(new Intent(this, TransactionFormActivity.class)
                         .putExtra(TransactionFormActivity.EXTRA_REPEAT, true)));
     }

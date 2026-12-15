@@ -16,23 +16,50 @@
             android:layout_width="match_parent"
             android:layout_height="?attr/actionBarSize" />
 
-        <TextView
-            android:id="@+id/tv_empty"
+        <LinearLayout
+            android:id="@+id/empty_state"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginStart="@dimen/screen_padding"
             android:layout_marginTop="@dimen/screen_padding"
             android:layout_marginEnd="@dimen/screen_padding"
             android:background="@drawable/bg_card"
-            android:drawablePadding="12dp"
             android:gravity="center"
+            android:orientation="vertical"
             android:padding="@dimen/section_spacing"
-            android:text="@string/recurring_empty"
-            android:textColor="@color/on_surface_variant"
-            android:textSize="@dimen/text_body"
-            android:visibility="gone"
-            app:drawableTint="@color/on_surface_variant"
-            app:drawableTopCompat="@drawable/ic_repeat" />
+            android:visibility="gone">
+
+            <ImageView
+                android:layout_width="48dp"
+                android:layout_height="48dp"
+                android:contentDescription="@null"
+                android:src="@drawable/ic_repeat"
+                app:tint="@color/on_surface_variant" />
+
+            <TextView
+                style="@style/Widget.ExpenseTracker.SectionTitle"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/item_spacing"
+                android:gravity="center"
+                android:text="@string/recurring_empty_title" />
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="4dp"
+                android:gravity="center"
+                android:text="@string/recurring_empty"
+                android:textColor="@color/on_surface_variant"
+                android:textSize="@dimen/text_body" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btn_empty_add"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/item_spacing"
+                android:text="@string/empty_add_recurring" />
+        </LinearLayout>
 
         <androidx.recyclerview.widget.RecyclerView
             android:id="@+id/rv_recurring"

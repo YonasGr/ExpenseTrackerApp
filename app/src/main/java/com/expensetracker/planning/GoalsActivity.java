@@ -36,14 +36,17 @@ public class GoalsActivity extends BaseActivity {
         setUpToolbar(R.string.goals_title, true);
         viewModel = new ViewModelProvider(this).get(PlanningViewModel.class);
 
-        View empty = findViewById(R.id.tv_empty);
+        View empty = findViewById(R.id.empty_state);
+        View add = findViewById(R.id.fab_add);
         GoalAdapter adapter = new GoalAdapter(this::showActions);
         ((RecyclerView) findViewById(R.id.rv_goals)).setAdapter(adapter);
         viewModel.getGoals().observe(this, list -> {
             adapter.submitList(list);
             empty.setVisibility(list.isEmpty() ? View.VISIBLE : View.GONE);
+            add.setVisibility(list.isEmpty() ? View.GONE : View.VISIBLE);
         });
         findViewById(R.id.fab_add).setOnClickListener(v -> showEditor(null));
+        findViewById(R.id.btn_empty_add).setOnClickListener(v -> showEditor(null));
     }
 
     private void showActions(Goal goal) {

@@ -51,7 +51,7 @@ public class GoalAdapter extends ListAdapter<Goal, GoalAdapter.Holder> {
     @Override
     public Holder onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
         return new Holder(LayoutInflater.from(parent.getContext())
-                .inflate(R.layout.item_budget, parent, false));
+                .inflate(R.layout.item_goal, parent, false));
     }
 
     @Override
@@ -73,6 +73,7 @@ public class GoalAdapter extends ListAdapter<Goal, GoalAdapter.Holder> {
         holder.progress.setProgressTintList(
                 ColorStateList.valueOf(ContextCompat.getColor(context, R.color.bar_ok)));
         holder.itemView.setOnClickListener(v -> listener.onItemClick(goal));
+        holder.more.setOnClickListener(v -> listener.onItemClick(goal));
     }
 
     static final class Holder extends RecyclerView.ViewHolder {
@@ -80,6 +81,7 @@ public class GoalAdapter extends ListAdapter<Goal, GoalAdapter.Holder> {
         final TextView amounts;
         final TextView status;
         final ProgressBar progress;
+        final View more;
 
         Holder(@NonNull View itemView) {
             super(itemView);
@@ -88,6 +90,7 @@ public class GoalAdapter extends ListAdapter<Goal, GoalAdapter.Holder> {
             amounts = itemView.findViewById(R.id.tv_amounts);
             status = itemView.findViewById(R.id.tv_status);
             progress = itemView.findViewById(R.id.pb_usage);
+            more = itemView.findViewById(R.id.btn_more);
         }
     }
 }

@@ -26,7 +26,6 @@
         <item name="textInputStyle">@style/Widget.ExpenseTracker.TextField</item>
         <item name="tabStyle">@style/Widget.ExpenseTracker.Tabs</item>
         <item name="spinnerStyle">@style/Widget.ExpenseTracker.Spinner</item>
-        <item name="bottomNavigationStyle">@style/Widget.ExpenseTracker.BottomNav</item>
         <item name="floatingActionButtonStyle">@style/Widget.ExpenseTracker.Fab</item>
         <item name="textAppearanceButton">@style/TextAppearance.ExpenseTracker.Button</item>
         <item name="materialAlertDialogTheme">@style/ThemeOverlay.ExpenseTracker.Dialog</item>
@@ -209,16 +208,6 @@
         <item name="android:progressDrawable">@drawable/progress_rounded</item>
     </style>
 
-    <!-- Floating pill; the icons keep their titles as spoken labels and long-press tooltips. -->
-    <style name="Widget.ExpenseTracker.BottomNav" parent="Widget.MaterialComponents.BottomNavigationView">
-        <item name="android:background">@drawable/bg_nav_pill</item>
-        <item name="elevation">6dp</item>
-        <item name="itemBackground">@drawable/bg_nav_item</item>
-        <item name="itemIconTint">@color/nav_icon</item>
-        <item name="labelVisibilityMode">unlabeled</item>
-        <item name="paddingBottomSystemWindowInsets">false</item>
-    </style>
-
     <!-- Round badge behind a small icon, as in the summary tiles -->
     <style name="Widget.ExpenseTracker.IconCircle" parent="">
         <item name="android:layout_width">@dimen/icon_circle</item>
@@ -226,29 +215,6 @@
         <item name="android:background">@drawable/bg_circle</item>
         <item name="android:importantForAccessibility">no</item>
         <item name="android:padding">9dp</item>
-    </style>
-
-    <!-- One icon-and-label button in the Dashboard shortcuts -->
-    <style name="Widget.ExpenseTracker.Shortcut" parent="">
-        <item name="android:layout_width">0dp</item>
-        <item name="android:layout_height">wrap_content</item>
-        <item name="android:layout_weight">1</item>
-        <item name="android:background">?attr/selectableItemBackgroundBorderless</item>
-        <item name="android:clickable">true</item>
-        <item name="android:focusable">true</item>
-        <item name="android:gravity">center_horizontal</item>
-        <item name="android:orientation">vertical</item>
-        <item name="android:paddingTop">@dimen/item_spacing</item>
-        <item name="android:paddingBottom">@dimen/item_spacing</item>
-    </style>
-
-    <style name="Widget.ExpenseTracker.ShortcutLabel" parent="Widget.ExpenseTracker.SummaryLabel">
-        <item name="android:layout_width">wrap_content</item>
-        <item name="android:layout_height">wrap_content</item>
-        <item name="android:layout_marginTop">6dp</item>
-        <item name="android:ellipsize">end</item>
-        <item name="android:maxLines">1</item>
-        <item name="android:textSize">12sp</item>
     </style>
 
     <!-- Rounded square behind a category icon -->

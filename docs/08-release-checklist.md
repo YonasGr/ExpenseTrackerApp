@@ -27,7 +27,7 @@ Last run: **2026-12-15** (JDK 21).
 
 1. **Fresh install.** Uninstall the app, install `app-debug.apk`, open it. Login appears.
 2. **Demo account.** Tap the demo button, sign in. Dashboard shows a populated month: balance,
-   the comparison with last month, shortcuts, and recent transactions. The Budget tab shows Food
+   the comparison with last month, overall budget, and recent transactions. The Budget tab shows Food
    over budget (red) and Rent at its limit (amber).
 3. **Register.** Sign out, register a new account. Dashboard shows the empty state; categories
    exist (7 expense, 5 income).

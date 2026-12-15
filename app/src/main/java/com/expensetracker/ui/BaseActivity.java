@@ -1,6 +1,9 @@
 package com.expensetracker.ui;
 
 import android.content.Intent;
+import android.view.View;
+import android.view.ViewGroup;
+import android.widget.FrameLayout;
 
 import androidx.annotation.IdRes;
 import androidx.annotation.StringRes;
@@ -14,15 +17,17 @@ import com.expensetracker.reports.ReportsActivity;
 import com.expensetracker.transaction.TransactionListActivity;
 import com.google.android.material.appbar.MaterialToolbar;
 import com.google.android.material.bottomnavigation.BottomNavigationView;
+import com.google.android.material.navigation.NavigationBarView;
+import com.google.android.material.navigationrail.NavigationRailView;
 
 /**
- * Shared behaviour of signed-in screens: the session guard, the toolbar, and the bottom
- * navigation between the four top-level screens. The Dashboard is the root of the back stack;
+ * Shared behaviour of signed-in screens: the session guard, the toolbar, and adaptive navigation
+ * between the four top-level screens. The Dashboard is the root of the back stack;
  * switching between the other tabs replaces the current screen so Back always returns to it.
  */
 public abstract class BaseActivity extends AppCompatActivity {
 
-    private BottomNavigationView bottomNav;
+    private NavigationBarView bottomNav;
     @IdRes
     private int selectedNavId;
 
@@ -45,7 +50,39 @@ public abstract class BaseActivity extends AppCompatActivity {
 
     protected void setUpBottomNav(@IdRes int selectedItemId) {
         selectedNavId = selectedItemId;
-        bottomNav = findViewById(R.id.bottom_nav);
+        FrameLayout host = findViewById(R.id.bottom_nav);
+        boolean expanded = getResources().getConfiguration().smallestScreenWidthDp >= 600;
+        bottomNav = expanded ? new NavigationRailView(this) : new BottomNavigationView(this);
+        bottomNav.inflateMenu(R.menu.menu_bottom_nav);
+        bottomNav.setBackgroundColor(getColor(R.color.surface));
+        bottomNav.setElevation(getResources().getDimension(R.dimen.nav_elevation));
+        bottomNav.setLabelVisibilityMode(NavigationBarView.LABEL_VISIBILITY_LABELED);
+        if (bottomNav instanceof BottomNavigationView) {
+            ((BottomNavigationView) bottomNav).setItemHorizontalTranslationEnabled(false);
+        }
+        host.removeAllViews();
+        host.addView(bottomNav, new FrameLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT,
+                expanded ? ViewGroup.LayoutParams.MATCH_PARENT
+                        : ViewGroup.LayoutParams.WRAP_CONTENT));
+        FrameLayout.LayoutParams hostParams = new FrameLayout.LayoutParams(
+                expanded ? getResources().getDimensionPixelSize(R.dimen.nav_rail_width)
+                        : ViewGroup.LayoutParams.MATCH_PARENT,
+                expanded ? ViewGroup.LayoutParams.MATCH_PARENT
+                        : ViewGroup.LayoutParams.WRAP_CONTENT,
+                expanded ? android.view.Gravity.START : android.view.Gravity.BOTTOM);
+        host.setLayoutParams(hostParams);
+        View root = ((ViewGroup) findViewById(android.R.id.content)).getChildAt(0);
+        if (expanded && root instanceof FrameLayout && ((FrameLayout) root).getChildCount() > 0) {
+            View primary = ((FrameLayout) root).getChildAt(0);
+            if (primary.getLayoutParams() instanceof ViewGroup.MarginLayoutParams) {
+                ViewGroup.MarginLayoutParams params =
+                        (ViewGroup.MarginLayoutParams) primary.getLayoutParams();
+                params.setMarginStart(
+                        getResources().getDimensionPixelSize(R.dimen.nav_rail_width));
+                primary.setLayoutParams(params);
+            }
+        }
         bottomNav.setSelectedItemId(selectedItemId);
         bottomNav.setOnItemSelectedListener(item -> {
             navigateTo(item.getItemId());

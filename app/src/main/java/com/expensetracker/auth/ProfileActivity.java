@@ -1,6 +1,8 @@
 package com.expensetracker.auth;
 
 import android.os.Bundle;
+import android.view.Menu;
+import android.view.MenuItem;
 import android.view.View;
 import android.widget.Button;
 import android.widget.ProgressBar;
@@ -73,10 +75,22 @@ public class ProfileActivity extends AppCompatActivity {
         setUpThemeChoice();
         btnSaveProfile.setOnClickListener(v -> saveProfile());
         btnChangePassword.setOnClickListener(v -> changePassword());
-        findViewById(R.id.btn_sign_out).setOnClickListener(v -> {
+    }
+
+    @Override
+    public boolean onCreateOptionsMenu(Menu menu) {
+        getMenuInflater().inflate(R.menu.menu_profile, menu);
+        return true;
+    }
+
+    @Override
+    public boolean onOptionsItemSelected(MenuItem item) {
+        if (item.getItemId() == R.id.action_sign_out) {
             viewModel.signOut();
             Navigator.openLogin(this);
-        });
+            return true;
+        }
+        return super.onOptionsItemSelected(item);
     }
 
     @Override

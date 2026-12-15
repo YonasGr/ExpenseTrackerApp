@@ -19,6 +19,7 @@ import androidx.recyclerview.widget.RecyclerView;
 
 import com.expensetracker.R;
 import com.expensetracker.budget.BudgetAdapter;
+import com.expensetracker.budget.BudgetMath;
 import com.expensetracker.data.model.BudgetWithSpent;
 import com.expensetracker.data.model.CategoryTotal;
 import com.expensetracker.ui.BaseActivity;
@@ -29,6 +30,8 @@ import com.expensetracker.ui.MonthSelectorView;
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 
 import java.util.ArrayList;
+import java.util.Collections;
+import java.util.Comparator;
 import java.util.List;
 
 /** S10: totals, charts, top category and budget usage for a month, and CSV export (FR-5.x). */
@@ -40,7 +43,7 @@ public class ReportsActivity extends BaseActivity {
     private TextView expenseView;
     private TextView balanceView;
     private TextView highestView;
-    private TextView emptyView;
+    private View emptyState;
     private TextView budgetHeading;
     private View contentGroup;
     private CategoryBarChartView categoryChart;
@@ -76,7 +79,7 @@ public class ReportsActivity extends BaseActivity {
         expenseView = findViewById(R.id.tv_expense);
         balanceView = findViewById(R.id.tv_balance);
         highestView = findViewById(R.id.tv_highest);
-        emptyView = findViewById(R.id.tv_empty);
+        emptyState = findViewById(R.id.empty_state);
         budgetHeading = findViewById(R.id.tv_budget_heading);
         contentGroup = findViewById(R.id.group_content);
         categoryChart = findViewById(R.id.chart_category);
@@ -93,6 +96,9 @@ public class ReportsActivity extends BaseActivity {
         viewModel.getComparison().observe(this, comparison ->
                 ComparisonText.show(comparisonView, comparison, viewModel.getMonth().getValue()));
         viewModel.getExported().observe(this, this::onExported);
+        findViewById(R.id.btn_empty_add).setOnClickListener(v ->
+                startActivity(new android.content.Intent(this,
+                        com.expensetracker.transaction.TransactionFormActivity.class)));
     }
 
     @Override
@@ -161,10 +167,12 @@ public class ReportsActivity extends BaseActivity {
         incomeView.setText(MoneyFormatter.format(totals.income));
         expenseView.setText(MoneyFormatter.format(totals.expense));
         balanceView.setText(MoneyFormatter.format(totals.balance()));
+        incomeView.setTextColor(ContextCompat.getColor(this, R.color.income));
+        expenseView.setTextColor(ContextCompat.getColor(this, R.color.on_surface));
         balanceView.setTextColor(ContextCompat.getColor(this,
                 totals.balance() >= 0 ? R.color.on_surface : R.color.negative));
         contentGroup.setVisibility(totals.hasTransactions ? View.VISIBLE : View.GONE);
-        emptyView.setVisibility(totals.hasTransactions ? View.GONE : View.VISIBLE);
+        emptyState.setVisibility(totals.hasTransactions ? View.GONE : View.VISIBLE);
     }
 
     private void showCategories(List<CategoryTotal> totals) {
@@ -188,6 +196,9 @@ public class ReportsActivity extends BaseActivity {
                 withLimit.add(budget);
             }
         }
+        Collections.sort(withLimit, Comparator.comparingInt(
+                (BudgetWithSpent budget) -> BudgetMath.percentUsed(
+                        budget.spent, budget.limitAmount)).reversed());
         budgetAdapter.submitList(withLimit);
         budgetHeading.setVisibility(withLimit.isEmpty() ? View.GONE : View.VISIBLE);
     }

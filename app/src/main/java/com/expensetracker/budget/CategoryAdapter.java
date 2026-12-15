@@ -68,6 +68,7 @@ public class CategoryAdapter extends ListAdapter<CategoryUsage, CategoryAdapter.
         holder.badge.setVisibility(item.category.isDefault ? View.VISIBLE : View.GONE);
         CategoryIcons.show(holder.icon, item.category.iconKey);
         holder.itemView.setOnClickListener(v -> listener.onItemClick(item));
+        holder.more.setOnClickListener(v -> listener.onItemClick(item));
     }
 
     static final class Holder extends RecyclerView.ViewHolder {
@@ -75,6 +76,7 @@ public class CategoryAdapter extends ListAdapter<CategoryUsage, CategoryAdapter.
         final TextView name;
         final TextView usage;
         final TextView badge;
+        final View more;
 
         Holder(@NonNull View itemView) {
             super(itemView);
@@ -82,6 +84,7 @@ public class CategoryAdapter extends ListAdapter<CategoryUsage, CategoryAdapter.
             name = itemView.findViewById(R.id.tv_name);
             usage = itemView.findViewById(R.id.tv_usage);
             badge = itemView.findViewById(R.id.tv_badge);
+            more = itemView.findViewById(R.id.btn_more);
         }
     }
 }

@@ -1,6 +1,9 @@
 package com.expensetracker.budget;
 
 import android.os.Bundle;
+import android.text.Editable;
+import android.view.LayoutInflater;
+import android.view.View;
 import android.widget.Toast;
 
 import androidx.annotation.Nullable;
@@ -17,6 +20,8 @@ import com.expensetracker.ui.Event;
 import com.expensetracker.ui.SimpleTabListener;
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import com.google.android.material.tabs.TabLayout;
+import com.google.android.material.textfield.MaterialAutoCompleteTextView;
+import com.google.android.material.textfield.TextInputLayout;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -109,12 +114,59 @@ public class CategoryActivity extends BaseActivity {
                 names.add(item.category.name);
             }
         }
-        new MaterialAlertDialogBuilder(this)
+        View content = LayoutInflater.from(this).inflate(R.layout.dialog_category_move, null);
+        content.<android.widget.TextView>findViewById(R.id.tv_move_context).setText(
+                getResources().getQuantityString(R.plurals.category_move_picker_context,
+                        from.entryCount, from.entryCount, from.category.name));
+        MaterialAutoCompleteTextView selector = content.findViewById(R.id.actv_move_target);
+        TextInputLayout selectorLayout = content.findViewById(R.id.til_move_target);
+        android.widget.ArrayAdapter<CharSequence> adapter = new android.widget.ArrayAdapter<>(this,
+                R.layout.item_spinner_dropdown, names);
+        selector.setAdapter(adapter);
+        selector.setThreshold(0);
+        selector.setOnClickListener(v -> selector.showDropDown());
+        Category[] selected = new Category[1];
+        selector.setOnItemClickListener((parent, row, position, id) -> {
+            selected[0] = targets.get(position);
+            selectorLayout.setError(null);
+        });
+        android.text.TextWatcher watcher = new android.text.TextWatcher() {
+            @Override
+            public void beforeTextChanged(CharSequence text, int start, int count, int after) {
+                selected[0] = null;
+            }
+
+            @Override
+            public void onTextChanged(CharSequence text, int start, int before, int count) {
+            }
+
+            @Override
+            public void afterTextChanged(Editable text) {
+                if (selected[0] == null) {
+                    selectorLayout.setError(text.length() == 0
+                            ? null : getString(R.string.category_move_choose_result));
+                }
+            }
+        };
+        selector.addTextChangedListener(watcher);
+        MaterialAlertDialogBuilder builder = new MaterialAlertDialogBuilder(this)
                 .setTitle(getString(R.string.category_move_title, from.category.name))
-                .setItems(names.toArray(new CharSequence[0]),
-                        (dialog, which) -> confirmMove(from, targets.get(which)))
-                .setNegativeButton(R.string.action_cancel, null)
-                .show();
+                .setView(content)
+                .setPositiveButton(R.string.action_move, null)
+                .setNegativeButton(R.string.action_cancel, null);
+        androidx.appcompat.app.AlertDialog dialog = builder.create();
+        dialog.setOnShowListener(ignored -> {
+            dialog.getButton(androidx.appcompat.app.AlertDialog.BUTTON_POSITIVE)
+                    .setOnClickListener(v -> {
+                        if (selected[0] == null) {
+                            selectorLayout.setError(getString(R.string.category_move_choose_result));
+                            return;
+                        }
+                        dialog.dismiss();
+                        confirmMove(from, selected[0]);
+                    });
+        });
+        dialog.show();
     }
 
     private void confirmMove(CategoryUsage from, Category to) {

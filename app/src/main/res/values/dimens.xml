@@ -14,16 +14,17 @@
     <dimen name="icon_tile">44dp</dimen>
     <dimen name="icon_circle">36dp</dimen>
     <dimen name="progress_height">10dp</dimen>
-    <dimen name="text_label">13sp</dimen>
-    <dimen name="text_body">14sp</dimen>
-    <dimen name="text_title">16sp</dimen>
+    <dimen name="text_label">14sp</dimen>
+    <dimen name="text_body">15sp</dimen>
+    <dimen name="text_title">17sp</dimen>
     <dimen name="text_amount">20sp</dimen>
     <dimen name="text_screen_title">30sp</dimen>
-    <dimen name="chart_height">240dp</dimen>
-    <dimen name="nav_width">216dp</dimen>
+    <dimen name="chart_height">192dp</dimen>
     <dimen name="nav_margin">16dp</dimen>
-    <!-- Bottom space so the floating navigation and button never cover the last row. -->
+    <dimen name="nav_rail_width">80dp</dimen>
+    <dimen name="nav_elevation">3dp</dimen>
+    <!-- Bottom space so compact navigation and the add button never cover the last row. -->
     <dimen name="nav_clearance">104dp</dimen>
-    <!-- Narrow screens have no room beside the navigation, so the add button sits above it. -->
+    <!-- Keep the primary action clear of the navigation surface. -->
     <dimen name="fab_bottom_margin">88dp</dimen>
 </resources>

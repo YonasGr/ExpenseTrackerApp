@@ -38,29 +38,64 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content" />
 
-                <include layout="@layout/view_totals" />
+                <include layout="@layout/view_report_totals" />
 
-                <TextView
-                    android:id="@+id/tv_empty"
+                <LinearLayout
+                    android:id="@+id/empty_state"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="@dimen/screen_padding"
                     android:background="@drawable/bg_card"
-                    android:drawablePadding="12dp"
-                    android:gravity="center"
+                    android:gravity="center_horizontal"
+                    android:orientation="vertical"
                     android:padding="@dimen/section_spacing"
-                    android:text="@string/dashboard_empty_message"
-                    android:textColor="@color/on_surface_variant"
-                    android:textSize="@dimen/text_body"
-                    android:visibility="gone"
-                    app:drawableTint="@color/on_surface_variant"
-                    app:drawableTopCompat="@drawable/ic_nav_reports" />
+                    android:visibility="gone">
+
+                    <TextView
+                        style="@style/Widget.ExpenseTracker.SectionTitle"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:gravity="center"
+                        android:text="@string/dashboard_empty_title" />
+
+                    <TextView
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="4dp"
+                        android:gravity="center"
+                        android:text="@string/dashboard_empty_message"
+                        android:textColor="@color/on_surface_variant"
+                        android:textSize="@dimen/text_body" />
+
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/btn_empty_add"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="@dimen/item_spacing"
+                        android:text="@string/empty_add_transaction" />
+                </LinearLayout>
 
                 <LinearLayout
                     android:id="@+id/group_content"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:orientation="vertical">
+
+                    <TextView
+                        android:id="@+id/tv_budget_heading"
+                        style="@style/Widget.ExpenseTracker.SectionTitle"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="@dimen/section_spacing"
+                        android:text="@string/reports_budget_usage" />
+
+                    <androidx.recyclerview.widget.RecyclerView
+                        android:id="@+id/rv_budget"
+                        android:layoutAnimation="@anim/layout_fade_in"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:nestedScrollingEnabled="false"
+                        app:layoutManager="androidx.recyclerview.widget.LinearLayoutManager" />
 
                     <LinearLayout
                         android:layout_width="match_parent"
@@ -75,6 +110,14 @@
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
                             android:text="@string/reports_chart_category" />
+
+                        <TextView
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="4dp"
+                            android:text="@string/reports_chart_category_hint"
+                            android:textColor="@color/on_surface_variant"
+                            android:textSize="@dimen/text_body" />
 
                         <TextView
                             android:id="@+id/tv_highest"
@@ -105,6 +148,14 @@
                             android:layout_height="wrap_content"
                             android:text="@string/reports_chart_trend" />
 
+                        <TextView
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="4dp"
+                            android:text="@string/reports_chart_trend_hint"
+                            android:textColor="@color/on_surface_variant"
+                            android:textSize="@dimen/text_body" />
+
                         <com.expensetracker.reports.TrendChartView
                             android:id="@+id/chart_trend"
                             android:layout_width="match_parent"
@@ -113,21 +164,6 @@
                             android:contentDescription="@string/cd_trend_chart" />
                     </LinearLayout>
 
-                    <TextView
-                        android:id="@+id/tv_budget_heading"
-                        style="@style/Widget.ExpenseTracker.SectionTitle"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="@dimen/section_spacing"
-                        android:text="@string/reports_budget_usage" />
-
-                    <androidx.recyclerview.widget.RecyclerView
-                        android:id="@+id/rv_budget"
-                        android:layoutAnimation="@anim/layout_fade_in"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:nestedScrollingEnabled="false"
-                        app:layoutManager="androidx.recyclerview.widget.LinearLayoutManager" />
                 </LinearLayout>
             </LinearLayout>
         </androidx.core.widget.NestedScrollView>

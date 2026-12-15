@@ -5,5 +5,5 @@
         android:id="@+id/action_export"
         android:icon="@drawable/ic_export"
         android:title="@string/action_export"
-        app:showAsAction="always" />
+        app:showAsAction="ifRoom|withText" />
 </menu>

@@ -10,5 +10,5 @@
         android:id="@+id/action_sort"
         android:icon="@drawable/ic_sort"
         android:title="@string/action_sort"
-        app:showAsAction="always" />
+        app:showAsAction="never" />
 </menu>

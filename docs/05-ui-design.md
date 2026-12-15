@@ -17,8 +17,8 @@
 | S1 | Splash / Session check | `SplashActivity` | Restore session, route to Login or Dashboard | FR-1.7 |
 | S2 | Login | `LoginActivity` | Email/password sign-in, demo prefill | FR-1.5, FR-1.6, FR-1.11 |
 | S3 | Register | `RegisterActivity` | Create an account | FR-1.1–FR-1.4 |
-| S4 | Dashboard | `DashboardActivity` | Month totals, balance, shortcuts, recent transactions | FR-5.1, FR-5.2, FR-5.9 |
-| S5 | Transaction list | `TransactionListActivity` | All/income/expense tabs, filters, search, sort, undo | FR-2.5, FR-2.6, FR-3.5–FR-3.10 |
+| S4 | Dashboard | `DashboardActivity` | Month totals, balance, budget status, recent transactions | FR-5.1, FR-5.2, FR-5.9 |
+| S5 | Transaction list | `TransactionListActivity` | All/income/expense tabs, visible search, filters, sort, undo | FR-2.5, FR-2.6, FR-3.5–FR-3.10 |
 | S6 | Add/Edit transaction | `TransactionFormActivity` | Create, update, duplicate or repeat a transaction | FR-2.1, FR-2.2, FR-3.1, FR-3.2, FR-3.11, FR-6.1 |
 | S7 | Budget overview | `BudgetActivity` | Per-category limits and usage, copy last month's limits | FR-4.5–FR-4.8, FR-4.12 |
 | S8 | Budget editor | dialog in `BudgetActivity` | Set or clear a monthly limit for one category | FR-4.4 |
@@ -42,10 +42,9 @@ flowchart TD
     D --> G[S7 Budget]
     D --> J[S10 Reports]
     D --> K[S11 Profile]
-    D -->|shortcuts| I
-    D -->|shortcuts| L[S12 Repeating]
-    D -->|shortcuts| M[S13 Savings Goals]
-    D -->|search| E
+    D -->|Tools menu| I
+    D -->|Tools menu| L[S12 Repeating]
+    D -->|Tools menu| M[S13 Savings Goals]
     L --> F
     E --> F[S6 Add/Edit Transaction]
     G --> H[S8 Budget Editor]
@@ -74,20 +73,20 @@ an authenticated screen after signing out, or to Login after signing in.
 
 ### S4 Dashboard
 - Month selector at the top (FR-5.2).
-- Totals card: **Balance** largest on the warm tile, **Income** and **Expense** below it. The
-  balance is ink, and turns red only when it is negative.
+- One totals card leads with **Balance**, followed by income and expense together. The balance is
+  ink and turns red only when it is negative.
 - One line comparing spending with last month (FR-5.9), hidden when there is nothing to compare.
-- Shortcuts: **Search**, **Categories**, **Repeating**, **Goals**.
-- Overall monthly budget progress bar.
-- Recent transactions preview (last 5) with "See all".
+- Overall monthly budget progress and recent transactions (last 5) with "See all" follow the
+  totals. The Tools menu provides secondary links to Categories, Repeating and Goals.
 - `FloatingActionButton fab_add` anchored bottom-end.
-- Floating bottom navigation: Dashboard · Transactions · Budget · Reports.
+- Compact screens use a full-width labeled bottom navigation bar. Expanded screens use a labeled
+  navigation rail. Both expose Dashboard, Transactions, Budget and Reports.
 
 ### S5 Transaction List
 - Tabs: All / Income / Expense; All is shown first.
-- Filter row: month picker + category dropdown.
-- Search (toolbar) replaces the month picker with a search field and looks through every month
-  (FR-3.8).
+- Search stays visible above the list and looks through every month (FR-3.8).
+- Month and category filters share one compact row; category choices open in a searchable picker.
+  Searching across all months hides the month filter until search is cleared.
 - Sort (toolbar): newest, oldest, highest, or lowest amount (FR-3.10).
 - A line above the list gives the number of entries shown and their total.
 - `RecyclerView` rows: category icon, category name, note, date, signed amount in ETB. Income is
@@ -99,10 +98,12 @@ an authenticated screen after signing out, or to Login after signing in.
 ### S6 Add/Edit Transaction
 - Segmented type toggle (Income / Expense) — categories reload to match the type (FR-2.4, FR-3.4).
 - Amount field with ETB suffix, numeric keyboard, decimal support.
-- Category spinner (type-filtered), date picker defaulting to today, optional note.
+- Category spinner (type-filtered) and date picker defaulting to today are the required details.
+- Optional note and repeat controls are grouped separately; frequency appears only when Repeat is
+  selected.
 - Live budget hint when an expense would exceed its category limit (FR-4.8).
 - Save checks the form and shows errors inline.
-- New entries have a **Repeat** choice (FR-6.1). A hint under it says how many entries are added
+- New entries can opt into **Repeat** (FR-6.1). A hint under it says how many entries are added
   now and when the next one follows.
 - Existing entries have **Duplicate** and Delete in the toolbar (FR-3.11).
 
@@ -117,7 +118,8 @@ an authenticated screen after signing out, or to Login after signing in.
 - Tabs: Income / Expense. Rows show the icon, the name, and `N entries · total` over all months;
   built-in categories are marked Default.
 - The add button opens a dialog with the name and a grid of icons.
-- Tapping a row offers View transactions, Edit name and icon, Move transactions to…, and Delete.
+- Rows expose a trailing actions button for View transactions, Edit name and icon, Move
+  transactions to…, and Delete. The move picker supports category search.
   Choices that do not apply (such as deleting a default category) are left out.
 
 ### S10 Reports
@@ -129,19 +131,19 @@ an authenticated screen after signing out, or to Login after signing in.
 - Empty state illustration and copy when the month has no data (FR-5.8).
 
 ### S11 Profile
-- Cards for your details, the password, and **Appearance**, then Sign out.
+- Cards for your details, the password, and **Appearance**. Sign out is in the toolbar menu.
 - Appearance is a three-way choice, Automatic · Light · Dark, with a line explaining that Automatic
   follows the phone. A choice redraws every open screen at once and keeps the scroll position.
 
 ### S12 Repeating
 - One row per entry: icon, note or category, `Every month · next <date>`, signed amount. Paused
   entries say so.
-- Tapping a row offers Pause or Resume, Change amount, and Stop repeating.
+- Rows expose a trailing actions button for Pause or Resume, Change amount, and Stop repeating.
 - The add button opens the transaction form with "Every month" already chosen.
 
 ### S13 Savings Goals
 - One card per goal: name, `saved / target`, percentage, progress bar, and "Goal reached" in green.
-- Tapping a card offers Add money, Take money out, Edit goal, and Delete; the title says how much
+- Cards expose a trailing actions button for Add money, Take money out, Edit goal, and Delete; the title says how much
   is still missing.
 
 ## 5. Custom Chart Views
@@ -198,8 +200,8 @@ or gray.
 
 - Theme: `Theme.MaterialComponents.DayNight.NoActionBar` subclassed in `themes.xml`. It follows
   the phone's dark theme setting unless the user picks Light or Dark in Profile (FR-1.12).
-- Components: `MaterialButton`, `TextInputLayout`, `MaterialCardView`, `Chip`, and
-  `BottomNavigationView` throughout.
+- Components: `MaterialButton`, `TextInputLayout`, `MaterialCardView`, `Chip`, and adaptive
+  Material navigation (bottom bar on compact screens, rail on expanded screens).
 - All strings in `strings.xml`; all colours and dimensions in `colors.xml` / `dimens.xml` (NFR-9).
 - Accessibility: 48dp minimum touch targets, `contentDescription` on every icon-only control, and
   4.5:1 text contrast in both themes (NFR-6).

@@ -215,13 +215,6 @@
                     android:text="@string/theme_auto_hint" />
             </LinearLayout>
 
-            <com.google.android.material.button.MaterialButton
-                android:id="@+id/btn_sign_out"
-                style="@style/Widget.ExpenseTracker.Button.Secondary"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="@dimen/screen_padding"
-                android:text="@string/action_sign_out" />
         </LinearLayout>
     </ScrollView>
 </LinearLayout>
