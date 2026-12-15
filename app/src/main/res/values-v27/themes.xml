@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- Dark navigation-bar icons need API 27; older versions keep the system's black bar. -->
+    <!-- Choosing the navigation-bar icon color needs API 27; older versions keep a black bar. -->
     <style name="Theme.ExpenseTracker" parent="Base.Theme.ExpenseTracker">
         <item name="android:navigationBarColor">@android:color/transparent</item>
-        <item name="android:windowLightNavigationBar">true</item>
+        <item name="android:windowLightNavigationBar">@bool/light_system_bars</item>
     </style>
 </resources>
