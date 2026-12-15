@@ -12,7 +12,9 @@
         android:layout_width="match_parent"
         android:layout_height="?attr/actionBarSize" />
 
+    <!-- The id lets the scroll position survive a theme change, which redraws the screen. -->
     <ScrollView
+        android:id="@+id/scroll_profile"
         android:layout_width="match_parent"
         android:layout_height="0dp"
         android:layout_weight="1"
@@ -154,6 +156,63 @@
                     android:layout_height="wrap_content"
                     android:layout_marginTop="@dimen/screen_padding"
                     android:text="@string/action_change_password" />
+            </LinearLayout>
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
+                android:background="@drawable/bg_card"
+                android:orientation="vertical"
+                android:padding="@dimen/card_padding">
+
+                <TextView
+                    style="@style/Widget.ExpenseTracker.SectionTitle"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="@string/profile_section_appearance" />
+
+                <com.google.android.material.button.MaterialButtonToggleGroup
+                    android:id="@+id/toggle_theme"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="12dp"
+                    android:background="@drawable/bg_pill"
+                    android:padding="4dp"
+                    app:selectionRequired="true"
+                    app:singleSelection="true">
+
+                    <com.expensetracker.ui.SegmentButton
+                        android:id="@+id/btn_theme_auto"
+                        style="@style/Widget.ExpenseTracker.Segment"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:text="@string/theme_auto" />
+
+                    <com.expensetracker.ui.SegmentButton
+                        android:id="@+id/btn_theme_light"
+                        style="@style/Widget.ExpenseTracker.Segment"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:text="@string/theme_light" />
+
+                    <com.expensetracker.ui.SegmentButton
+                        android:id="@+id/btn_theme_dark"
+                        style="@style/Widget.ExpenseTracker.Segment"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:text="@string/theme_dark" />
+                </com.google.android.material.button.MaterialButtonToggleGroup>
+
+                <TextView
+                    style="@style/Widget.ExpenseTracker.SummaryLabel"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/item_spacing"
+                    android:text="@string/theme_auto_hint" />
             </LinearLayout>
 
             <com.google.android.material.button.MaterialButton
