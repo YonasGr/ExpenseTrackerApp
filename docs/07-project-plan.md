@@ -35,7 +35,7 @@ timeline and keeps the app demonstrable at every checkpoint.
 - Airplane-mode test, 1,000-transaction performance check, restart persistence check.
 - Produce the debug APK; final read-through of `docs/` for consistency.
 - **Exit:** all Must-have tests pass; APK ready; documents aligned with the shipped app.
-- **Status:** every automated check passed on 2026-12-14: `test` 68/68, the device suite 71/71 on
+- **Status:** every automated check passed on 2026-12-15: `test` 73/73, the device suite 72/72 on
   an emulator, `lint` 0 errors, and `assembleDebug` builds. Results per test case are in
   `docs/06-test-plan.md` §7. **Remaining:** the walkthrough on a physical phone
   (`docs/08-release-checklist.md` §2), including TalkBack.
@@ -48,6 +48,11 @@ timeline and keeps the app demonstrable at every checkpoint.
 - Calmer palette: neutral by default, color only where it carries meaning.
 - **Exit:** met. New behaviour is covered by tests T-31 to T-35, T-49, T-58, T-59, T-66, and
   T-80 to T-86, and `docs/01`–`08` describe it.
+
+### Added after M4 — Dark Theme
+- A dark palette under the same color names, a DayNight theme, and system bars that follow it.
+- Profile → Appearance: Automatic (follows the phone), Light, or Dark.
+- **Exit:** met. Covered by T-16 and T-17; `docs/02`, `03`, `05`, `06`, and `08` describe it.
 
 ## 3. Schedule Summary
 
@@ -109,3 +114,4 @@ existing FR, it is deferred to §8 rather than implemented mid-milestone.
 | 2026-12-14 | Savings goals added as FR-6.4 and FR-6.5 | Common in expense trackers, and independent of the existing totals | `02` §2.6, `03` AD-10, `04` `goals` |
 | 2026-12-14 | Search, sort, duplicate, undo, and category tools added as FR-3.8–FR-3.11 and FR-4.9–FR-4.12 | Finding and correcting entries was slow | `02` §2.3–2.4, `05` §4 |
 | 2026-12-14 | Palette reduced to neutrals, one accent, and three meanings | The earlier colors competed with the warnings | `05` §6 |
+| 2026-12-15 | Dark theme added as FR-1.12; NFR-6 now requires 4.5:1 contrast in both themes | Most phones offer a dark theme, and the light-only app was glaring at night | `02` §2.1 and §3, `03` AD-13, `05` §6 |
