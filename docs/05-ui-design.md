@@ -190,8 +190,11 @@ or gray.
   `ThemeColorsTest` measures this, taking the see-through cards into account. The paler bar and
   chart fills are never used for text.
 - The status and navigation bar icons switch between dark and light with the theme.
-- The logo on the sign-in screens uses the theme's ink and accent. The launcher icon keeps fixed
-  colors, because the home screen does not follow the app's choice.
+- The brand mark (wallet, coins and growth chart) is bitmap art in `drawable-*dpi/ic_logo.png`, shown on
+  the sign-in screens as a round badge on the fixed brand ink `#1F2129`, so it reads in both themes.
+  The launcher icon is an adaptive icon (`mipmap-anydpi-v26`) with fixed colors, because the home
+  screen does not follow the app's choice; the splash screen (`Theme.ExpenseTracker.Splash`) uses
+  `splash_background`, which is light in the light theme and brand ink in the dark one.
 
 - Theme: `Theme.MaterialComponents.DayNight.NoActionBar` subclassed in `themes.xml`. It follows
   the phone's dark theme setting unless the user picks Light or Dark in Profile (FR-1.12).

@@ -43,4 +43,9 @@
     <color name="chart_bar">#C3CADA</color>
     <color name="chart_income">#6F7C9C</color>
     <color name="chart_expense">#D6A187</color>
+
+    <!-- Brand surfaces for the launcher icon and the splash screen. The launcher background is fixed ink in
+         both themes; the splash goes light in the light theme so the dark wallet in the logo stays visible. -->
+    <color name="ic_launcher_background">#1F2129</color>
+    <color name="splash_background">#F6F7F9</color>
 </resources>

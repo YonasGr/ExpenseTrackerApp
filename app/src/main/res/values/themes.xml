@@ -34,6 +34,13 @@
 
     <style name="Theme.ExpenseTracker" parent="Base.Theme.ExpenseTracker" />
 
+    <!-- Launch theme for SplashActivity only; switches to Theme.ExpenseTracker once the first frame is ready. -->
+    <style name="Theme.ExpenseTracker.Splash" parent="Theme.SplashScreen">
+        <item name="windowSplashScreenBackground">@color/splash_background</item>
+        <item name="windowSplashScreenAnimatedIcon">@drawable/splash_logo</item>
+        <item name="postSplashScreenTheme">@style/Theme.ExpenseTracker</item>
+    </style>
+
     <!-- Messages and listed actions share one style; the default gray makes actions look disabled. -->
     <style name="ThemeOverlay.ExpenseTracker.Dialog" parent="ThemeOverlay.MaterialComponents.MaterialAlertDialog">
         <item name="materialAlertDialogBodyTextStyle">@style/Widget.ExpenseTracker.DialogBody</item>

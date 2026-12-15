@@ -6,14 +6,16 @@
     <application
         android:name=".ExpensetrackerApp"
         android:allowBackup="false"
-        android:icon="@drawable/ic_launcher"
+        android:icon="@mipmap/ic_launcher"
+        android:roundIcon="@mipmap/ic_launcher_round"
         android:label="@string/app_name"
         android:supportsRtl="true"
         android:theme="@style/Theme.ExpenseTracker">
 
         <activity
             android:name=".auth.SplashActivity"
-            android:exported="true">
+            android:exported="true"
+            android:theme="@style/Theme.ExpenseTracker.Splash">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
