@@ -9,6 +9,7 @@ import androidx.lifecycle.MutableLiveData;
 
 import com.expensetracker.ExpensetrackerApp;
 import com.expensetracker.data.entity.User;
+import com.expensetracker.ui.Event;
 
 import java.util.concurrent.Callable;
 
@@ -17,8 +18,9 @@ public class ProfileViewModel extends AndroidViewModel {
 
     private final ExpensetrackerApp app;
     private final LiveData<User> user;
-    private final MutableLiveData<AuthResult> profileResult = new MutableLiveData<>();
-    private final MutableLiveData<AuthResult> passwordResult = new MutableLiveData<>();
+    // Events, so a screen redrawn after rotation or a theme change does not repeat the message.
+    private final MutableLiveData<Event<AuthResult>> profileResult = new MutableLiveData<>();
+    private final MutableLiveData<Event<AuthResult>> passwordResult = new MutableLiveData<>();
     private final MutableLiveData<Boolean> busy = new MutableLiveData<>(false);
 
     public ProfileViewModel(@NonNull Application application) {
@@ -31,11 +33,11 @@ public class ProfileViewModel extends AndroidViewModel {
         return user;
     }
 
-    public LiveData<AuthResult> getProfileResult() {
+    public LiveData<Event<AuthResult>> getProfileResult() {
         return profileResult;
     }
 
-    public LiveData<AuthResult> getPasswordResult() {
+    public LiveData<Event<AuthResult>> getPasswordResult() {
         return passwordResult;
     }
 
@@ -58,7 +60,7 @@ public class ProfileViewModel extends AndroidViewModel {
         app.getSessionManager().signOut();
     }
 
-    private void run(MutableLiveData<AuthResult> target, Callable<AuthResult> work) {
+    private void run(MutableLiveData<Event<AuthResult>> target, Callable<AuthResult> work) {
         if (Boolean.TRUE.equals(busy.getValue())) {
             return;
         }
@@ -71,7 +73,7 @@ public class ProfileViewModel extends AndroidViewModel {
                 outcome = AuthResult.failure(AuthResult.Status.ERROR);
             }
             busy.postValue(false);
-            target.postValue(outcome);
+            target.postValue(new Event<>(outcome));
         });
     }
 }
