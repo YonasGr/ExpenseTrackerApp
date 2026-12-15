@@ -24,7 +24,7 @@
 | S8 | Budget editor | dialog in `BudgetActivity` | Set or clear a monthly limit for one category | FR-4.4 |
 | S9 | Category manager | `CategoryActivity` | Create, edit, delete categories; see usage, move entries | FR-4.1–FR-4.3, FR-4.9–FR-4.11 |
 | S10 | Reports | `ReportsActivity` | Charts, period summary, CSV export | FR-5.3–FR-5.6, FR-5.9, FR-5.10 |
-| S11 | Profile | `ProfileActivity` | Edit name/email, change password, sign out | FR-1.8–FR-1.10 |
+| S11 | Profile | `ProfileActivity` | Edit name/email, change password, theme, sign out | FR-1.8–FR-1.10, FR-1.12 |
 | S12 | Repeating | `RecurringActivity` | Repeating entries: pause, change amount, stop | FR-6.1–FR-6.3 |
 | S13 | Savings goals | `GoalsActivity` | Goals and progress, add or take out money | FR-6.4, FR-6.5 |
 
@@ -128,6 +128,11 @@ an authenticated screen after signing out, or to Login after signing in.
 - Toolbar: Export to CSV, for the month on screen or all transactions (FR-5.10).
 - Empty state illustration and copy when the month has no data (FR-5.8).
 
+### S11 Profile
+- Cards for your details, the password, and **Appearance**, then Sign out.
+- Appearance is a three-way choice, Automatic · Light · Dark, with a line explaining that Automatic
+  follows the phone. A choice redraws every open screen at once and keeps the scroll position.
+
 ### S12 Repeating
 - One row per entry: icon, note or category, `Every month · next <date>`, signed amount. Paused
   entries say so.
@@ -154,18 +159,23 @@ Rules: recalculate geometry in `onSizeChanged`, respect padding, use theme colou
 
 ## 6. Style Guide
 
-| Token | Value |
-|---|---|
-| Ink: text, icons, buttons, selected tab | `#1F2129` |
-| Secondary text | `#5A5F6D` |
-| Background | `#F6F7F9` fading to `#E9ECF2`, with a faint warm glow |
-| Cards | translucent white with a brighter edge |
-| Warm accent: balance card, biggest chart bar | `#F3E0D5`, `#E3BFA9` |
-| Income, goal reached | `#2F6B50` |
-| Negative balance, over budget | `#A4443B` text, `#CF8C82` bar |
-| Near the limit | `#7A5220` text, `#DDB67F` bar |
-| Normal progress bar | `#8F9AB5` |
-| Charts | `#C3CADA` bars; income `#6F7C9C`, expense `#D6A187` lines |
+Both themes use the same color names, so layouts and code never ask which theme is on. Light
+values are in `values/colors.xml`, dark ones in `values-night/colors.xml`.
+
+| Token | Light | Dark |
+|---|---|---|
+| Ink: text, icons, buttons, selected tab | `#1F2129` | `#E9EBF1` |
+| Text on buttons and selected tabs | `#FFFFFF` | `#16171C` |
+| Secondary text | `#5A5F6D` | `#A2A7B4` |
+| Background | `#F6F7F9` → `#E9ECF2`, faint warm glow | `#15161B` → `#0E0F13`, faint warm glow |
+| Cards | translucent white, brighter edge | a thin veil of white, faint edge |
+| Dialogs, menus, navigation bar | `#FCFCFD` | `#1C1E24` |
+| Warm accent: balance card, biggest chart bar | `#F3E0D5`, `#E3BFA9` | `#3B2F29`, `#A9826C` |
+| Income, goal reached | `#2F6B50` | `#7CC7A1` |
+| Negative balance, over budget | `#A4443B` text, `#CF8C82` bar | `#F0958A` text, `#C97A70` bar |
+| Near the limit | `#7A5220` text, `#DDB67F` bar | `#E3B872` text, `#C9A066` bar |
+| Normal progress bar | `#8F9AB5` | `#7D89A8` |
+| Charts | `#C3CADA` bars; income `#6F7C9C`, expense `#D6A187` | `#454B5C` bars; income `#95A4C8`, expense `#D29F86` |
 | Corner radius | 28dp (cards), 22dp (tiles), 18dp (fields); buttons fully rounded |
 | Screen padding | 16dp |
 | Text | Body 14sp · Title 16sp · Amount 20sp · Screen title 30sp |
@@ -176,15 +186,20 @@ or gray.
 - Expenses are normal, so their amounts are ink; only income is green.
 - Category icons all look alike in color. The icon and the name tell them apart.
 - Amber and red are reserved for budgets and a negative balance.
-- Text colors keep at least 4.5:1 contrast on the cards. The paler bar and chart fills are never
-  used for text.
+- Text colors keep at least 4.5:1 contrast on every card, field, and tile in both themes;
+  `ThemeColorsTest` measures this, taking the see-through cards into account. The paler bar and
+  chart fills are never used for text.
+- The status and navigation bar icons switch between dark and light with the theme.
+- The logo on the sign-in screens uses the theme's ink and accent. The launcher icon keeps fixed
+  colors, because the home screen does not follow the app's choice.
 
-- Theme: `Theme.MaterialComponents.Light.NoActionBar` subclassed in `themes.xml` (light-only by
-  design; dark mode leaves the app readable rather than restyled).
+- Theme: `Theme.MaterialComponents.DayNight.NoActionBar` subclassed in `themes.xml`. It follows
+  the phone's dark theme setting unless the user picks Light or Dark in Profile (FR-1.12).
 - Components: `MaterialButton`, `TextInputLayout`, `MaterialCardView`, `Chip`, and
   `BottomNavigationView` throughout.
 - All strings in `strings.xml`; all colours and dimensions in `colors.xml` / `dimens.xml` (NFR-9).
-- Accessibility: 48dp minimum touch targets and `contentDescription` on every icon-only control (NFR-6).
+- Accessibility: 48dp minimum touch targets, `contentDescription` on every icon-only control, and
+  4.5:1 text contrast in both themes (NFR-6).
 
 ## 7. Localization and Formatting
 

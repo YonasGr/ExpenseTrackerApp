@@ -15,14 +15,17 @@ import static org.junit.Assert.assertEquals;
 
 import android.content.Context;
 import android.content.Intent;
+import android.content.res.Configuration;
 import android.os.SystemClock;
 import android.view.View;
 
+import androidx.appcompat.app.AppCompatDelegate;
 import androidx.test.core.app.ActivityScenario;
 import androidx.test.espresso.NoMatchingViewException;
 import androidx.test.ext.junit.runners.AndroidJUnit4;
 import androidx.test.platform.app.InstrumentationRegistry;
 
+import com.expensetracker.auth.ProfileActivity;
 import com.expensetracker.budget.CategoryActivity;
 import com.expensetracker.data.AppDatabase;
 import com.expensetracker.data.Repository;
@@ -34,6 +37,7 @@ import com.expensetracker.planning.RecurringActivity;
 import com.expensetracker.transaction.TransactionFormActivity;
 import com.expensetracker.transaction.TransactionListActivity;
 import com.expensetracker.ui.Dates;
+import com.expensetracker.ui.ThemeSetting;
 
 import org.hamcrest.Matcher;
 import org.junit.After;
@@ -66,6 +70,8 @@ public class FeatureScreensTest {
     @After
     public void signOut() {
         ExpensetrackerApp.from(context).getSessionManager().signOut();
+        InstrumentationRegistry.getInstrumentation().runOnMainSync(
+                () -> ThemeSetting.save(context, ThemeSetting.AUTO));
     }
 
     private static void waitFor(Matcher<View> matcher) throws InterruptedException {
@@ -188,6 +194,28 @@ public class FeatureScreensTest {
             fill(R.id.et_input, "250");
             onView(withText(R.string.action_save)).perform(click());
             waitFor(withText("25% saved"));
+        }
+    }
+
+    /** T-16: the choice is stored and the screen is redrawn dark, then light again. */
+    @Test
+    public void themeChoiceIsSavedAndApplied() throws Exception {
+        try (ActivityScenario<ProfileActivity> scenario =
+                     ActivityScenario.launch(ProfileActivity.class)) {
+            onView(withId(R.id.btn_theme_dark)).perform(scrollTo(), click());
+            waitFor(withId(R.id.toggle_theme));
+            assertEquals(ThemeSetting.DARK, ThemeSetting.load(context));
+            assertEquals(AppCompatDelegate.MODE_NIGHT_YES, AppCompatDelegate.getDefaultNightMode());
+            scenario.onActivity(activity -> assertEquals(Configuration.UI_MODE_NIGHT_YES,
+                    activity.getResources().getConfiguration().uiMode
+                            & Configuration.UI_MODE_NIGHT_MASK));
+
+            onView(withId(R.id.btn_theme_light)).perform(scrollTo(), click());
+            waitFor(withId(R.id.toggle_theme));
+            assertEquals(ThemeSetting.LIGHT, ThemeSetting.load(context));
+            scenario.onActivity(activity -> assertEquals(Configuration.UI_MODE_NIGHT_NO,
+                    activity.getResources().getConfiguration().uiMode
+                            & Configuration.UI_MODE_NIGHT_MASK));
         }
     }
 }

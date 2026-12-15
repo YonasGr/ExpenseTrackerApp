@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <style name="Base.Theme.ExpenseTracker" parent="Theme.MaterialComponents.Light.NoActionBar">
+    <style name="Base.Theme.ExpenseTracker" parent="Theme.MaterialComponents.DayNight.NoActionBar">
         <item name="colorPrimary">@color/primary</item>
         <item name="colorPrimaryVariant">@color/primary</item>
         <item name="colorOnPrimary">@color/on_primary</item>
@@ -15,7 +15,7 @@
 
         <item name="android:windowBackground">@drawable/bg_app</item>
         <item name="android:statusBarColor">@android:color/transparent</item>
-        <item name="android:windowLightStatusBar">true</item>
+        <item name="android:windowLightStatusBar">@bool/light_system_bars</item>
 
         <item name="homeAsUpIndicator">@drawable/ic_chevron_left</item>
         <item name="toolbarStyle">@style/Widget.ExpenseTracker.Toolbar</item>
@@ -106,7 +106,7 @@
         <item name="autoSizeMaxTextSize">36sp</item>
     </style>
 
-    <!-- Toolbar with round white icon buttons -->
+    <!-- Toolbar with round icon buttons -->
     <style name="Widget.ExpenseTracker.Toolbar" parent="Widget.MaterialComponents.Toolbar">
         <item name="android:background">@android:color/transparent</item>
         <item name="titleTextAppearance">@style/TextAppearance.ExpenseTracker.Toolbar</item>
@@ -203,7 +203,7 @@
         <item name="paddingBottomSystemWindowInsets">false</item>
     </style>
 
-    <!-- Round white badge behind a small icon, as in the summary tiles -->
+    <!-- Round badge behind a small icon, as in the summary tiles -->
     <style name="Widget.ExpenseTracker.IconCircle" parent="">
         <item name="android:layout_width">@dimen/icon_circle</item>
         <item name="android:layout_height">@dimen/icon_circle</item>

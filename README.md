@@ -16,8 +16,8 @@ and reviewing spending through custom charts. Built with **Java and XML only** f
 > **Project status: M1–M3 complete; M4 (Build, QA & Submission) nearly done.**
 > All six modules work: accounts, income and expenses with search and sorting, category
 > management, budgets with warnings, reports with CSV export, and planning (repeating entries and
-> savings goals), plus demo sample data. On 2026-12-14 every automated check passed:
-> `./gradlew test` 68/68, the device suite 71/71 on an emulator, and
+> savings goals), plus demo sample data, in a light or dark theme. On 2026-12-15 every automated
+> check passed: `./gradlew test` 73/73, the device suite 72/72 on an emulator, and
 > `./gradlew lint` with 0 errors. Still open: the manual walkthrough on a real phone. See
 > [`docs/07-project-plan.md`](docs/07-project-plan.md) and
 > [`docs/08-release-checklist.md`](docs/08-release-checklist.md).
@@ -68,7 +68,7 @@ Every feature traces to a numbered requirement in
 
 | # | Module | Capabilities | Reqs | Priority |
 |---|---|---|---|---|
-| 1 | **Registration & Profile** | Register, sign in, session persistence, edit profile, change password, sign out, one-tap demo prefill | FR-1.1–1.11 | M, S |
+| 1 | **Registration & Profile** | Register, sign in, session persistence, edit profile, change password, sign out, one-tap demo prefill, light/dark/automatic theme | FR-1.1–1.12 | M, S |
 | 2 | **Income Management** | Create, edit, delete income; income-typed categories; monthly/category filters | FR-2.1–2.7 | M, S |
 | 3 | **Expense Management** | Create, edit, delete expenses; filters; delete confirmation with undo; for both types: one combined list, search across every month, sorting, duplicate | FR-3.1–3.11 | M, S, C |
 | 4 | **Budget & Categories** | Seeded defaults; custom categories with a name and icon; entries and total per category; view or move a category's entries; monthly limits, copied from last month if wanted; derived overall budget; over-budget flags and warnings | FR-4.1–4.12 | M, S, C |
@@ -85,8 +85,10 @@ Every feature traces to a numbered requirement in
   whatever has fallen due since last time, with no background service and no notification permission.
 - **Your data is yours.** Export one month or everything to a CSV file that opens in any
   spreadsheet, saved wherever you choose.
-- **Calm colors.** Dark ink on near-white with one warm accent. Green means income; amber and red
-  appear only when something needs attention, such as a budget running out.
+- **Calm colors, light or dark.** Dark ink on near-white, or light ink on near-black, with one
+  warm accent. Green means income; amber and red appear only when something needs attention, such
+  as a budget running out. The app follows the phone's dark theme setting unless you pick one in
+  Profile.
 - **Consistent money formatting.** Every amount renders through `MoneyFormatter` → `ETB 1,250.50`.
 
 ## Tech Stack
@@ -95,7 +97,7 @@ Every feature traces to a numbered requirement in
 |---|---|---|
 | Language | Java 8+ | No Kotlin anywhere in the project |
 | UI | XML layouts + Material Components | `MaterialButton`, `TextInputLayout`, `MaterialCardView`, `Chip`, `BottomNavigationView` |
-| Theme | `Theme.MaterialComponents.Light.NoActionBar` | Light-only by design; subclassed in `themes.xml` |
+| Theme | `Theme.MaterialComponents.DayNight.NoActionBar` | Light and dark; dark colors in `values-night/`, subclassed in `themes.xml` |
 | Persistence | Room (`annotationProcessor`, SQLite) | `exportSchema = true`, explicit migrations only |
 | Async / state | `LiveData` + `ViewModel` | Screens refresh automatically after writes |
 | Auth | PBKDF2WithHmacSHA256, per-user salt | 210,000 iterations, 256-bit, `SecureRandom` salt |
@@ -193,7 +195,7 @@ straight to what you need:
 | [`08-release-checklist.md`](docs/08-release-checklist.md) | What must I run and check before submitting? | You are preparing a build for hand-in or a demo |
 
 **Traceability chain:** charter scope → `FR-*` / `NFR-*` requirements → use cases `UC-1`–`UC-12`
-→ design decisions `AD-1`–`AD-12` → screens `S1`–`S13` → 65 test cases numbered `T-01`–`T-86`
+→ design decisions `AD-1`–`AD-13` → screens `S1`–`S13` → 67 test cases numbered `T-01`–`T-86`
 (numbering is grouped by module, so gaps are intentional). Every Must-have `FR` is referenced by
 at least one test case.
 
@@ -250,6 +252,7 @@ place from version 1 to 2 (see [`docs/04-data-model.md`](docs/04-data-model.md) 
 | Save towards something | Dashboard → **Goals** |
 | Reuse last month's budget | Budget → **Copy last month's limits** |
 | Get your data out | Reports → **Export to CSV** |
+| Switch between light and dark | Profile → **Appearance** |
 
 ### Commands
 
@@ -304,13 +307,13 @@ Full DDL, indexes, and DAO contracts are in [`docs/04-data-model.md`](docs/04-da
 
 | Level | Tool | Covers |
 |---|---|---|
-| Unit | JUnit 4 (JVM) | Validators, `MoneyFormatter`, `PasswordHasher`, period math, summary arithmetic, due dates, sorting, CSV output |
+| Unit | JUnit 4 (JVM) | Validators, `MoneyFormatter`, `PasswordHasher`, period math, summary arithmetic, due dates, sorting, CSV output, theme choice, contrast of both palettes |
 | Instrumented DAO | JUnit + Room in-memory | CRUD, aggregations, constraints, cascades, search, repeating entries, schema upgrade |
-| UI | Espresso | Sign-in, registration, category creation, search, duplicate, repeat, goals |
+| UI | Espresso | Sign-in, registration, category creation, search, duplicate, repeat, goals, theme switching |
 | Static | Android Lint | Style, accessibility, unused resources |
 
 Test cases are traced to requirements in [`docs/06-test-plan.md`](docs/06-test-plan.md)
-(65 cases numbered `T-01`–`T-86`). Naming mirrors the class under test — `ExpenseValidatorTest` tests
+(67 cases numbered `T-01`–`T-86`). Naming mirrors the class under test — `ExpenseValidatorTest` tests
 `ExpenseValidator`. Charts are verified via state assertions after `setData(...)`, plus one
 no-crash smoke test, rather than pixel diffing.
 

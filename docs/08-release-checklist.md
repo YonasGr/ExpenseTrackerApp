@@ -5,13 +5,13 @@ Run this before submitting. Automated suites come first; the manual steps cover 
 
 ## 1. Automated
 
-Last run: **2026-12-14** (JDK 21).
+Last run: **2026-12-15** (JDK 21).
 
 | Step | Command | Pass when | Result |
 |---|---|---|---|
 | Build | `./gradlew assembleDebug` | `BUILD SUCCESSFUL` | ✅ pass — APK at `app/build/outputs/apk/debug/app-debug.apk` |
-| Unit tests | `./gradlew test` | All tests green (includes the manifest guard) | ✅ 68 tests, 0 failures |
-| Device tests | `./gradlew connectedAndroidTest` | All tests green on an emulator or phone | ✅ 71 tests, 0 failures on an emulator (API 37) |
+| Unit tests | `./gradlew test` | All tests green (includes the manifest guard) | ✅ 73 tests, 0 failures |
+| Device tests | `./gradlew connectedAndroidTest` | All tests green on an emulator or phone | ✅ 72 tests, 0 failures on an emulator (API 37) |
 | Lint | `./gradlew lint` | No errors (open `app/build/reports/lint-results-debug.html`) | ✅ 0 errors, 35 warnings |
 
 > **Device tests need an idle screen.** Keep the emulator unlocked with no system dialog open
@@ -52,7 +52,10 @@ Last run: **2026-12-14** (JDK 21).
 12. **Sign out (T-15).** Sign out, press Back: Login stays, the Dashboard is unreachable.
 13. **TalkBack (T-64).** With TalkBack on, move over the month arrows, the add button, the bottom
     tabs and both charts; each announces a meaningful description.
-14. **Dark mode.** Switch the phone to dark mode: the app stays readable (it is light-only).
+14. **Dark theme (T-16).** Switch the phone to dark mode: the whole app turns dark, including the
+    status bar icons, dialogs, the date picker, and both charts. In Profile → Appearance pick
+    Light: the app turns light while the phone stays dark. Pick Automatic again, and restart the
+    app: the choice is kept.
 15. **Repeating entries.** Add an expense that repeats every month, dated two months ago: the form
     announces 3 entries, and all 3 are listed after saving. Pause it, change its amount, stop it:
     the 3 entries stay as they were.

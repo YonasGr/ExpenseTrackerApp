@@ -13,7 +13,7 @@ public final class Colors {
     private Colors() {
     }
 
-    /** Text color for a budget status; readable on the light cards. */
+    /** Text color for a budget status; readable on the cards in both themes. */
     public static int forLevel(Context context, BudgetMath.Level level) {
         int res;
         switch (level) {

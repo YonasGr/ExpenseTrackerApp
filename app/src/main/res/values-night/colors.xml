@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!--
+        Dark theme. Same names and meanings as values/colors.xml: light ink on a near-black
+        background, one muted warm accent, and green, amber or red only where they mean something.
+        ThemeColorsTest checks that both files name the same colors and that text stays readable.
+    -->
+    <color name="primary">#E9EBF1</color>
+    <color name="on_primary">#16171C</color>
+    <color name="accent">#A7B2CF</color>
+    <color name="surface">#1C1E24</color>
+    <color name="on_surface">#E9EBF1</color>
+    <color name="on_surface_variant">#A2A7B4</color>
+    <color name="ripple">#24FFFFFF</color>
+
+    <!-- App background: near-black fading darker, with a faint warm glow. -->
+    <color name="bg_top">#15161B</color>
+    <color name="bg_bottom">#0E0F13</color>
+    <color name="glow_warm">#1FE3BFA9</color>
+    <color name="glow_warm_end">#00E3BFA9</color>
+
+    <!-- Cards: a thin veil of white over the background, with a faint edge. -->
+    <color name="glass">#0FFFFFFF</color>
+    <color name="glass_strong">#17FFFFFF</color>
+    <color name="glass_stroke">#14FFFFFF</color>
+    <color name="tile">#2A2C34</color>
+    <color name="track">#30333C</color>
+
+    <color name="warm">#3B2F29</color>
+    <color name="warm_light">#2A2522</color>
+    <color name="warm_deep">#A9826C</color>
+
+    <!-- Text colors with a meaning; each keeps at least 4.5:1 contrast on the cards. -->
+    <color name="income">#7CC7A1</color>
+    <color name="negative">#F0958A</color>
+    <color name="budget_warn">#E3B872</color>
+
+    <!-- Fills for bars and lines, never used for text. -->
+    <color name="bar_ok">#7D89A8</color>
+    <color name="bar_warn">#C9A066</color>
+    <color name="bar_over">#C97A70</color>
+    <color name="chart_bar">#454B5C</color>
+    <color name="chart_income">#95A4C8</color>
+    <color name="chart_expense">#D29F86</color>
+</resources>

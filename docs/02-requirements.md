@@ -28,6 +28,7 @@ Priority uses MoSCoW: **M** = Must, **S** = Should, **C** = Could.
 | FR-1.9 | The system shall let a user change their password after confirming the current password. | S |
 | FR-1.10 | The system shall let a user sign out, returning to the login screen. | M |
 | FR-1.11 | The system shall provide a demo/prefill helper that fills the sign-in form with a seeded test account in one tap. | S |
+| FR-1.12 | The system shall offer a light and a dark theme, follow the phone's dark theme setting by default, and let the user choose light, dark, or automatic; the choice is kept on the device. | S |
 
 ### 2.2 Module 2 — Income Management
 
@@ -108,7 +109,7 @@ Priority uses MoSCoW: **M** = Must, **S** = Should, **C** = Could.
 | NFR-3 | **Privacy:** Data stays on-device; passwords are salted and hashed; no analytics or telemetry. | M |
 | NFR-4 | **Reliability:** Data shall persist across app restarts and survive process death. | M |
 | NFR-5 | **Usability:** Every screen shall be operable with one hand; primary actions reachable at the bottom. | S |
-| NFR-6 | **Accessibility:** Tappable targets at least 48dp; content descriptions on icon-only controls. | S |
+| NFR-6 | **Accessibility:** Tappable targets at least 48dp; content descriptions on icon-only controls; text contrast at least 4.5:1 in both themes. | S |
 | NFR-7 | **Maintainability:** Java organized by feature package; no class exceeding ~400 lines. | S |
 | NFR-8 | **Portability:** Shall run on `minSdk 24` (Android 7.0) through `targetSdk 34`. | M |
 | NFR-9 | **Consistency:** All user-visible text in `strings.xml`; all colors and dimensions in resource files. | M |
@@ -155,10 +156,12 @@ Priority uses MoSCoW: **M** = Must, **S** = Should, **C** = Could.
 - **Alternate:** No transactions in the period → System shows an empty state instead of charts.
 
 ### UC-7 Manage Profile
-**Actor:** Registered User · **Priority:** M/S · **Traces:** FR-1.8–FR-1.10
+**Actor:** Registered User · **Priority:** M/S · **Traces:** FR-1.8–FR-1.10, FR-1.12
 - **Main flow:** Profile → edit name or email → Save → System updates the profile.
 - **Alternate:** Password change → confirm current password → set a new hash (FR-1.9).
 - **Alternate:** Sign out (FR-1.10) → session cleared → Login screen.
+- **Alternate:** Appearance → Automatic, Light, or Dark (FR-1.12) → every screen is redrawn in that
+  theme at once, and the choice still applies after signing out or restarting.
 
 ### UC-8 Manage Categories
 **Actor:** Registered User · **Priority:** S · **Traces:** FR-4.2, FR-4.3, FR-4.9–FR-4.11

@@ -9,6 +9,7 @@ import com.expensetracker.data.AppDatabase;
 import com.expensetracker.data.PlanningRepository;
 import com.expensetracker.data.Repository;
 import com.expensetracker.ui.Dates;
+import com.expensetracker.ui.ThemeSetting;
 
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
@@ -26,6 +27,7 @@ public class ExpensetrackerApp extends Application {
     @Override
     public void onCreate() {
         super.onCreate();
+        ThemeSetting.apply(this);
         ioExecutor = Executors.newFixedThreadPool(2);
         repository = new Repository(AppDatabase.getInstance(this));
         planningRepository = new PlanningRepository(AppDatabase.getInstance(this));

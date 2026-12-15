@@ -11,12 +11,15 @@ import androidx.lifecycle.ViewModelProvider;
 
 import com.expensetracker.R;
 import com.expensetracker.data.entity.User;
+import com.expensetracker.ui.Event;
 import com.expensetracker.ui.Navigator;
+import com.expensetracker.ui.ThemeSetting;
 import com.google.android.material.appbar.MaterialToolbar;
+import com.google.android.material.button.MaterialButtonToggleGroup;
 import com.google.android.material.textfield.TextInputEditText;
 import com.google.android.material.textfield.TextInputLayout;
 
-/** S11: edit name and email, change the password, sign out (FR-1.8 to FR-1.10). */
+/** S11: edit name and email, change the password, pick the theme, sign out (FR-1.8 to FR-1.12). */
 public class ProfileActivity extends AppCompatActivity {
 
     private ProfileViewModel viewModel;
@@ -67,6 +70,7 @@ public class ProfileActivity extends AppCompatActivity {
         viewModel.getProfileResult().observe(this, this::onProfileResult);
         viewModel.getPasswordResult().observe(this, this::onPasswordResult);
 
+        setUpThemeChoice();
         btnSaveProfile.setOnClickListener(v -> saveProfile());
         btnChangePassword.setOnClickListener(v -> changePassword());
         findViewById(R.id.btn_sign_out).setOnClickListener(v -> {
@@ -79,6 +83,26 @@ public class ProfileActivity extends AppCompatActivity {
     public boolean onSupportNavigateUp() {
         finish();
         return true;
+    }
+
+    /** Light, dark or automatic; the screen is redrawn at once in the chosen theme (FR-1.12). */
+    private void setUpThemeChoice() {
+        MaterialButtonToggleGroup group = findViewById(R.id.toggle_theme);
+        String current = ThemeSetting.load(this);
+        group.check(ThemeSetting.DARK.equals(current) ? R.id.btn_theme_dark
+                : ThemeSetting.LIGHT.equals(current) ? R.id.btn_theme_light
+                : R.id.btn_theme_auto);
+        group.addOnButtonCheckedListener((toggle, checkedId, isChecked) -> {
+            if (!isChecked) {
+                return;
+            }
+            String choice = checkedId == R.id.btn_theme_dark ? ThemeSetting.DARK
+                    : checkedId == R.id.btn_theme_light ? ThemeSetting.LIGHT
+                    : ThemeSetting.AUTO;
+            if (!choice.equals(ThemeSetting.load(this))) {
+                ThemeSetting.save(this, choice);
+            }
+        });
     }
 
     private void showProfile(User user) {
@@ -123,7 +147,8 @@ public class ProfileActivity extends AppCompatActivity {
         }
     }
 
-    private void onProfileResult(AuthResult result) {
+    private void onProfileResult(Event<AuthResult> event) {
+        AuthResult result = event == null ? null : event.getContentIfNotHandled();
         if (result == null) {
             return;
         }
@@ -137,7 +162,8 @@ public class ProfileActivity extends AppCompatActivity {
         }
     }
 
-    private void onPasswordResult(AuthResult result) {
+    private void onPasswordResult(Event<AuthResult> event) {
+        AuthResult result = event == null ? null : event.getContentIfNotHandled();
         if (result == null) {
             return;
         }

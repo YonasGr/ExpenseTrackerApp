@@ -66,7 +66,7 @@ com.expensetracker/
 │   ├── Repository.java           Accounts, categories, transactions, budgets, export
 │   └── PlanningRepository.java   Repeating entries and goals
 └── ui/         BaseActivity, BaseViewModel, MoneyFormatter, AmountParser, MonthPeriod,
-                MonthSelectorView, InputDialog, CategoryIcons, LiveDataUtil, Navigator
+                MonthSelectorView, InputDialog, CategoryIcons, LiveDataUtil, Navigator, ThemeSetting
 ```
 
 > Dates are stored as plain `Long` epoch millis, so no `Room` type converters are needed. A
@@ -89,6 +89,7 @@ com.expensetracker/
 | AD-10 | Goals are kept apart from transactions | Saved money is a note to self. Counting it as spending would make the balance and the budgets wrong. |
 | AD-11 | CSV export through the system file picker | The user chooses the place and the app needs no storage permission, so the manifest still requests none. |
 | AD-12 | Categories store an icon name, not a drawable ID | Resource IDs change between builds; names stay valid in the database. An unknown name falls back to the plain label icon. |
+| AD-13 | Dark theme through resource qualifiers (`values-night/`) on a DayNight theme | Every screen already takes its colors from `colors.xml`, so a second file with the same names restyles the whole app without touching layouts or code. The choice is applied with `AppCompatDelegate`, which redraws open screens at once. |
 
 ## 5. Runtime Flows
 
@@ -197,6 +198,11 @@ separator, oldest first. Notes that a spreadsheet would run as a formula (starti
 `SessionManager` wraps `SharedPreferences` and stores the signed-in user ID plus a lightweight
 session flag. It deliberately stores **no** credential material. On sign-out, the stored user ID
 is cleared and the back stack is emptied so Back cannot return to an authenticated screen.
+
+The theme choice (`ThemeSetting`) lives in a separate preferences file, `settings`, because it
+belongs to the device rather than to an account: it still applies on the sign-in screen and after
+signing out. `ExpensetrackerApp.onCreate` applies it before any screen opens, so the app never
+flashes the wrong theme on launch.
 
 ## 7. Error Handling Strategy
 
