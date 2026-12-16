@@ -2,50 +2,49 @@
 <resources>
     <!--
         Light theme; values-night/colors.xml holds the dark one under the same names. Color is used
-        only where it says something. Everything is ink on near-white except one warm accent (the
-        balance card, the top chart bar), green for income, and amber or red when a budget needs
-        attention.
+        only where it says something. Everything is ink on a paper neutral; green marks income,
+        and amber or red marks a budget or balance that needs attention.
     -->
-    <color name="primary">#1F2129</color>
+    <color name="primary">#28241F</color>
     <color name="on_primary">#FFFFFF</color>
-    <color name="accent">#55607F</color>
-    <color name="surface">#FCFCFD</color>
-    <color name="on_surface">#1F2129</color>
-    <color name="on_surface_variant">#5A5F6D</color>
-    <color name="ripple">#1F1F2129</color>
+    <color name="accent">#814A32</color>
+    <color name="surface">#FFFFFF</color>
+    <color name="on_surface">#28241F</color>
+    <color name="on_surface_variant">#625D56</color>
+    <color name="ripple">#1F28241F</color>
 
-    <!-- App background: near-white fading to a cool gray, with a faint warm glow. -->
-    <color name="bg_top">#F6F7F9</color>
-    <color name="bg_bottom">#E9ECF2</color>
-    <color name="glow_warm">#66F6E6DC</color>
-    <color name="glow_warm_end">#00F6E6DC</color>
+    <!-- Quiet paper neutral; content carries color. -->
+    <color name="bg_top">#F7F6F2</color>
+    <color name="bg_bottom">#F7F6F2</color>
+    <color name="glow_warm">#00F7F6F2</color>
+    <color name="glow_warm_end">#00F7F6F2</color>
 
-    <!-- Frosted cards: translucent white over the background, with a brighter edge. -->
-    <color name="glass">#99FFFFFF</color>
-    <color name="glass_strong">#D9FFFFFF</color>
-    <color name="glass_stroke">#E6FFFFFF</color>
-    <color name="tile">#EEF0F5</color>
-    <color name="track">#E1E4EC</color>
+    <!-- Opaque card and control surfaces with a quiet outline. -->
+    <color name="glass">#FFFFFF</color>
+    <color name="glass_strong">#FFFFFF</color>
+    <color name="glass_stroke">#1A28241F</color>
+    <color name="tile">#F0EEE9</color>
+    <color name="track">#E6E2DB</color>
 
-    <color name="warm">#F3E0D5</color>
-    <color name="warm_light">#FBF5F1</color>
-    <color name="warm_deep">#E3BFA9</color>
+    <color name="warm">#F1E8DF</color>
+    <color name="warm_light">#F1E8DF</color>
+    <color name="warm_deep">#814A32</color>
 
-    <!-- Text colors with a meaning; each keeps at least 4.5:1 contrast on the cards. -->
+    <!-- Semantic text colors; fills below are never used as text. -->
     <color name="income">#2F6B50</color>
     <color name="negative">#A4443B</color>
     <color name="budget_warn">#7A5220</color>
 
     <!-- Fills for bars and lines, never used for text. -->
-    <color name="bar_ok">#8F9AB5</color>
-    <color name="bar_warn">#DDB67F</color>
-    <color name="bar_over">#CF8C82</color>
-    <color name="chart_bar">#C3CADA</color>
-    <color name="chart_income">#6F7C9C</color>
-    <color name="chart_expense">#D6A187</color>
+    <color name="bar_ok">#A8A39B</color>
+    <color name="bar_warn">#C08A45</color>
+    <color name="bar_over">#B65B50</color>
+    <color name="chart_bar">#D7D2C9</color>
+    <color name="chart_income">#52785F</color>
+    <color name="chart_expense">#A35D3B</color>
 
     <!-- Brand surfaces for the launcher icon and the splash screen. The launcher background is fixed ink in
          both themes; the splash goes light in the light theme so the dark wallet in the logo stays visible. -->
-    <color name="ic_launcher_background">#1F2129</color>
-    <color name="splash_background">#F6F7F9</color>
+    <color name="ic_launcher_background">#28241F</color>
+    <color name="splash_background">#F7F6F2</color>
 </resources>

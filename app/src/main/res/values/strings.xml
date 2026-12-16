@@ -12,7 +12,7 @@
     <string name="empty_add_transaction">Add transaction</string>
 
     <!-- Dashboard additions -->
-    <string name="dashboard_greeting">Hello, %1$s</string>
+    <string name="dashboard_greeting">Overview</string>
     <string name="menu_profile">Profile</string>
     <string name="menu_tools">Planning and categories</string>
 

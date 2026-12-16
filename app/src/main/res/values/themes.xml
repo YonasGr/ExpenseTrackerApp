@@ -144,12 +144,12 @@
         <item name="android:insetTop">0dp</item>
         <item name="android:insetBottom">0dp</item>
         <item name="android:minHeight">@dimen/button_height</item>
-        <item name="cornerRadius">28dp</item>
+        <item name="cornerRadius">10dp</item>
     </style>
 
     <style name="Widget.ExpenseTracker.Button.Secondary">
         <item name="android:textColor">@color/on_surface</item>
-        <item name="backgroundTint">@color/glass_strong</item>
+        <item name="backgroundTint">@color/tile</item>
         <item name="rippleColor">@color/ripple</item>
         <item name="strokeColor">@color/glass_stroke</item>
         <item name="strokeWidth">1dp</item>
@@ -165,19 +165,19 @@
     <style name="Widget.ExpenseTracker.Fab" parent="Widget.MaterialComponents.FloatingActionButton">
         <item name="backgroundTint">@color/primary</item>
         <item name="tint">@color/on_primary</item>
-        <item name="elevation">4dp</item>
+        <item name="elevation">0dp</item>
     </style>
 
     <!-- Inputs and filters -->
     <style name="Widget.ExpenseTracker.TextField" parent="Widget.MaterialComponents.TextInputLayout.FilledBox">
-        <item name="boxBackgroundColor">@color/glass_strong</item>
+        <item name="boxBackgroundColor">@color/tile</item>
         <item name="boxCornerRadiusTopStart">@dimen/corner_field</item>
         <item name="boxCornerRadiusTopEnd">@dimen/corner_field</item>
         <item name="boxCornerRadiusBottomStart">@dimen/corner_field</item>
         <item name="boxCornerRadiusBottomEnd">@dimen/corner_field</item>
-        <item name="boxStrokeWidth">0dp</item>
-        <item name="boxStrokeWidthFocused">0dp</item>
-        <item name="hintTextColor">@color/accent</item>
+        <item name="boxStrokeWidth">1dp</item>
+        <item name="boxStrokeWidthFocused">2dp</item>
+        <item name="hintTextColor">@color/on_surface_variant</item>
     </style>
 
     <style name="Widget.ExpenseTracker.Spinner" parent="Widget.AppCompat.Spinner">
@@ -194,8 +194,8 @@
         <item name="android:background">@drawable/bg_pill</item>
         <item name="tabIndicator">@drawable/bg_tab_indicator</item>
         <item name="tabIndicatorColor">@color/primary</item>
-        <item name="tabIndicatorFullWidth">true</item>
-        <item name="tabIndicatorGravity">stretch</item>
+        <item name="tabIndicatorFullWidth">false</item>
+        <item name="tabIndicatorGravity">center</item>
         <item name="tabRippleColor">@android:color/transparent</item>
         <item name="tabSelectedTextColor">@color/on_primary</item>
         <item name="tabTextAppearance">@style/TextAppearance.ExpenseTracker.Tab</item>

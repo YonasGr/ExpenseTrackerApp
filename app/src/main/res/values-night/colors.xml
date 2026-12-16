@@ -1,34 +1,34 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <!--
-        Dark theme. Same names and meanings as values/colors.xml: light ink on a near-black
-        background, one muted warm accent, and green, amber or red only where they mean something.
+        Dark theme. Same names and meanings as values/colors.xml: warm-white ink on a quiet charcoal
+        background, and green, amber or red only where they carry meaning.
         ThemeColorsTest checks that both files name the same colors and that text stays readable.
     -->
-    <color name="primary">#E9EBF1</color>
+    <color name="primary">#F0ECE5</color>
     <color name="on_primary">#16171C</color>
-    <color name="accent">#A7B2CF</color>
-    <color name="surface">#1C1E24</color>
-    <color name="on_surface">#E9EBF1</color>
-    <color name="on_surface_variant">#A2A7B4</color>
+    <color name="accent">#D8A486</color>
+    <color name="surface">#1E1C19</color>
+    <color name="on_surface">#F0ECE5</color>
+    <color name="on_surface_variant">#B6AFA4</color>
     <color name="ripple">#24FFFFFF</color>
 
-    <!-- App background: near-black fading darker, with a faint warm glow. -->
-    <color name="bg_top">#15161B</color>
-    <color name="bg_bottom">#0E0F13</color>
-    <color name="glow_warm">#1FE3BFA9</color>
-    <color name="glow_warm_end">#00E3BFA9</color>
+    <!-- Solid charcoal background. -->
+    <color name="bg_top">#141311</color>
+    <color name="bg_bottom">#141311</color>
+    <color name="glow_warm">#00141311</color>
+    <color name="glow_warm_end">#00141311</color>
 
-    <!-- Cards: a thin veil of white over the background, with a faint edge. -->
-    <color name="glass">#0FFFFFFF</color>
-    <color name="glass_strong">#17FFFFFF</color>
-    <color name="glass_stroke">#14FFFFFF</color>
-    <color name="tile">#2A2C34</color>
-    <color name="track">#30333C</color>
+    <!-- Opaque card and control surfaces with a quiet outline. -->
+    <color name="glass">#1E1C19</color>
+    <color name="glass_strong">#25221E</color>
+    <color name="glass_stroke">#24F0ECE5</color>
+    <color name="tile">#2A2723</color>
+    <color name="track">#3A3631</color>
 
-    <color name="warm">#3B2F29</color>
-    <color name="warm_light">#2A2522</color>
-    <color name="warm_deep">#A9826C</color>
+    <color name="warm">#352820</color>
+    <color name="warm_light">#352820</color>
+    <color name="warm_deep">#D8A486</color>
 
     <!-- Text colors with a meaning; each keeps at least 4.5:1 contrast on the cards. -->
     <color name="income">#7CC7A1</color>
@@ -36,15 +36,15 @@
     <color name="budget_warn">#E3B872</color>
 
     <!-- Fills for bars and lines, never used for text. -->
-    <color name="bar_ok">#7D89A8</color>
-    <color name="bar_warn">#C9A066</color>
-    <color name="bar_over">#C97A70</color>
-    <color name="chart_bar">#454B5C</color>
-    <color name="chart_income">#95A4C8</color>
-    <color name="chart_expense">#D29F86</color>
+    <color name="bar_ok">#80796F</color>
+    <color name="bar_warn">#D2A365</color>
+    <color name="bar_over">#D47F73</color>
+    <color name="chart_bar">#48433D</color>
+    <color name="chart_income">#8FBC9A</color>
+    <color name="chart_expense">#D8A486</color>
 
     <!-- Brand surfaces for the launcher icon and the splash screen. The launcher background is fixed ink in
          both themes; the splash goes light in the light theme so the dark wallet in the logo stays visible. -->
-    <color name="ic_launcher_background">#1F2129</color>
-    <color name="splash_background">#1F2129</color>
+    <color name="ic_launcher_background">#28241F</color>
+    <color name="splash_background">#141311</color>
 </resources>

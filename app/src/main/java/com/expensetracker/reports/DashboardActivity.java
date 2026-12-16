@@ -15,10 +15,8 @@ import androidx.recyclerview.widget.RecyclerView;
 
 import com.expensetracker.R;
 import com.expensetracker.auth.ProfileActivity;
-import com.expensetracker.auth.ProfileViewModel;
 import com.expensetracker.budget.BudgetMath;
 import com.expensetracker.budget.CategoryActivity;
-import com.expensetracker.data.entity.User;
 import com.expensetracker.planning.GoalsActivity;
 import com.expensetracker.planning.RecurringActivity;
 import com.expensetracker.transaction.TransactionAdapter;
@@ -80,8 +78,7 @@ public class DashboardActivity extends BaseActivity {
         summary.getComparison().observe(this, comparison ->
                 ComparisonText.show(comparisonView, comparison, summary.getMonth().getValue()));
 
-        new ViewModelProvider(this).get(ProfileViewModel.class)
-                .getUser().observe(this, this::showGreeting);
+        greetingView.setText(R.string.dashboard_greeting);
         findViewById(R.id.fab_add).setOnClickListener(
                 v -> startActivity(new Intent(this, TransactionFormActivity.class)));
         findViewById(R.id.btn_empty_add).setOnClickListener(
@@ -113,12 +110,6 @@ public class DashboardActivity extends BaseActivity {
             return true;
         }
         return super.onOptionsItemSelected(item);
-    }
-
-    private void showGreeting(User user) {
-        if (user != null) {
-            greetingView.setText(getString(R.string.dashboard_greeting, user.fullName));
-        }
     }
 
     private void showTotals(PeriodTotals totals) {

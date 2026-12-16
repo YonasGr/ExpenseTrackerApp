@@ -1,16 +1,16 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <dimen name="screen_padding">16dp</dimen>
-    <dimen name="card_padding">16dp</dimen>
-    <dimen name="panel_padding">10dp</dimen>
+    <dimen name="card_padding">20dp</dimen>
+    <dimen name="panel_padding">12dp</dimen>
     <dimen name="item_spacing">8dp</dimen>
     <dimen name="section_spacing">24dp</dimen>
-    <dimen name="corner_card">28dp</dimen>
-    <dimen name="corner_tile">22dp</dimen>
-    <dimen name="corner_field">18dp</dimen>
-    <dimen name="corner_icon">14dp</dimen>
+    <dimen name="corner_card">16dp</dimen>
+    <dimen name="corner_tile">12dp</dimen>
+    <dimen name="corner_field">10dp</dimen>
+    <dimen name="corner_icon">8dp</dimen>
     <dimen name="min_touch_target">48dp</dimen>
-    <dimen name="button_height">56dp</dimen>
+    <dimen name="button_height">48dp</dimen>
     <dimen name="icon_tile">44dp</dimen>
     <dimen name="icon_circle">36dp</dimen>
     <dimen name="progress_height">10dp</dimen>
