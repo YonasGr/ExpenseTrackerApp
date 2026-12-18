@@ -1,0 +1,116 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Shared actions -->
+    <string name="action_continue">Continue</string>
+    <string name="action_skip">Skip</string>
+    <string name="action_skip_for_now">Skip for now</string>
+    <string name="action_see_all">See all</string>
+    <string name="action_manage">Manage</string>
+    <string name="action_add_category">Add category</string>
+    <string name="action_copy_limits">Copy %1$s limits</string>
+    <string name="action_export_csv">Export CSV report</string>
+    <string name="action_edit_entry">Edit entry</string>
+    <string name="cd_back">Back</string>
+    <string name="label_balance_short">Balance</string>
+
+    <!-- Home -->
+    <string name="dashboard_balance_caption">Available balance · %1$s</string>
+    <string name="dashboard_budget_used">%1$d%% budget used</string>
+    <string name="dashboard_plans">Goals &amp; upcoming</string>
+    <string name="dashboard_goal_amounts">%1$s of %2$s · %3$d%%</string>
+    <string name="dashboard_next_due">Next due %1$s</string>
+    <string name="alert_over_budget">%1$s is over budget by %2$s</string>
+    <string name="alert_near_limit">%1$s is at %2$d%% of its limit</string>
+    <string name="alert_spent_of">%1$s spent of %2$s · tap to review</string>
+
+    <!-- Activity -->
+    <string name="sheet_entry_detail">%1$s · %2$s</string>
+
+    <!-- Budgets -->
+    <string name="budget_summary_caption">%1$s budget</string>
+    <string name="budget_summary_left">%1$s spent · %2$s left</string>
+    <string name="budget_summary_over">%1$s spent · over by %2$s</string>
+    <string name="budget_overall_none_short">No limits yet</string>
+    <string name="budget_category_limits">Category limits</string>
+
+    <!-- Profile -->
+    <string name="profile_section_plan">Plan &amp; data</string>
+    <string name="profile_redo_setup">Redo budget setup</string>
+    <string name="sign_out_title">Sign out?</string>
+    <string name="sign_out_message">Your data stays on this device. You can sign back in at any time.</string>
+
+    <!-- Welcome pages (the numbers are an illustrative preview, not your data) -->
+    <string name="welcome_cta_setup">Set up my plan</string>
+    <string name="welcome_1_title">Know where your money goes, effortlessly</string>
+    <string name="welcome_1_body">See your real ETB balance and daily spending in one calm offline view.</string>
+    <string name="welcome_2_title">Log any expense in seconds</string>
+    <string name="welcome_2_body">Type the amount, pick a category, and your totals update right away.</string>
+    <string name="welcome_3_title">Stay ahead of monthly limits</string>
+    <string name="welcome_3_body">Get calm budget warnings before a category runs out.</string>
+    <string name="welcome_sample_caption">Available balance · Dec 2026</string>
+    <string name="welcome_sample_balance">ETB 6,420.50</string>
+    <string name="welcome_sample_food">Campus Cafeteria</string>
+    <string name="welcome_sample_food_detail">Food · Today</string>
+    <string name="welcome_sample_food_amount">-ETB 185.00</string>
+    <string name="welcome_sample_salary">Monthly Salary</string>
+    <string name="welcome_sample_salary_detail">Salary · Dec 1</string>
+    <string name="welcome_sample_salary_amount">+ETB 15,000.00</string>
+    <string name="welcome_sample_amount_label">Amount (ETB)</string>
+    <string name="welcome_sample_amount">ETB 120.00</string>
+    <string name="welcome_sample_chip_food">Food</string>
+    <string name="welcome_sample_chip_transport">Transport</string>
+    <string name="welcome_sample_chip_utilities">Utilities</string>
+    <string name="welcome_sample_saved">Saved offline in 3 taps</string>
+    <string name="welcome_sample_percent">80%</string>
+    <string name="welcome_sample_limit">ETB 2,400 of ETB 3,000</string>
+    <string name="welcome_sample_left">ETB 600.00 left for the rest of December</string>
+
+    <!-- Setup -->
+    <string name="setup_step_of">Step %1$d of %2$d</string>
+    <string name="setup_build">Build my plan</string>
+    <string name="setup_1_title">What is your main goal?</string>
+    <string name="setup_1_body">We use this to tailor your home summary and alerts.</string>
+    <string name="setup_goal_track">Track daily spending</string>
+    <string name="setup_goal_budget">Stick to a monthly budget</string>
+    <string name="setup_goal_save">Save more each month</string>
+    <string name="setup_goal_debt">Pay off debt faster</string>
+    <string name="setup_2_title">Currency &amp; pay schedule</string>
+    <string name="setup_2_body">We use this to format amounts and reset your monthly budget.</string>
+    <string name="setup_currency_label">Currency</string>
+    <string name="setup_currency_value">ETB — Ethiopian Birr</string>
+    <string name="setup_currency_hint">Format: ETB 1,250.50</string>
+    <string name="setup_pay_label">How often do you receive income?</string>
+    <string name="setup_pay_monthly">Monthly (salary or allowance)</string>
+    <string name="setup_pay_weekly">Weekly or bi-weekly</string>
+    <string name="setup_pay_irregular">Irregular / freelance</string>
+    <string name="setup_3_title">What is your monthly income?</string>
+    <string name="setup_3_body">We use this to suggest sensible category limits. You can leave it blank.</string>
+    <string name="setup_income_hint">Estimated monthly total</string>
+    <string name="setup_4_title">Where do you spend most?</string>
+    <string name="setup_4_body">Pick the categories to include in your starting budget.</string>
+    <string name="setup_area_add">Add</string>
+    <string name="setup_area_add_title">New spending area</string>
+    <string name="setup_area_add_hint">Category name</string>
+    <string name="setup_area_exists">That category is already in the list</string>
+    <string name="setup_area_too_long">Use 24 characters or fewer</string>
+    <string name="setup_pick_one_area">Pick at least one category</string>
+    <string name="setup_5_title">Set a monthly savings goal?</string>
+    <string name="setup_5_body">Optional. We set this aside before splitting your category budgets.</string>
+    <string name="setup_savings_hint">Monthly savings target (optional)</string>
+    <string name="setup_savings_name_hint">What are you saving for? (optional)</string>
+
+    <!-- Building the plan -->
+    <string name="building_title">Setting up your budget, categories and goals</string>
+    <string name="building_subtitle">Saving everything locally on your device.</string>
+    <string name="building_done_title">Your plan is ready</string>
+    <string name="building_done_subtitle">You can change any of it later in Budgets and Goals.</string>
+    <string name="building_budget">Monthly budget: %1$s</string>
+    <string name="building_budget_none">No limits set (add an income to get suggestions)</string>
+    <plurals name="building_categories">
+        <item quantity="one">%1$d spending category configured</item>
+        <item quantity="other">%1$d spending categories configured</item>
+    </plurals>
+    <string name="building_savings">Savings target: %1$s / mo</string>
+    <string name="building_savings_none">No savings target set</string>
+    <string name="building_open">Open my plan</string>
+</resources>

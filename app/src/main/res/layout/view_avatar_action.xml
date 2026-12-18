@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Profile entry in the top app bar: the person's initials on an ink circle. -->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="@dimen/min_touch_target"
+    android:layout_height="@dimen/min_touch_target"
+    android:background="@drawable/bg_circle_button"
+    android:contentDescription="@string/menu_profile"
+    android:focusable="true"
+    android:clickable="true">
+
+    <TextView
+        android:id="@+id/tv_avatar"
+        style="@style/Widget.ExpenseTracker.Label"
+        android:layout_width="32dp"
+        android:layout_height="32dp"
+        android:layout_gravity="center"
+        android:background="@drawable/bg_avatar"
+        android:gravity="center"
+        android:importantForAccessibility="no"
+        android:textColor="@color/on_primary" />
+</FrameLayout>

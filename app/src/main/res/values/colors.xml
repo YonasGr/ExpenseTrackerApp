@@ -1,50 +1,69 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <!--
-        Light theme; values-night/colors.xml holds the dark one under the same names. Color is used
-        only where it says something. Everything is ink on a paper neutral; green marks income,
-        and amber or red marks a budget or balance that needs attention.
+        ExpenseTracker design system (Stitch): deep ink primary on a cool off-white canvas with white
+        elevated cards, warm apricot and soft periwinkle tints for featured metrics and charts, and
+        green / amber / red used only for income and budget health. values-night/colors.xml holds the
+        dark palette under the same names; ThemeColorsTest keeps the two in step and readable.
     -->
-    <color name="primary">#28241F</color>
+    <color name="primary">#080F1D</color>
     <color name="on_primary">#FFFFFF</color>
-    <color name="accent">#814A32</color>
-    <color name="surface">#FFFFFF</color>
-    <color name="on_surface">#28241F</color>
-    <color name="on_surface_variant">#625D56</color>
-    <color name="ripple">#1F28241F</color>
+    <color name="primary_container">#1E2433</color>
+    <color name="on_primary_container">#DDE2F7</color>
+    <color name="accent">#2B4483</color>
+    <color name="surface">#F7F9FD</color>
+    <color name="on_surface">#191C1F</color>
+    <color name="on_surface_variant">#45464C</color>
+    <color name="ripple">#1F080F1D</color>
 
-    <!-- Quiet paper neutral; content carries color. -->
-    <color name="bg_top">#F7F6F2</color>
-    <color name="bg_bottom">#F7F6F2</color>
-    <color name="glow_warm">#00F7F6F2</color>
-    <color name="glow_warm_end">#00F7F6F2</color>
+    <color name="secondary">#934A29</color>
+    <color name="secondary_container">#FFDBCE</color>
+    <color name="on_secondary_container">#581D01</color>
+    <color name="tertiary_container">#DBE1FF</color>
+    <color name="on_tertiary_container">#102C6B</color>
+    <color name="outline">#76777D</color>
+    <color name="outline_variant">#C6C6CC</color>
+    <color name="scrim">#66080F1D</color>
 
-    <!-- Opaque card and control surfaces with a quiet outline. -->
+    <!-- Canvas. Flat, so both ends match; the names are kept so every screen can still refer to them. -->
+    <color name="bg_top">#F7F9FD</color>
+    <color name="bg_bottom">#F7F9FD</color>
+    <color name="glow_warm">#00FFDBCE</color>
+    <color name="glow_warm_end">#00FFDBCE</color>
+
+    <!-- Elevated cards are opaque white with a soft hairline. -->
     <color name="glass">#FFFFFF</color>
     <color name="glass_strong">#FFFFFF</color>
-    <color name="glass_stroke">#1A28241F</color>
-    <color name="tile">#F0EEE9</color>
-    <color name="track">#E6E2DB</color>
+    <color name="glass_stroke">#66C6C6CC</color>
+    <color name="tile">#F2F4F8</color>
+    <color name="track">#E6E8EC</color>
+    <color name="container_low">#F2F4F8</color>
+    <color name="container">#ECEEF2</color>
 
-    <color name="warm">#F1E8DF</color>
-    <color name="warm_light">#F1E8DF</color>
-    <color name="warm_deep">#814A32</color>
+    <color name="warm">#FFDBCE</color>
+    <color name="warm_light">#FFEDE6</color>
+    <color name="warm_deep">#FD9E77</color>
 
-    <!-- Semantic text colors; fills below are never used as text. -->
-    <color name="income">#2F6B50</color>
-    <color name="negative">#A4443B</color>
-    <color name="budget_warn">#7A5220</color>
+    <!-- Text colors with a meaning; each keeps at least 4.5:1 contrast on the surfaces. -->
+    <color name="income">#137333</color>
+    <color name="negative">#BA1A1A</color>
+    <color name="budget_warn">#8F4D00</color>
+    <color name="income_container">#E6F4EA</color>
+    <color name="on_income_container">#0D5224</color>
+    <color name="warning_container">#FEF7E0</color>
+    <color name="on_warning_container">#7A4100</color>
+    <color name="error_container">#FFDAD6</color>
+    <color name="on_error_container">#93000A</color>
 
     <!-- Fills for bars and lines, never used for text. -->
-    <color name="bar_ok">#A8A39B</color>
-    <color name="bar_warn">#C08A45</color>
-    <color name="bar_over">#B65B50</color>
-    <color name="chart_bar">#D7D2C9</color>
-    <color name="chart_income">#52785F</color>
-    <color name="chart_expense">#A35D3B</color>
+    <color name="bar_ok">#92A9EF</color>
+    <color name="bar_warn">#E0A03A</color>
+    <color name="bar_over">#D9534A</color>
+    <color name="chart_bar">#DBE1FF</color>
+    <color name="chart_income">#92A9EF</color>
+    <color name="chart_expense">#FD9E77</color>
 
-    <!-- Brand surfaces for the launcher icon and the splash screen. The launcher background is fixed ink in
-         both themes; the splash goes light in the light theme so the dark wallet in the logo stays visible. -->
-    <color name="ic_launcher_background">#28241F</color>
-    <color name="splash_background">#F7F6F2</color>
+    <!-- Brand surfaces for the launcher icon and the splash screen. -->
+    <color name="ic_launcher_background">#1F2129</color>
+    <color name="splash_background">#F7F9FD</color>
 </resources>

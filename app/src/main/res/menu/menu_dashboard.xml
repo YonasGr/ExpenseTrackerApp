@@ -2,23 +2,14 @@
 <menu xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto">
     <item
-        android:id="@+id/action_profile"
-        android:icon="@drawable/ic_profile"
-        android:title="@string/menu_profile"
+        android:id="@+id/action_search"
+        android:icon="@drawable/ic_search"
+        android:title="@string/action_search"
+        app:iconTint="@color/on_surface_variant"
         app:showAsAction="always" />
     <item
-        android:id="@+id/action_tools"
-        android:title="@string/menu_tools">
-        <menu>
-            <item
-                android:id="@+id/action_categories"
-                android:title="@string/categories_title" />
-            <item
-                android:id="@+id/action_recurring"
-                android:title="@string/recurring_title" />
-            <item
-                android:id="@+id/action_goals"
-                android:title="@string/goals_title" />
-        </menu>
-    </item>
+        android:id="@+id/action_profile"
+        android:title="@string/menu_profile"
+        app:actionLayout="@layout/view_avatar_action"
+        app:showAsAction="always" />
 </menu>

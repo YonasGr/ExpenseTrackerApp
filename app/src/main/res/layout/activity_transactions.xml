@@ -16,40 +16,17 @@
             android:layout_width="match_parent"
             android:layout_height="?attr/actionBarSize" />
 
-        <com.google.android.material.tabs.TabLayout
-            android:id="@+id/tabs"
-            android:layout_width="match_parent"
-            android:layout_height="@dimen/min_touch_target"
-            android:layout_marginStart="@dimen/screen_padding"
-            android:layout_marginTop="@dimen/item_spacing"
-            android:layout_marginEnd="@dimen/screen_padding">
-
-            <com.google.android.material.tabs.TabItem
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="@string/tab_all" />
-
-            <com.google.android.material.tabs.TabItem
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="@string/tab_income" />
-
-            <com.google.android.material.tabs.TabItem
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="@string/tab_expense" />
-        </com.google.android.material.tabs.TabLayout>
-
         <com.google.android.material.textfield.TextInputLayout
             android:id="@+id/til_search"
+            style="@style/Widget.ExpenseTracker.TextField.Pill"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginStart="@dimen/screen_padding"
-            android:layout_marginTop="@dimen/item_spacing"
             android:layout_marginEnd="@dimen/screen_padding"
             app:endIconMode="clear_text"
             app:hintEnabled="false"
-            app:startIconDrawable="@drawable/ic_search">
+            app:startIconDrawable="@drawable/ic_search"
+            app:startIconTint="@color/on_surface_variant">
 
             <com.google.android.material.textfield.TextInputEditText
                 android:id="@+id/et_search"
@@ -59,9 +36,51 @@
                 android:imeOptions="actionSearch"
                 android:inputType="text"
                 android:maxLength="60"
-                android:paddingTop="@dimen/screen_padding"
-                android:paddingBottom="@dimen/screen_padding" />
+                android:maxLines="1" />
         </com.google.android.material.textfield.TextInputLayout>
+
+        <HorizontalScrollView
+            android:id="@+id/chips_scroll"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/item_spacing"
+            android:clipToPadding="false"
+            android:paddingStart="@dimen/screen_padding"
+            android:paddingEnd="@dimen/screen_padding"
+            android:scrollbars="none">
+
+            <com.google.android.material.chip.ChipGroup
+                android:id="@+id/chips_type"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                app:chipSpacingHorizontal="@dimen/item_spacing"
+                app:selectionRequired="true"
+                app:singleLine="true"
+                app:singleSelection="true">
+
+                <com.google.android.material.chip.Chip
+                    android:id="@+id/chip_all"
+                    style="@style/Widget.ExpenseTracker.Chip"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:checked="true"
+                    android:text="@string/tab_all" />
+
+                <com.google.android.material.chip.Chip
+                    android:id="@+id/chip_expense"
+                    style="@style/Widget.ExpenseTracker.Chip"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="@string/tab_expense" />
+
+                <com.google.android.material.chip.Chip
+                    android:id="@+id/chip_income"
+                    style="@style/Widget.ExpenseTracker.Chip"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="@string/tab_income" />
+            </com.google.android.material.chip.ChipGroup>
+        </HorizontalScrollView>
 
         <LinearLayout
             android:id="@+id/filter_row"
@@ -71,6 +90,7 @@
             android:layout_marginTop="@dimen/item_spacing"
             android:layout_marginEnd="@dimen/screen_padding"
             android:baselineAligned="false"
+            android:gravity="center_vertical"
             android:orientation="horizontal">
 
             <com.expensetracker.ui.MonthSelectorView
@@ -78,24 +98,20 @@
                 style="@style/Widget.ExpenseTracker.MonthSelector"
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
-                android:layout_marginEnd="@dimen/item_spacing"
-                android:layout_weight="1.1" />
+                android:layout_weight="1" />
 
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/btn_category_filter"
                 style="@style/Widget.ExpenseTracker.Button.Secondary"
                 android:layout_width="0dp"
-                android:layout_height="@dimen/min_touch_target"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="@dimen/item_spacing"
                 android:layout_weight="1"
                 android:ellipsize="end"
                 android:maxLines="1"
-                android:gravity="center"
-                android:insetTop="0dp"
-                android:insetBottom="0dp"
-                android:paddingStart="8dp"
-                android:paddingEnd="8dp"
-                android:text="@string/filter_category_all_button"
-                android:textSize="@dimen/text_body" />
+                app:icon="@drawable/ic_tune"
+                app:iconGravity="textStart"
+                app:iconTint="@color/on_surface" />
         </LinearLayout>
 
         <TextView
@@ -103,63 +119,75 @@
             style="@style/Widget.ExpenseTracker.SummaryLabel"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginStart="@dimen/section_spacing"
-            android:layout_marginTop="12dp"
-            android:layout_marginEnd="@dimen/section_spacing" />
-
-        <LinearLayout
-            android:id="@+id/empty_state"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
             android:layout_marginStart="@dimen/screen_padding"
-            android:layout_marginTop="@dimen/screen_padding"
+            android:layout_marginTop="@dimen/gutter_md"
             android:layout_marginEnd="@dimen/screen_padding"
-            android:background="@drawable/bg_card"
-            android:gravity="center_horizontal"
-            android:orientation="vertical"
-            android:padding="@dimen/section_spacing"
-            android:visibility="gone">
+            android:fontFeatureSettings="tnum"
+            android:visibility="gone" />
 
-            <TextView
-                android:id="@+id/tv_empty"
-                style="@style/Widget.ExpenseTracker.SectionTitle"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:gravity="center"
-                android:text="@string/transactions_empty" />
-
-            <com.google.android.material.button.MaterialButton
-                android:id="@+id/btn_clear_search"
-                style="@style/Widget.ExpenseTracker.Button.Secondary"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="@dimen/item_spacing"
-                android:text="@string/action_clear_search"
-                android:visibility="gone" />
-        </LinearLayout>
-
-        <androidx.recyclerview.widget.RecyclerView
-            android:id="@+id/rv_transactions"
-            android:layoutAnimation="@anim/layout_fade_in"
+        <FrameLayout
             android:layout_width="match_parent"
             android:layout_height="0dp"
-            android:layout_weight="1"
-            android:clipToPadding="false"
-            android:paddingStart="@dimen/screen_padding"
-            android:paddingEnd="@dimen/screen_padding"
-            android:paddingBottom="@dimen/nav_clearance"
-            app:layoutManager="androidx.recyclerview.widget.LinearLayoutManager" />
+            android:layout_weight="1">
+
+            <androidx.recyclerview.widget.RecyclerView
+                android:id="@+id/rv_transactions"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:clipToPadding="false"
+                android:layoutAnimation="@anim/layout_fade_in"
+                android:paddingStart="@dimen/screen_padding"
+                android:paddingEnd="@dimen/screen_padding"
+                android:paddingBottom="@dimen/nav_clearance"
+                app:layoutManager="androidx.recyclerview.widget.LinearLayoutManager" />
+
+            <LinearLayout
+                android:id="@+id/empty_state"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_gravity="center"
+                android:gravity="center_horizontal"
+                android:orientation="vertical"
+                android:padding="@dimen/section_spacing"
+                android:visibility="gone">
+
+                <ImageView
+                    android:layout_width="64dp"
+                    android:layout_height="64dp"
+                    android:contentDescription="@null"
+                    android:src="@drawable/ic_search_off"
+                    app:tint="@color/on_surface_variant" />
+
+                <TextView
+                    android:id="@+id/tv_empty"
+                    style="@style/Widget.ExpenseTracker.SectionTitle"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/gutter_md"
+                    android:gravity="center" />
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btn_clear_search"
+                    style="@style/Widget.ExpenseTracker.Button.Secondary"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/gutter_md"
+                    android:visibility="gone" />
+            </LinearLayout>
+        </FrameLayout>
     </LinearLayout>
 
     <include layout="@layout/view_bottom_nav" />
 
-    <com.google.android.material.floatingactionbutton.FloatingActionButton
+    <com.google.android.material.floatingactionbutton.ExtendedFloatingActionButton
         android:id="@+id/fab_add"
+        style="@style/Widget.ExpenseTracker.ExtendedFab"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_gravity="bottom|end"
         android:layout_marginEnd="@dimen/nav_margin"
         android:layout_marginBottom="@dimen/fab_bottom_margin"
         android:contentDescription="@string/cd_add_transaction"
-        app:srcCompat="@drawable/ic_add" />
+        android:text="@string/empty_add_transaction"
+        app:icon="@drawable/ic_add" />
 </FrameLayout>

@@ -192,6 +192,7 @@ straight to what you need:
 | [`05-ui-design.md`](docs/05-ui-design.md) | Which screens exist and how do they look? | You are building or restyling a screen |
 | [`06-test-plan.md`](docs/06-test-plan.md) | How is each requirement verified? | You are writing tests or triaging a failure |
 | [`07-project-plan.md`](docs/07-project-plan.md) | What is the schedule, risk, and change process? | You are planning work or slipping a date |
+| [`09-stitch-redesign.md`](docs/09-stitch-redesign.md) | How does the Stitch design map onto the screens? | You are restyling or adding a screen |
 | [`08-release-checklist.md`](docs/08-release-checklist.md) | What must I run and check before submitting? | You are preparing a build for hand-in or a demo |
 
 **Traceability chain:** charter scope → `FR-*` / `NFR-*` requirements → use cases `UC-1`–`UC-12`

@@ -2,13 +2,14 @@
 <menu xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto">
     <item
-        android:id="@+id/action_search"
-        android:icon="@drawable/ic_search"
-        android:title="@string/action_search"
-        app:showAsAction="always" />
-    <item
         android:id="@+id/action_sort"
         android:icon="@drawable/ic_sort"
         android:title="@string/action_sort"
-        app:showAsAction="never" />
+        app:iconTint="@color/on_surface_variant"
+        app:showAsAction="always" />
+    <item
+        android:id="@+id/action_profile"
+        android:title="@string/menu_profile"
+        app:actionLayout="@layout/view_avatar_action"
+        app:showAsAction="always" />
 </menu>

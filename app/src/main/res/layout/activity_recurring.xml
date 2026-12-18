@@ -23,7 +23,7 @@
             android:layout_marginStart="@dimen/screen_padding"
             android:layout_marginTop="@dimen/screen_padding"
             android:layout_marginEnd="@dimen/screen_padding"
-            android:background="@drawable/bg_card"
+            android:background="@drawable/bg_tile"
             android:gravity="center"
             android:orientation="vertical"
             android:padding="@dimen/section_spacing"
@@ -50,8 +50,7 @@
                 android:layout_marginTop="4dp"
                 android:gravity="center"
                 android:text="@string/recurring_empty"
-                android:textColor="@color/on_surface_variant"
-                android:textSize="@dimen/text_body" />
+                style="@style/Widget.ExpenseTracker.SummaryLabel" />
 
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/btn_empty_add"
@@ -74,13 +73,14 @@
             app:layoutManager="androidx.recyclerview.widget.LinearLayoutManager" />
     </LinearLayout>
 
-    <com.google.android.material.floatingactionbutton.FloatingActionButton
+    <com.google.android.material.floatingactionbutton.ExtendedFloatingActionButton
         android:id="@+id/fab_add"
+        style="@style/Widget.ExpenseTracker.ExtendedFab"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_gravity="bottom|end"
         android:layout_marginEnd="@dimen/nav_margin"
         android:layout_marginBottom="@dimen/nav_margin"
-        android:contentDescription="@string/cd_add_recurring"
-        app:srcCompat="@drawable/ic_add" />
+        android:text="@string/cd_add_recurring"
+        app:icon="@drawable/ic_add" />
 </FrameLayout>

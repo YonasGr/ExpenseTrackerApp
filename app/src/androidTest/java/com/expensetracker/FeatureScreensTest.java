@@ -133,7 +133,6 @@ public class FeatureScreensTest {
         saveExpense("Food", 75, "Pizza night");
         try (ActivityScenario<TransactionListActivity> ignored =
                      ActivityScenario.launch(TransactionListActivity.class)) {
-            onView(withId(R.id.action_search)).perform(click());
             fill(R.id.et_search, "pizza");
             waitFor(withText(containsString("Pizza night")));
             fill(R.id.et_search, "taxi");

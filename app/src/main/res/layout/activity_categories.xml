@@ -49,13 +49,14 @@
             app:layoutManager="androidx.recyclerview.widget.LinearLayoutManager" />
     </LinearLayout>
 
-    <com.google.android.material.floatingactionbutton.FloatingActionButton
+    <com.google.android.material.floatingactionbutton.ExtendedFloatingActionButton
         android:id="@+id/fab_add"
+        style="@style/Widget.ExpenseTracker.ExtendedFab"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_gravity="bottom|end"
         android:layout_marginEnd="@dimen/nav_margin"
         android:layout_marginBottom="@dimen/nav_margin"
-        android:contentDescription="@string/cd_add_category"
-        app:srcCompat="@drawable/ic_add" />
+        android:text="@string/category_new_title"
+        app:icon="@drawable/ic_add" />
 </FrameLayout>

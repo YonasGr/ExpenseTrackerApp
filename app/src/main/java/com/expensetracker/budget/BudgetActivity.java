@@ -4,8 +4,8 @@ import android.content.Intent;
 import android.content.res.ColorStateList;
 import android.os.Bundle;
 import android.view.Menu;
-import android.view.MenuItem;
 import android.view.View;
+import android.widget.Button;
 import android.widget.ProgressBar;
 import android.widget.TextView;
 import android.widget.Toast;
@@ -32,6 +32,8 @@ public class BudgetActivity extends BaseActivity {
     private SummaryViewModel viewModel;
     private TextView overallSummary;
     private ProgressBar overallProgress;
+    private TextView summaryCaption;
+    private TextView summaryStatus;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -56,25 +58,26 @@ public class BudgetActivity extends BaseActivity {
         viewModel.getBudgets().observe(this, adapter::submitList);
         viewModel.getOverall().observe(this, this::showOverall);
         viewModel.getLimitsCopied().observe(this, this::onLimitsCopied);
+        summaryCaption = findViewById(R.id.tv_summary_caption);
+        summaryStatus = findViewById(R.id.tv_summary_status);
+        Button copyLimits = findViewById(R.id.btn_copy_limits);
+        copyLimits.setOnClickListener(v -> viewModel.copyPreviousLimits());
+        viewModel.getMonth().observe(this, month -> {
+            summaryCaption.setText(getString(R.string.budget_summary_caption, month.label()));
+            copyLimits.setText(getString(R.string.action_copy_limits, month.previous().monthName()));
+        });
+        findViewById(R.id.btn_manage_categories).setOnClickListener(
+                v -> startActivity(new Intent(this, CategoryActivity.class)));
+        findViewById(R.id.fab_add_category).setOnClickListener(
+                v -> startActivity(new Intent(this, CategoryActivity.class)
+                        .putExtra(CategoryActivity.EXTRA_ADD, true)));
     }
 
     @Override
     public boolean onCreateOptionsMenu(Menu menu) {
         getMenuInflater().inflate(R.menu.menu_budget, menu);
+        bindProfileAction(menu);
         return true;
-    }
-
-    @Override
-    public boolean onOptionsItemSelected(MenuItem item) {
-        if (item.getItemId() == R.id.action_categories) {
-            startActivity(new Intent(this, CategoryActivity.class));
-            return true;
-        }
-        if (item.getItemId() == R.id.action_copy_limits) {
-            viewModel.copyPreviousLimits();
-            return true;
-        }
-        return super.onOptionsItemSelected(item);
     }
 
     private void onLimitsCopied(Event<Integer> event) {
@@ -92,12 +95,18 @@ public class BudgetActivity extends BaseActivity {
 
     private void showOverall(BudgetMath.Overall overall) {
         if (!overall.hasBudget()) {
-            overallSummary.setText(R.string.budget_overall_none);
+            overallSummary.setText(R.string.budget_overall_none_short);
+            summaryStatus.setText(R.string.budget_overall_none);
             overallProgress.setVisibility(View.GONE);
             return;
         }
-        overallSummary.setText(getString(R.string.dashboard_budget_summary,
-                MoneyFormatter.format(overall.spent), MoneyFormatter.format(overall.limit)));
+        overallSummary.setText(MoneyFormatter.format(overall.limit));
+        double remaining = overall.limit - overall.spent;
+        summaryStatus.setText(remaining >= 0
+                ? getString(R.string.budget_summary_left,
+                        MoneyFormatter.format(overall.spent), MoneyFormatter.format(remaining))
+                : getString(R.string.budget_summary_over,
+                        MoneyFormatter.format(overall.spent), MoneyFormatter.format(-remaining)));
         overallProgress.setVisibility(View.VISIBLE);
         overallProgress.setProgress(BudgetMath.progress(overall.spent, overall.limit));
         overallProgress.setProgressTintList(ColorStateList.valueOf(

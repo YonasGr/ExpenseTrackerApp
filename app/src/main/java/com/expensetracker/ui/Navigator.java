@@ -4,6 +4,8 @@ import android.app.Activity;
 import android.content.Intent;
 
 import com.expensetracker.auth.LoginActivity;
+import com.expensetracker.onboarding.OnboardingActivity;
+import com.expensetracker.onboarding.SetupActivity;
 import com.expensetracker.reports.DashboardActivity;
 
 /**
@@ -17,6 +19,16 @@ public final class Navigator {
 
     public static void openDashboard(Activity from) {
         restartAt(from, DashboardActivity.class);
+    }
+
+    /** After creating an account: the setup flow, which can be skipped at any step. */
+    public static void openSetup(Activity from) {
+        restartAt(from, SetupActivity.class);
+    }
+
+    /** First launch only: the welcome pages, which lead on to Login. */
+    public static void openWelcome(Activity from) {
+        restartAt(from, OnboardingActivity.class);
     }
 
     public static void openLogin(Activity from) {

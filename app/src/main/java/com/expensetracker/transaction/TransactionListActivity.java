@@ -25,14 +25,15 @@ import com.expensetracker.data.entity.Transaction;
 import com.expensetracker.data.model.EntryType;
 import com.expensetracker.data.model.TransactionWithCategory;
 import com.expensetracker.ui.BaseActivity;
+import com.expensetracker.ui.Dates;
 import com.expensetracker.ui.MoneyFormatter;
 import com.expensetracker.ui.MonthSelectorView;
-import com.expensetracker.ui.SimpleTabListener;
 import com.expensetracker.ui.SimpleTextWatcher;
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import com.google.android.material.button.MaterialButton;
 import com.google.android.material.snackbar.Snackbar;
-import com.google.android.material.tabs.TabLayout;
+import com.google.android.material.bottomsheet.BottomSheetDialog;
+import com.google.android.material.chip.ChipGroup;
 
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -134,20 +135,16 @@ public class TransactionListActivity extends BaseActivity {
     @Override
     public boolean onCreateOptionsMenu(Menu menu) {
         getMenuInflater().inflate(R.menu.menu_transactions, menu);
+        if (singleCategory) {
+            menu.findItem(R.id.action_profile).setVisible(false);
+        } else {
+            bindProfileAction(menu);
+        }
         return true;
     }
 
     @Override
     public boolean onOptionsItemSelected(MenuItem item) {
-        if (item.getItemId() == R.id.action_search) {
-            searchField.requestFocus();
-            InputMethodManager keyboard =
-                    ContextCompat.getSystemService(this, InputMethodManager.class);
-            if (keyboard != null) {
-                searchField.post(() -> keyboard.showSoftInput(searchField, 0));
-            }
-            return true;
-        }
         if (item.getItemId() == R.id.action_sort) {
             chooseSort();
             return true;
@@ -158,7 +155,7 @@ public class TransactionListActivity extends BaseActivity {
     private void showSingleCategory() {
         Intent intent = getIntent();
         setTitle(intent.getStringExtra(EXTRA_CATEGORY_NAME));
-        for (int id : new int[] {R.id.tabs, R.id.filter_row, R.id.bottom_nav, R.id.fab_add}) {
+        for (int id : new int[] {R.id.chips_scroll, R.id.filter_row, R.id.bottom_nav, R.id.fab_add}) {
             findViewById(id).setVisibility(View.GONE);
         }
         viewModel.showOnlyCategory(intent.getStringExtra(EXTRA_CATEGORY_TYPE),
@@ -166,14 +163,27 @@ public class TransactionListActivity extends BaseActivity {
     }
 
     private void setUpTabs() {
-        TabLayout tabs = findViewById(R.id.tabs);
-        tabs.selectTab(tabs.getTabAt(TABS.indexOf(viewModel.getType())));
-        tabs.addOnTabSelectedListener(new SimpleTabListener() {
-            @Override
-            public void onTabSelected(TabLayout.Tab tab) {
-                viewModel.setType(TABS.get(tab.getPosition()));
+        ChipGroup chips = findViewById(R.id.chips_type);
+        chips.check(chipFor(viewModel.getType()));
+        chips.setOnCheckedStateChangeListener((group, ids) -> {
+            if (!ids.isEmpty()) {
+                viewModel.setType(typeFor(ids.get(0)));
             }
         });
+    }
+
+    private static int chipFor(String type) {
+        if (EntryType.INCOME.equals(type)) {
+            return R.id.chip_income;
+        }
+        return EntryType.EXPENSE.equals(type) ? R.id.chip_expense : R.id.chip_all;
+    }
+
+    private static String typeFor(int chipId) {
+        if (chipId == R.id.chip_income) {
+            return EntryType.INCOME;
+        }
+        return chipId == R.id.chip_expense ? EntryType.EXPENSE : EntryType.ALL;
     }
 
     private void setUpMonthSelector() {
@@ -209,7 +219,7 @@ public class TransactionListActivity extends BaseActivity {
     }
 
     private void setUpList() {
-        adapter = new TransactionAdapter(item -> openForm(item.transaction.id));
+        adapter = new TransactionAdapter(this::showActions);
         RecyclerView list = findViewById(R.id.rv_transactions);
         list.setAdapter(adapter);
 
@@ -252,10 +262,7 @@ public class TransactionListActivity extends BaseActivity {
             searchField.setText("");
             viewModel.setCategoryId(0);
             if (!EntryType.ALL.equals(viewModel.getType())) {
-                TabLayout tabs = findViewById(R.id.tabs);
-                if (tabs.getTabAt(0) != null) {
-                    tabs.getTabAt(0).select();
-                }
+                ((ChipGroup) findViewById(R.id.chips_type)).check(R.id.chip_all);
             }
         });
         clearSearchButton.setContentDescription(getString(searching
@@ -339,13 +346,40 @@ public class TransactionListActivity extends BaseActivity {
         viewModel.deleteTransaction(transaction);
         Snackbar message = Snackbar.make(findViewById(android.R.id.content),
                         R.string.transaction_deleted, UNDO_MILLIS)
-                .setActionTextColor(ContextCompat.getColor(this, R.color.on_primary))
+                .setActionTextColor(ContextCompat.getColor(this, R.color.snackbar_action))
                 .setAction(R.string.action_undo, v -> viewModel.undoDelete(transaction));
         if (!singleCategory
                 && getResources().getConfiguration().smallestScreenWidthDp < 600) {
             message.setAnchorView(R.id.bottom_nav);
         }
         message.show();
+    }
+
+    /** Tapping an entry opens a sheet with the three things you can do to it. */
+    private void showActions(TransactionWithCategory item) {
+        BottomSheetDialog sheet = new BottomSheetDialog(this);
+        View content = getLayoutInflater().inflate(R.layout.sheet_transaction_actions, null);
+        boolean income = EntryType.INCOME.equals(item.transaction.type);
+        ((TextView) content.findViewById(R.id.tv_sheet_title)).setText(item.categoryName);
+        ((TextView) content.findViewById(R.id.tv_sheet_detail)).setText(getString(
+                R.string.sheet_entry_detail, (income ? "+" : "-")
+                        + MoneyFormatter.format(item.transaction.amount),
+                Dates.format(item.transaction.date)));
+        content.findViewById(R.id.btn_sheet_edit).setOnClickListener(v -> {
+            sheet.dismiss();
+            openForm(item.transaction.id);
+        });
+        content.findViewById(R.id.btn_sheet_duplicate).setOnClickListener(v -> {
+            sheet.dismiss();
+            startActivity(new Intent(this, TransactionFormActivity.class)
+                    .putExtra(TransactionFormActivity.EXTRA_COPY_ID, item.transaction.id));
+        });
+        content.findViewById(R.id.btn_sheet_delete).setOnClickListener(v -> {
+            sheet.dismiss();
+            delete(item.transaction);
+        });
+        sheet.setContentView(content);
+        sheet.show();
     }
 
     private void openForm(long transactionId) {

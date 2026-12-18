@@ -4,9 +4,8 @@
     android:layout_height="wrap_content"
     android:layout_marginTop="@dimen/item_spacing"
     android:background="@drawable/bg_row"
-    android:gravity="center_vertical"
     android:orientation="vertical"
-    android:padding="12dp">
+    android:padding="@dimen/card_padding">
 
     <LinearLayout
         android:layout_width="match_parent"
@@ -22,7 +21,7 @@
         <LinearLayout
             android:layout_width="0dp"
             android:layout_height="wrap_content"
-            android:layout_marginStart="12dp"
+            android:layout_marginStart="@dimen/gutter_md"
             android:layout_weight="1"
             android:orientation="vertical">
 
@@ -35,20 +34,22 @@
                 android:maxLines="1" />
 
             <TextView
-                android:id="@+id/tv_amounts"
-                style="@style/Widget.ExpenseTracker.SummaryLabel"
+                android:id="@+id/tv_status"
+                style="@style/Widget.ExpenseTracker.Label"
                 android:layout_width="match_parent"
-                android:layout_height="wrap_content" />
+                android:layout_height="wrap_content"
+                android:layout_marginTop="2dp" />
         </LinearLayout>
 
         <TextView
-            android:id="@+id/tv_status"
-            style="@style/Widget.ExpenseTracker.SummaryLabel"
+            android:id="@+id/tv_amounts"
+            style="@style/Widget.ExpenseTracker.Label"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginStart="@dimen/item_spacing"
+            android:fontFeatureSettings="tnum"
             android:gravity="end"
-            android:maxWidth="104dp" />
+            android:maxLines="2" />
     </LinearLayout>
 
     <ProgressBar
@@ -56,6 +57,6 @@
         style="@style/Widget.ExpenseTracker.Progress"
         android:layout_width="match_parent"
         android:layout_height="@dimen/progress_height"
-        android:layout_marginTop="12dp"
+        android:layout_marginTop="@dimen/gutter_md"
         android:max="100" />
 </LinearLayout>

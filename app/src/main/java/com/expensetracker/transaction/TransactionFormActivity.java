@@ -9,7 +9,7 @@ import android.view.View;
 import android.widget.AdapterView;
 import android.widget.ArrayAdapter;
 import android.widget.Button;
-import android.widget.CheckBox;
+import android.widget.CompoundButton;
 import android.widget.Spinner;
 import android.widget.TextView;
 import android.widget.Toast;
@@ -27,10 +27,13 @@ import com.expensetracker.planning.Recurrence;
 import com.expensetracker.ui.AmountMessages;
 import com.expensetracker.ui.AmountParser;
 import com.expensetracker.ui.BaseActivity;
+import com.expensetracker.ui.CategoryIcons;
 import com.expensetracker.ui.Dates;
 import com.expensetracker.ui.Event;
 import com.expensetracker.ui.MoneyFormatter;
 import com.google.android.material.button.MaterialButtonToggleGroup;
+import com.google.android.material.chip.Chip;
+import com.google.android.material.chip.ChipGroup;
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import com.google.android.material.textfield.TextInputEditText;
 import com.google.android.material.textfield.TextInputLayout;
@@ -69,7 +72,7 @@ public class TransactionFormActivity extends BaseActivity {
     private Spinner categorySpinner;
     private Spinner repeatSpinner;
     private TextView repeatHint;
-    private CheckBox repeatToggle;
+    private CompoundButton repeatToggle;
     private View repeatGroup;
     private Button saveButton;
 
@@ -274,6 +277,31 @@ public class TransactionFormActivity extends BaseActivity {
         adapter.setDropDownViewResource(R.layout.item_spinner_dropdown);
         categorySpinner.setAdapter(adapter);
         categorySpinner.setSelection(selection);
+        showCategoryChips(selection);
+    }
+
+    /** Mirrors the (hidden) spinner as a grid of icon chips; tapping a chip selects the spinner row. */
+    private void showCategoryChips(int selection) {
+        ChipGroup group = findViewById(R.id.chips_category);
+        group.setOnCheckedStateChangeListener(null);
+        group.removeAllViews();
+        for (int i = 0; i < categories.size(); i++) {
+            Chip chip = (Chip) getLayoutInflater().inflate(R.layout.item_category_chip, group, false);
+            chip.setId(View.generateViewId());
+            chip.setText(categories.get(i).name);
+            chip.setChipIconResource(CategoryIcons.forKey(categories.get(i).iconKey));
+            chip.setTag(i);
+            group.addView(chip);
+            if (i == selection) {
+                group.check(chip.getId());
+            }
+        }
+        group.setOnCheckedStateChangeListener((g, ids) -> {
+            if (!ids.isEmpty()) {
+                Chip checked = g.findViewById(ids.get(0));
+                categorySpinner.setSelection((Integer) checked.getTag());
+            }
+        });
     }
 
     private long selectedCategoryId() {

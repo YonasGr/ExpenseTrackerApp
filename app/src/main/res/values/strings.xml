@@ -6,13 +6,13 @@
     <string name="dashboard_title">Dashboard</string>
     <string name="label_income">Income</string>
     <string name="label_expense">Expense</string>
-    <string name="label_balance">Balance</string>
+    <string name="label_balance">Available balance</string>
     <string name="dashboard_empty_title">Start with a transaction</string>
     <string name="dashboard_empty_message">Your income and expenses for the month will appear here.</string>
     <string name="empty_add_transaction">Add transaction</string>
 
     <!-- Dashboard additions -->
-    <string name="dashboard_greeting">Overview</string>
+    <string name="dashboard_greeting">Hello, %1$s</string>
     <string name="menu_profile">Profile</string>
     <string name="menu_tools">Planning and categories</string>
 
@@ -63,8 +63,8 @@
 
     <!-- Navigation and shared actions -->
     <string name="nav_dashboard">Home</string>
-    <string name="nav_transactions">Transactions</string>
-    <string name="nav_budget">Budget</string>
+    <string name="nav_transactions">Activity</string>
+    <string name="nav_budget">Budgets</string>
     <string name="nav_reports">Reports</string>
     <string name="tab_all">All</string>
     <string name="tab_income">Income</string>

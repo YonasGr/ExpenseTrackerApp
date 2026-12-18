@@ -1,16 +1,24 @@
 package com.expensetracker.ui;
 
 import android.content.Intent;
+import android.content.res.ColorStateList;
+import android.view.Menu;
+import android.view.MenuItem;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.FrameLayout;
+import android.widget.TextView;
 
 import androidx.annotation.IdRes;
 import androidx.annotation.StringRes;
 import androidx.appcompat.app.AppCompatActivity;
+import androidx.appcompat.content.res.AppCompatResources;
+import androidx.lifecycle.ViewModelProvider;
 
 import com.expensetracker.ExpensetrackerApp;
 import com.expensetracker.R;
+import com.expensetracker.auth.ProfileActivity;
+import com.expensetracker.auth.ProfileViewModel;
 import com.expensetracker.budget.BudgetActivity;
 import com.expensetracker.reports.DashboardActivity;
 import com.expensetracker.reports.ReportsActivity;
@@ -54,8 +62,14 @@ public abstract class BaseActivity extends AppCompatActivity {
         boolean expanded = getResources().getConfiguration().smallestScreenWidthDp >= 600;
         bottomNav = expanded ? new NavigationRailView(this) : new BottomNavigationView(this);
         bottomNav.inflateMenu(R.menu.menu_bottom_nav);
-        bottomNav.setBackgroundColor(getColor(R.color.surface));
+        bottomNav.setBackgroundResource(R.drawable.bg_nav_bar);
         bottomNav.setElevation(getResources().getDimension(R.dimen.nav_elevation));
+        ColorStateList navColors = AppCompatResources.getColorStateList(this, R.color.nav_icon);
+        bottomNav.setItemIconTintList(navColors);
+        bottomNav.setItemTextColor(navColors);
+        bottomNav.setItemActiveIndicatorEnabled(false);
+        bottomNav.setItemTextAppearanceActive(R.style.TextAppearance_ExpenseTracker_NavLabel);
+        bottomNav.setItemTextAppearanceInactive(R.style.TextAppearance_ExpenseTracker_NavLabel);
         bottomNav.setLabelVisibilityMode(NavigationBarView.LABEL_VISIBILITY_LABELED);
         if (bottomNav instanceof BottomNavigationView) {
             ((BottomNavigationView) bottomNav).setItemHorizontalTranslationEnabled(false);
@@ -88,6 +102,22 @@ public abstract class BaseActivity extends AppCompatActivity {
             navigateTo(item.getItemId());
             return true;
         });
+    }
+
+    /**
+     * Wires the avatar in the top app bar: the person's initials, and a tap that opens Profile.
+     * Call from onCreateOptionsMenu after inflating a menu that has {@code action_profile}.
+     */
+    protected void bindProfileAction(Menu menu) {
+        MenuItem item = menu.findItem(R.id.action_profile);
+        if (item == null || item.getActionView() == null) {
+            return;
+        }
+        View action = item.getActionView();
+        TextView initials = action.findViewById(R.id.tv_avatar);
+        action.setOnClickListener(v -> startActivity(new Intent(this, ProfileActivity.class)));
+        new ViewModelProvider(this).get(ProfileViewModel.class).getUser().observe(this,
+                user -> initials.setText(user == null ? "" : Initials.of(user.fullName)));
     }
 
     /** Coming back to any screen is the moment recurring entries are brought up to date. */

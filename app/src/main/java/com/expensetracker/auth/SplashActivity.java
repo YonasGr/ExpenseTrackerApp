@@ -6,6 +6,7 @@ import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.splashscreen.SplashScreen;
 
 import com.expensetracker.ExpensetrackerApp;
+import com.expensetracker.onboarding.SetupPrefs;
 import com.expensetracker.ui.Navigator;
 
 /**
@@ -21,6 +22,8 @@ public class SplashActivity extends AppCompatActivity {
         super.onCreate(savedInstanceState);
         if (ExpensetrackerApp.from(this).getSessionManager().isSignedIn()) {
             Navigator.openDashboard(this);
+        } else if (!new SetupPrefs(this).isWelcomeSeen()) {
+            Navigator.openWelcome(this);
         } else {
             Navigator.openLogin(this);
         }

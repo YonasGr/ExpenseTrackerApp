@@ -10,6 +10,7 @@ import android.widget.ProgressBar;
 import android.widget.TextView;
 
 import androidx.annotation.NonNull;
+import androidx.core.content.ContextCompat;
 import androidx.annotation.Nullable;
 import androidx.recyclerview.widget.DiffUtil;
 import androidx.recyclerview.widget.ListAdapter;
@@ -95,6 +96,9 @@ public class BudgetAdapter extends ListAdapter<BudgetWithSpent, BudgetAdapter.Ho
                             BudgetMath.percentUsed(item.spent, item.limitAmount)));
         }
 
+        holder.icon.setBackgroundTintList(level == BudgetMath.Level.OVER
+                ? ColorStateList.valueOf(ContextCompat.getColor(context, R.color.error_container))
+                : null);
         holder.itemView.setClickable(listener != null);
         holder.itemView.setOnClickListener(listener == null ? null : v -> listener.onItemClick(item));
     }

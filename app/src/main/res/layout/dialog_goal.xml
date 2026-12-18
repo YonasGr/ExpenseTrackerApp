@@ -12,8 +12,7 @@
         android:id="@+id/til_name"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:hint="@string/goal_name_hint"
-        app:boxBackgroundColor="@color/tile">
+        android:hint="@string/goal_name_hint">
 
         <com.google.android.material.textfield.TextInputEditText
             android:id="@+id/et_name"
@@ -28,8 +27,7 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginTop="@dimen/item_spacing"
-        android:hint="@string/goal_target_hint"
-        app:boxBackgroundColor="@color/tile">
+        android:hint="@string/goal_target_hint">
 
         <com.google.android.material.textfield.TextInputEditText
             android:id="@+id/et_target"

@@ -14,8 +14,8 @@ import org.w3c.dom.Element;
 import org.w3c.dom.NodeList;
 
 /**
- * Both palettes stay complete and readable (T-17, NFR-6). Cards are translucent, so each text color
- * is measured against the card as it really looks over the top and the bottom of the background.
+ * Both palettes stay complete and readable (T-17, NFR-6). Cards are opaque in the Stitch design, but
+ * each text color is still measured over every surface it can land on, including the tinted containers.
  */
 public class ThemeColorsTest {
 
@@ -46,7 +46,7 @@ public class ThemeColorsTest {
             surfaces.put("card over " + background, card);
             surfaces.put("field over " + background, over(palette.get("glass_strong"), card));
         }
-        for (String name : new String[] {"surface", "tile", "warm", "warm_light"}) {
+        for (String name : new String[] {"surface", "tile", "warm", "warm_light", "container_low", "container", "track"}) {
             surfaces.put(name, palette.get(name));
         }
         for (String text : TEXT_COLORS) {
@@ -55,6 +55,19 @@ public class ThemeColorsTest {
                 assertTrue(theme + ": " + text + " on " + surface.getKey() + " is only "
                         + ratio + ":1", ratio >= MIN_TEXT_CONTRAST);
             }
+        }
+        String[][] pairs = {
+                {"on_primary_container", "primary_container"},
+                {"on_income_container", "income_container"},
+                {"on_error_container", "error_container"},
+                {"on_warning_container", "warning_container"},
+                {"on_secondary_container", "secondary_container"},
+                {"on_tertiary_container", "tertiary_container"},
+                {"on_secondary_container", "warm"}};
+        for (String[] pair : pairs) {
+            double ratio = contrast(palette.get(pair[0]), palette.get(pair[1]));
+            assertTrue(theme + ": " + pair[0] + " on " + pair[1] + " is only " + ratio + ":1",
+                    ratio >= MIN_TEXT_CONTRAST);
         }
         double buttons = contrast(palette.get("on_primary"), palette.get("primary"));
         assertTrue(theme + ": button text is only " + buttons + ":1", buttons >= MIN_TEXT_CONTRAST);

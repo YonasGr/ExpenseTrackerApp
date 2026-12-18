@@ -91,7 +91,7 @@ public class RegisterActivity extends AppCompatActivity {
             return;
         }
         if (result.isOk()) {
-            Navigator.openDashboard(this);
+            Navigator.openSetup(this);
         } else if (result.getStatus() == AuthResult.Status.EMAIL_TAKEN) {
             tilEmail.setError(getString(R.string.error_email_taken));
         } else {

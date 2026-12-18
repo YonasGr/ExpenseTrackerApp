@@ -1,30 +1,47 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <!-- Spacing: page margin 16, gutters 4 / 8 / 12 / 16 / 24, section rhythm 20 (design system). -->
     <dimen name="screen_padding">16dp</dimen>
-    <dimen name="card_padding">20dp</dimen>
+    <dimen name="card_padding">16dp</dimen>
     <dimen name="panel_padding">12dp</dimen>
     <dimen name="item_spacing">8dp</dimen>
-    <dimen name="section_spacing">24dp</dimen>
-    <dimen name="corner_card">16dp</dimen>
-    <dimen name="corner_tile">12dp</dimen>
-    <dimen name="corner_field">10dp</dimen>
-    <dimen name="corner_icon">8dp</dimen>
+    <dimen name="gutter_md">12dp</dimen>
+    <dimen name="section_spacing">20dp</dimen>
+
+    <!-- Shapes: xl 24 bento containers, lg 20 cards and rows, md 16, DEFAULT 12 fields and icon badges. -->
+    <dimen name="corner_card">24dp</dimen>
+    <dimen name="corner_tile">20dp</dimen>
+    <dimen name="corner_field">12dp</dimen>
+    <dimen name="corner_icon">12dp</dimen>
+    <dimen name="corner_sheet">28dp</dimen>
+    <dimen name="corner_pill">100dp</dimen>
+
     <dimen name="min_touch_target">48dp</dimen>
     <dimen name="button_height">48dp</dimen>
-    <dimen name="icon_tile">44dp</dimen>
+    <dimen name="chip_height">40dp</dimen>
+    <dimen name="icon_tile">40dp</dimen>
     <dimen name="icon_circle">36dp</dimen>
-    <dimen name="progress_height">10dp</dimen>
-    <dimen name="text_label">14sp</dimen>
-    <dimen name="text_body">15sp</dimen>
-    <dimen name="text_title">17sp</dimen>
-    <dimen name="text_amount">20sp</dimen>
-    <dimen name="text_screen_title">30sp</dimen>
+    <dimen name="progress_height">8dp</dimen>
+
+    <!-- Type scale (Mulish headlines, Lato body). -->
+    <dimen name="text_micro">11sp</dimen>
+    <dimen name="text_label">13sp</dimen>
+    <dimen name="text_body">14sp</dimen>
+    <dimen name="text_body_large">15sp</dimen>
+    <dimen name="text_title">16sp</dimen>
+    <dimen name="text_title_large">18sp</dimen>
+    <dimen name="text_amount">16sp</dimen>
+    <dimen name="text_headline">20sp</dimen>
+    <dimen name="text_screen_title">24sp</dimen>
+    <dimen name="text_display">28sp</dimen>
+
     <dimen name="chart_height">192dp</dimen>
     <dimen name="nav_margin">16dp</dimen>
     <dimen name="nav_rail_width">80dp</dimen>
+    <dimen name="nav_height">64dp</dimen>
     <dimen name="nav_elevation">3dp</dimen>
-    <!-- Bottom space so compact navigation and the add button never cover the last row. -->
-    <dimen name="nav_clearance">104dp</dimen>
-    <!-- Keep the primary action clear of the navigation surface. -->
-    <dimen name="fab_bottom_margin">88dp</dimen>
+    <!-- Bottom space so the navigation bar and the add button never cover the last row. -->
+    <dimen name="nav_clearance">144dp</dimen>
+    <!-- Keeps the primary action in the thumb zone, just above the navigation bar. -->
+    <dimen name="fab_bottom_margin">80dp</dimen>
 </resources>

@@ -16,80 +16,125 @@
             android:layout_width="match_parent"
             android:layout_height="?attr/actionBarSize" />
 
-        <com.expensetracker.ui.MonthSelectorView
-            android:id="@+id/month_selector"
-            style="@style/Widget.ExpenseTracker.MonthSelector"
+        <androidx.core.widget.NestedScrollView
             android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginStart="@dimen/screen_padding"
-            android:layout_marginEnd="@dimen/screen_padding"
-            android:layout_marginTop="@dimen/item_spacing" />
-
-        <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginStart="@dimen/screen_padding"
-            android:layout_marginEnd="@dimen/screen_padding"
-            android:layout_marginTop="12dp"
-            android:layout_marginBottom="@dimen/item_spacing"
-            android:background="@drawable/bg_card"
-            android:orientation="vertical"
-            android:padding="@dimen/card_padding">
+            android:layout_height="0dp"
+            android:layout_weight="1"
+            android:fillViewport="true"
+            android:scrollbars="none">
 
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:gravity="center_vertical"
-                android:orientation="horizontal">
+                android:orientation="vertical"
+                android:paddingStart="@dimen/screen_padding"
+                android:paddingTop="4dp"
+                android:paddingEnd="@dimen/screen_padding"
+                android:paddingBottom="@dimen/nav_clearance">
 
-                <ImageView
-                    style="@style/Widget.ExpenseTracker.IconCircle"
-                    android:contentDescription="@null"
-                    android:src="@drawable/ic_nav_reports"
-                    app:tint="@color/on_surface" />
+                <com.expensetracker.ui.MonthSelectorView
+                    android:id="@+id/month_selector"
+                    style="@style/Widget.ExpenseTracker.MonthSelector"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content" />
 
+                <!-- Summary of the month's limits: the warm tint marks the featured metric. -->
                 <LinearLayout
-                    android:layout_width="0dp"
+                    android:id="@+id/card_summary"
+                    android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginStart="12dp"
-                    android:layout_weight="1"
-                    android:orientation="vertical">
+                    android:layout_marginTop="@dimen/screen_padding"
+                    android:background="@drawable/bg_tile_warm"
+                    android:orientation="vertical"
+                    android:padding="@dimen/card_padding">
 
                     <TextView
-                        style="@style/Widget.ExpenseTracker.SectionTitle"
-                        android:layout_width="wrap_content"
+                        android:id="@+id/tv_summary_caption"
+                        style="@style/Widget.ExpenseTracker.SummaryLabel"
+                        android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:text="@string/dashboard_overall_budget" />
+                        android:textColor="@color/on_secondary_container" />
 
                     <TextView
                         android:id="@+id/tv_overall_summary"
-                        style="@style/Widget.ExpenseTracker.SummaryLabel"
+                        style="@style/Widget.ExpenseTracker.SummaryTotal"
                         android:layout_width="match_parent"
-                        android:layout_height="wrap_content" />
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="4dp"
+                        android:minHeight="48dp"
+                        android:textColor="@color/on_secondary_container" />
+
+                    <ProgressBar
+                        android:id="@+id/pb_overall"
+                        style="@style/Widget.ExpenseTracker.Progress"
+                        android:layout_width="match_parent"
+                        android:layout_height="@dimen/progress_height"
+                        android:layout_marginTop="@dimen/gutter_md"
+                        android:max="100" />
+
+                    <TextView
+                        android:id="@+id/tv_summary_status"
+                        style="@style/Widget.ExpenseTracker.Label"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="@dimen/item_spacing"
+                        android:textColor="@color/on_secondary_container" />
                 </LinearLayout>
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btn_copy_limits"
+                    style="@style/Widget.ExpenseTracker.Button.Secondary"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/item_spacing"
+                    android:text="@string/action_copy_limits"
+                    app:icon="@drawable/ic_copy"
+                    app:iconGravity="textStart"
+                    app:iconTint="@color/on_surface" />
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/section_spacing"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal">
+
+                    <TextView
+                        style="@style/Widget.ExpenseTracker.SectionTitle"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:text="@string/budget_category_limits" />
+
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/btn_manage_categories"
+                        style="@style/Widget.ExpenseTracker.Button.Text"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="@string/action_manage" />
+                </LinearLayout>
+
+                <androidx.recyclerview.widget.RecyclerView
+                    android:id="@+id/rv_budget"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layoutAnimation="@anim/layout_fade_in"
+                    android:nestedScrollingEnabled="false"
+                    app:layoutManager="androidx.recyclerview.widget.LinearLayoutManager" />
             </LinearLayout>
-
-            <ProgressBar
-                android:id="@+id/pb_overall"
-                style="@style/Widget.ExpenseTracker.Progress"
-                android:layout_width="match_parent"
-                android:layout_height="@dimen/progress_height"
-                android:layout_marginTop="@dimen/screen_padding"
-                android:max="100" />
-        </LinearLayout>
-
-        <androidx.recyclerview.widget.RecyclerView
-            android:id="@+id/rv_budget"
-            android:layoutAnimation="@anim/layout_fade_in"
-            android:layout_width="match_parent"
-            android:layout_height="0dp"
-            android:layout_weight="1"
-            android:clipToPadding="false"
-            android:paddingStart="@dimen/screen_padding"
-            android:paddingEnd="@dimen/screen_padding"
-            android:paddingBottom="@dimen/nav_clearance"
-            app:layoutManager="androidx.recyclerview.widget.LinearLayoutManager" />
+        </androidx.core.widget.NestedScrollView>
     </LinearLayout>
 
     <include layout="@layout/view_bottom_nav" />
+
+    <com.google.android.material.floatingactionbutton.ExtendedFloatingActionButton
+        android:id="@+id/fab_add_category"
+        style="@style/Widget.ExpenseTracker.ExtendedFab"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_gravity="bottom|end"
+        android:layout_marginEnd="@dimen/nav_margin"
+        android:layout_marginBottom="@dimen/fab_bottom_margin"
+        android:text="@string/action_add_category"
+        app:icon="@drawable/ic_add" />
 </FrameLayout>

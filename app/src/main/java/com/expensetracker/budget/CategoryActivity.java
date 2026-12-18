@@ -29,6 +29,8 @@ import java.util.List;
 /** S9: create, edit, merge and delete categories (FR-4.2, FR-4.3, FR-4.9 to FR-4.11). */
 public class CategoryActivity extends BaseActivity {
 
+    /** Open the screen with the "new category" editor already showing. */
+    public static final String EXTRA_ADD = "add_category";
     private static final int TAB_INCOME = 0;
 
     private CategoryViewModel viewModel;
@@ -64,6 +66,9 @@ public class CategoryActivity extends BaseActivity {
         findViewById(R.id.fab_add).setOnClickListener(v -> CategoryEditor.show(this,
                 R.string.category_new_title, null,
                 input -> validateName(input, 0), viewModel::add));
+        if (savedInstanceState == null && getIntent().getBooleanExtra(EXTRA_ADD, false)) {
+            findViewById(R.id.fab_add).performClick();
+        }
     }
 
     /** Offers what can be done with this category; "Other" and unused ones allow less. */

@@ -1,23 +1,29 @@
 package com.expensetracker.auth;
 
+import android.content.Intent;
 import android.os.Bundle;
-import android.view.Menu;
-import android.view.MenuItem;
 import android.view.View;
 import android.widget.Button;
 import android.widget.ProgressBar;
+import android.widget.TextView;
 import android.widget.Toast;
 
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.lifecycle.ViewModelProvider;
 
 import com.expensetracker.R;
+import com.expensetracker.budget.CategoryActivity;
 import com.expensetracker.data.entity.User;
+import com.expensetracker.onboarding.SetupActivity;
+import com.expensetracker.planning.GoalsActivity;
+import com.expensetracker.planning.RecurringActivity;
+import com.expensetracker.ui.Initials;
 import com.expensetracker.ui.Event;
 import com.expensetracker.ui.Navigator;
 import com.expensetracker.ui.ThemeSetting;
 import com.google.android.material.appbar.MaterialToolbar;
 import com.google.android.material.button.MaterialButtonToggleGroup;
+import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import com.google.android.material.textfield.TextInputEditText;
 import com.google.android.material.textfield.TextInputLayout;
 
@@ -75,22 +81,28 @@ public class ProfileActivity extends AppCompatActivity {
         setUpThemeChoice();
         btnSaveProfile.setOnClickListener(v -> saveProfile());
         btnChangePassword.setOnClickListener(v -> changePassword());
+        findViewById(R.id.btn_sign_out).setOnClickListener(v -> confirmSignOut());
+        findViewById(R.id.row_categories).setOnClickListener(
+                v -> startActivity(new Intent(this, CategoryActivity.class)));
+        findViewById(R.id.row_goals).setOnClickListener(
+                v -> startActivity(new Intent(this, GoalsActivity.class)));
+        findViewById(R.id.row_recurring).setOnClickListener(
+                v -> startActivity(new Intent(this, RecurringActivity.class)));
+        findViewById(R.id.row_setup).setOnClickListener(
+                v -> startActivity(new Intent(this, SetupActivity.class)
+                        .putExtra(SetupActivity.EXTRA_FROM_PROFILE, true)));
     }
 
-    @Override
-    public boolean onCreateOptionsMenu(Menu menu) {
-        getMenuInflater().inflate(R.menu.menu_profile, menu);
-        return true;
-    }
-
-    @Override
-    public boolean onOptionsItemSelected(MenuItem item) {
-        if (item.getItemId() == R.id.action_sign_out) {
-            viewModel.signOut();
-            Navigator.openLogin(this);
-            return true;
-        }
-        return super.onOptionsItemSelected(item);
+    private void confirmSignOut() {
+        new MaterialAlertDialogBuilder(this)
+                .setTitle(R.string.sign_out_title)
+                .setMessage(R.string.sign_out_message)
+                .setPositiveButton(R.string.action_sign_out, (dialog, which) -> {
+                    viewModel.signOut();
+                    Navigator.openLogin(this);
+                })
+                .setNegativeButton(R.string.action_cancel, null)
+                .show();
     }
 
     @Override
@@ -120,6 +132,11 @@ public class ProfileActivity extends AppCompatActivity {
     }
 
     private void showProfile(User user) {
+        if (user != null) {
+            ((TextView) findViewById(R.id.tv_profile_avatar)).setText(Initials.of(user.fullName));
+            ((TextView) findViewById(R.id.tv_profile_name)).setText(user.fullName);
+            ((TextView) findViewById(R.id.tv_profile_email)).setText(user.email);
+        }
         if (user == null || profileShown) {
             return;
         }

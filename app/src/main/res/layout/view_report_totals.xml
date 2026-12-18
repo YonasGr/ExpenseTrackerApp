@@ -1,25 +1,43 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- Report headline: warm featured card with the balance, income and expenses as quiet tiles beneath. -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:layout_marginTop="@dimen/screen_padding"
-    android:background="@drawable/bg_card"
-    android:orientation="vertical"
-    android:padding="@dimen/card_padding">
+    android:orientation="vertical">
 
-    <TextView
-        style="@style/Widget.ExpenseTracker.SummaryLabel"
+    <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:text="@string/label_balance" />
+        android:background="@drawable/bg_tile_warm"
+        android:orientation="vertical"
+        android:padding="@dimen/card_padding">
 
-    <TextView
-        android:id="@+id/tv_balance"
-        style="@style/Widget.ExpenseTracker.SummaryTotal"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:minHeight="48dp"
-        android:layout_marginTop="4dp" />
+        <TextView
+            style="@style/Widget.ExpenseTracker.SummaryLabel"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="@string/label_balance_short"
+            android:textColor="@color/on_secondary_container" />
+
+        <TextView
+            android:id="@+id/tv_balance"
+            style="@style/Widget.ExpenseTracker.SummaryTotal"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="4dp"
+            android:minHeight="48dp" />
+
+        <TextView
+            android:id="@+id/tv_comparison"
+            style="@style/Widget.ExpenseTracker.Label"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="4dp"
+            android:textColor="@color/on_secondary_container"
+            android:visibility="gone" />
+    </LinearLayout>
 
     <LinearLayout
         android:layout_width="match_parent"
@@ -32,12 +50,24 @@
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_weight="1"
-            android:orientation="vertical">
+            android:background="@drawable/bg_tile"
+            android:orientation="vertical"
+            android:padding="@dimen/card_padding">
+
+            <ImageView
+                android:layout_width="@dimen/icon_circle"
+                android:layout_height="@dimen/icon_circle"
+                android:background="@drawable/bg_icon_tile_income"
+                android:contentDescription="@null"
+                android:padding="9dp"
+                android:src="@drawable/ic_income"
+                app:tint="@color/on_income_container" />
 
             <TextView
                 style="@style/Widget.ExpenseTracker.SummaryLabel"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/item_spacing"
                 android:text="@string/label_income" />
 
             <TextView
@@ -46,7 +76,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:minHeight="32dp"
-                android:layout_marginTop="4dp" />
+                app:autoSizeMaxTextSize="@dimen/text_title_large" />
         </LinearLayout>
 
         <LinearLayout
@@ -54,12 +84,21 @@
             android:layout_height="wrap_content"
             android:layout_marginStart="@dimen/item_spacing"
             android:layout_weight="1"
-            android:orientation="vertical">
+            android:background="@drawable/bg_tile"
+            android:orientation="vertical"
+            android:padding="@dimen/card_padding">
+
+            <ImageView
+                style="@style/Widget.ExpenseTracker.IconCircle"
+                android:contentDescription="@null"
+                android:src="@drawable/ic_expense"
+                app:tint="@color/on_surface" />
 
             <TextView
                 style="@style/Widget.ExpenseTracker.SummaryLabel"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/item_spacing"
                 android:text="@string/label_expense" />
 
             <TextView
@@ -68,15 +107,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:minHeight="32dp"
-                android:layout_marginTop="4dp" />
+                app:autoSizeMaxTextSize="@dimen/text_title_large" />
         </LinearLayout>
     </LinearLayout>
-
-    <TextView
-        android:id="@+id/tv_comparison"
-        style="@style/Widget.ExpenseTracker.SummaryLabel"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="@dimen/item_spacing"
-        android:visibility="gone" />
 </LinearLayout>
