@@ -6,6 +6,7 @@ import android.os.Bundle;
 import android.view.Menu;
 import android.view.View;
 import android.widget.Button;
+import android.widget.ImageView;
 import android.widget.ProgressBar;
 import android.widget.TextView;
 import android.widget.Toast;
@@ -34,6 +35,7 @@ public class BudgetActivity extends BaseActivity {
     private ProgressBar overallProgress;
     private TextView summaryCaption;
     private TextView summaryStatus;
+    private ImageView summaryIllustration;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -52,19 +54,21 @@ public class BudgetActivity extends BaseActivity {
 
         overallSummary = findViewById(R.id.tv_overall_summary);
         overallProgress = findViewById(R.id.pb_overall);
+        summaryCaption = findViewById(R.id.tv_summary_caption);
+        summaryStatus = findViewById(R.id.tv_summary_status);
+        summaryIllustration = findViewById(R.id.iv_budget_illustration);
 
         BudgetAdapter adapter = new BudgetAdapter(this::editLimit);
         ((RecyclerView) findViewById(R.id.rv_budget)).setAdapter(adapter);
         viewModel.getBudgets().observe(this, adapter::submitList);
         viewModel.getOverall().observe(this, this::showOverall);
         viewModel.getLimitsCopied().observe(this, this::onLimitsCopied);
-        summaryCaption = findViewById(R.id.tv_summary_caption);
-        summaryStatus = findViewById(R.id.tv_summary_status);
         Button copyLimits = findViewById(R.id.btn_copy_limits);
         copyLimits.setOnClickListener(v -> viewModel.copyPreviousLimits());
         viewModel.getMonth().observe(this, month -> {
             summaryCaption.setText(getString(R.string.budget_summary_caption, month.label()));
-            copyLimits.setText(getString(R.string.action_copy_limits, month.previous().monthName()));
+            copyLimits.setText(getString(R.string.action_copy_limits,
+                    month.previous().monthName()));
         });
         findViewById(R.id.btn_manage_categories).setOnClickListener(
                 v -> startActivity(new Intent(this, CategoryActivity.class)));
@@ -98,6 +102,8 @@ public class BudgetActivity extends BaseActivity {
             overallSummary.setText(R.string.budget_overall_none_short);
             summaryStatus.setText(R.string.budget_overall_none);
             overallProgress.setVisibility(View.GONE);
+            summaryIllustration.setImageResource(R.drawable.il_extrack_empty_budget);
+            summaryIllustration.setVisibility(View.VISIBLE);
             return;
         }
         overallSummary.setText(MoneyFormatter.format(overall.limit));
@@ -111,6 +117,11 @@ public class BudgetActivity extends BaseActivity {
         overallProgress.setProgress(BudgetMath.progress(overall.spent, overall.limit));
         overallProgress.setProgressTintList(ColorStateList.valueOf(
                 Colors.barForLevel(this, BudgetMath.level(overall.spent, overall.limit))));
+        boolean onTarget = overall.spent > 0 && overall.spent <= overall.limit;
+        summaryIllustration.setVisibility(onTarget ? View.VISIBLE : View.GONE);
+        if (onTarget) {
+            summaryIllustration.setImageResource(R.drawable.il_extrack_budget_complete);
+        }
     }
 
     private void editLimit(BudgetWithSpent item) {

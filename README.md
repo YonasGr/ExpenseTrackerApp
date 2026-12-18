@@ -1,4 +1,4 @@
-# ExpenseTracker — Android Personal Expense Tracking Application
+# ExTrack — Android Personal Expense Tracking Application
 
 An offline Android app for recording income and expenses, organising transactions by category
 and date, setting per-category monthly budgets, repeating regular entries, saving towards goals,

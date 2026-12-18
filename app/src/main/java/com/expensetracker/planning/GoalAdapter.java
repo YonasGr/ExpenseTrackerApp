@@ -69,6 +69,8 @@ public class GoalAdapter extends ListAdapter<Goal, GoalAdapter.Holder> {
                         GoalMath.percent(goal.savedAmount, goal.targetAmount)));
         holder.status.setTextColor(ContextCompat.getColor(context,
                 reached ? R.color.income : R.color.on_surface_variant));
+        holder.icon.setImageResource(reached
+                ? R.drawable.il_extrack_savings_milestone : R.drawable.ic_goal);
         holder.progress.setProgress(GoalMath.percent(goal.savedAmount, goal.targetAmount));
         holder.progress.setProgressTintList(
                 ColorStateList.valueOf(ContextCompat.getColor(context, R.color.bar_ok)));
@@ -81,11 +83,12 @@ public class GoalAdapter extends ListAdapter<Goal, GoalAdapter.Holder> {
         final TextView amounts;
         final TextView status;
         final ProgressBar progress;
+        final ImageView icon;
         final View more;
 
         Holder(@NonNull View itemView) {
             super(itemView);
-            ((ImageView) itemView.findViewById(R.id.iv_icon)).setImageResource(R.drawable.ic_goal);
+            icon = itemView.findViewById(R.id.iv_icon);
             name = itemView.findViewById(R.id.tv_name);
             amounts = itemView.findViewById(R.id.tv_amounts);
             status = itemView.findViewById(R.id.tv_status);

@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="88dp"
+    android:height="88dp"
+    android:viewportWidth="88"
+    android:viewportHeight="88">
+    <path
+        android:fillColor="@color/brand_art_surface"
+        android:pathData="
+            M28.0,16.0  H60.0  A8.0,8.0 0 0 1 68.0,24.0  V64.0  A8.0,8.0 0 0 1 60.0,72.0
+            H28.0  A8.0,8.0 0 0 1 20.0,64.0  V24.0  A8.0,8.0 0 0 1 28.0,16.0  Z
+            "
+        android:strokeColor="@color/brand_art_border"
+        android:strokeWidth="2"
+    />
+    <path
+        android:fillColor="@android:color/transparent"
+        android:pathData="
+            M30,32  L58,32
+            "
+        android:strokeColor="@color/brand_art_muted"
+        android:strokeWidth="2"
+        android:strokeLineCap="round"
+    />
+    <path
+        android:fillColor="@android:color/transparent"
+        android:pathData="
+            M30,42  L50,42
+            "
+        android:strokeColor="@color/brand_art_border"
+        android:strokeWidth="2"
+        android:strokeLineCap="round"
+    />
+    <path
+        android:fillColor="@color/brand_icon_ink"
+        android:pathData="
+            M46.0,60.0  A12.0,12.0 0 1 0 70.0,60.0  A12.0,12.0 0 1 0 46.0,60.0  Z
+            "
+    />
+    <path
+        android:fillColor="@android:color/transparent"
+        android:pathData="
+            M58 55 V65 M53 60 H63
+            "
+        android:strokeColor="@color/brand_mint"
+        android:strokeWidth="2"
+        android:strokeLineCap="round"
+    />
+</vector>

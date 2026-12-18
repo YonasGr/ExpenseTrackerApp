@@ -177,8 +177,7 @@
                 <ImageView
                     style="@style/Widget.ExpenseTracker.IconTile"
                     android:contentDescription="@null"
-                    android:src="@drawable/ic_savings"
-                    app:tint="@color/on_surface" />
+                    android:src="@drawable/ic_savings" />
 
                 <TextView
                     style="@style/Widget.ExpenseTracker.Body"

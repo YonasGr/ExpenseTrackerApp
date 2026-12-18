@@ -38,7 +38,7 @@ public final class CategoryIcons {
         ICONS.put("education", R.drawable.ic_cat_education);
         ICONS.put("fun", R.drawable.ic_cat_fun);
         ICONS.put("gift", R.drawable.ic_cat_gift);
-        ICONS.put("salary", R.drawable.ic_nav_budget);
+        ICONS.put("salary", R.drawable.ic_extrack_income);
         ICONS.put("allowance", R.drawable.ic_cat_allowance);
         ICONS.put("freelance", R.drawable.ic_cat_freelance);
         ICONS.put("invest", R.drawable.ic_cat_invest);

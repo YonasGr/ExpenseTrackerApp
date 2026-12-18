@@ -64,6 +64,21 @@
     <color name="chart_expense">#FD9E77</color>
 
     <!-- Brand surfaces for the launcher icon and the splash screen. -->
-    <color name="ic_launcher_background">#1F2129</color>
-    <color name="splash_background">#F7F9FD</color>
+    <color name="ic_launcher_background">#0B1220</color>
+    <color name="splash_background">#F8FAFC</color>
+
+    <!-- ExTrack identity and illustration palette from the Stitch brand screens. -->
+    <color name="brand_launcher_background">#0B1220</color>
+    <color name="brand_teal">#00796B</color>
+    <color name="brand_text_accent">#00796B</color>
+    <color name="brand_mint">#00C896</color>
+    <color name="brand_canvas">#F8FAFC</color>
+    <color name="brand_icon_ink">#0B1220</color>
+    <color name="brand_icon_inactive">#475569</color>
+    <color name="brand_art_surface">#F1F5F9</color>
+    <color name="brand_art_border">#CBD5E1</color>
+    <color name="brand_art_muted">#94A3B8</color>
+    <color name="brand_art_line">#E2E8F0</color>
+    <color name="brand_art_wash">#E6F7F2</color>
+    <color name="brand_splash_primary">#0B1220</color>
 </resources>

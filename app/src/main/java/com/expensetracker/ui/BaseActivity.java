@@ -65,7 +65,8 @@ public abstract class BaseActivity extends AppCompatActivity {
         bottomNav.setBackgroundResource(R.drawable.bg_nav_bar);
         bottomNav.setElevation(getResources().getDimension(R.dimen.nav_elevation));
         ColorStateList navColors = AppCompatResources.getColorStateList(this, R.color.nav_icon);
-        bottomNav.setItemIconTintList(navColors);
+        // The selected icons have their own brand accent, so keep their vector colors intact.
+        bottomNav.setItemIconTintList(null);
         bottomNav.setItemTextColor(navColors);
         bottomNav.setItemActiveIndicatorEnabled(false);
         bottomNav.setItemTextAppearanceActive(R.style.TextAppearance_ExpenseTracker_NavLabel);

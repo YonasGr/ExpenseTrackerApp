@@ -9,7 +9,6 @@
         <item name="colorOnSecondary">@color/on_primary</item>
         <item name="colorSurface">@color/glass</item>
         <item name="colorOnSurface">@color/on_surface</item>
-        <item name="colorBackground">@color/bg_top</item>
         <item name="android:colorBackground">@color/bg_top</item>
         <item name="colorOnBackground">@color/on_surface</item>
         <item name="colorError">@color/negative</item>

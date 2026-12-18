@@ -176,8 +176,7 @@
                     android:layout_width="24dp"
                     android:layout_height="24dp"
                     android:contentDescription="@null"
-                    android:src="@drawable/ic_categories"
-                    app:tint="@color/on_surface_variant" />
+                    android:src="@drawable/ic_categories" />
 
                 <TextView
                     style="@style/Widget.ExpenseTracker.Body"
@@ -244,8 +243,7 @@
                     android:layout_width="24dp"
                     android:layout_height="24dp"
                     android:contentDescription="@null"
-                    android:src="@drawable/ic_repeat"
-                    app:tint="@color/on_surface_variant" />
+                    android:src="@drawable/ic_repeat" />
 
                 <TextView
                     style="@style/Widget.ExpenseTracker.Body"
@@ -278,8 +276,7 @@
                     android:layout_width="24dp"
                     android:layout_height="24dp"
                     android:contentDescription="@null"
-                    android:src="@drawable/ic_tune"
-                    app:tint="@color/on_surface_variant" />
+                    android:src="@drawable/ic_extrack_settings" />
 
                 <TextView
                     style="@style/Widget.ExpenseTracker.Body"

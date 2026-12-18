@@ -79,6 +79,16 @@
                         android:layout_height="wrap_content"
                         android:layout_marginTop="@dimen/item_spacing"
                         android:textColor="@color/on_secondary_container" />
+
+                    <ImageView
+                        android:id="@+id/iv_budget_illustration"
+                        android:layout_width="72dp"
+                        android:layout_height="72dp"
+                        android:layout_gravity="center_horizontal"
+                        android:layout_marginTop="@dimen/item_spacing"
+                        android:contentDescription="@null"
+                        android:src="@drawable/il_extrack_empty_budget"
+                        android:visibility="gone" />
                 </LinearLayout>
 
                 <com.google.android.material.button.MaterialButton

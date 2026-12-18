@@ -51,6 +51,12 @@
                     android:padding="@dimen/section_spacing"
                     android:visibility="gone">
 
+                    <ImageView
+                        android:layout_width="88dp"
+                        android:layout_height="88dp"
+                        android:contentDescription="@null"
+                        android:src="@drawable/il_extrack_no_reports" />
+
                     <TextView
                         style="@style/Widget.ExpenseTracker.SectionTitle"
                         android:layout_width="match_parent"

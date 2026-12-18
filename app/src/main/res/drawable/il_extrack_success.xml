@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="88dp"
+    android:height="88dp"
+    android:viewportWidth="88"
+    android:viewportHeight="88">
+    <path
+        android:fillColor="@color/brand_art_wash"
+        android:pathData="
+            M20.0,44.0  A24.0,24.0 0 1 0 68.0,44.0  A24.0,24.0 0 1 0 20.0,44.0  Z
+            "
+    />
+    <path
+        android:fillColor="@color/brand_mint"
+        android:pathData="
+            M28.0,44.0  A16.0,16.0 0 1 0 60.0,44.0  A16.0,16.0 0 1 0 28.0,44.0  Z
+            "
+    />
+    <path
+        android:fillColor="@android:color/transparent"
+        android:pathData="
+            M37 44.5 L42 49.5 L52 38.5
+            "
+        android:strokeColor="@color/brand_icon_ink"
+        android:strokeWidth="2.5"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+    />
+</vector>

@@ -10,6 +10,7 @@ import android.view.View;
 import android.view.ViewGroup;
 import android.view.inputmethod.InputMethodManager;
 import android.widget.EditText;
+import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 
@@ -62,6 +63,7 @@ public class TransactionListActivity extends BaseActivity {
     private TransactionAdapter adapter;
     private MaterialButton categoryFilterButton;
     private View emptyState;
+    private ImageView emptyIllustration;
     private TextView emptyView;
     private View clearSearchButton;
     private TextView totalsView;
@@ -99,6 +101,7 @@ public class TransactionListActivity extends BaseActivity {
         setUpToolbar(R.string.nav_transactions, singleCategory);
         viewModel = new ViewModelProvider(this).get(TransactionListViewModel.class);
         emptyState = findViewById(R.id.empty_state);
+        emptyIllustration = findViewById(R.id.iv_empty_illustration);
         emptyView = findViewById(R.id.tv_empty);
         clearSearchButton = findViewById(R.id.btn_clear_search);
         totalsView = findViewById(R.id.tv_totals);
@@ -252,10 +255,13 @@ public class TransactionListActivity extends BaseActivity {
         adapter.submitList(items, reordered ? () -> list.scrollToPosition(0) : null);
         emptyState.setVisibility(items.isEmpty() ? View.VISIBLE : View.GONE);
         boolean searching = !viewModel.getQuery().isEmpty();
-        emptyView.setText(searching
-                ? R.string.transactions_search_empty : R.string.transactions_empty);
         boolean hasFilters = searching || viewModel.getCategoryId() != 0
                 || !EntryType.ALL.equals(viewModel.getType());
+        emptyView.setText(searching
+                ? R.string.transactions_search_empty : R.string.transactions_empty);
+        emptyIllustration.setImageResource(hasFilters
+                ? R.drawable.il_extrack_no_search_results
+                : R.drawable.il_extrack_no_transactions);
         clearSearchButton.setVisibility(items.isEmpty() && hasFilters
                 ? View.VISIBLE : View.GONE);
         clearSearchButton.setOnClickListener(v -> {

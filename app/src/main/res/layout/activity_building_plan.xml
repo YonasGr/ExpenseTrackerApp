@@ -27,8 +27,7 @@
             android:background="@drawable/bg_tile_warm_round"
             android:contentDescription="@null"
             android:padding="28dp"
-            android:src="@drawable/ic_tune"
-            app:tint="@color/on_secondary_container" />
+            android:src="@drawable/ic_extrack_settings" />
 
         <TextView
             android:id="@+id/tv_plan_title"

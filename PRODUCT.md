@@ -13,7 +13,7 @@ low-friction way to monitor daily spending. Users enter and maintain their own r
 
 ## Product Purpose
 
-ExpenseTracker helps people record income and expenses, organize transactions, monitor budgets,
+ExTrack helps people record income and expenses, organize transactions, monitor budgets,
 and review financial activity over a selected period. Success means users can understand where
 their money goes, track available balance, and plan from organized records.
 
@@ -44,7 +44,7 @@ on the device; users can export CSV files through the system file picker for use
 
 ## Brand Commitments
 
-- Product name: ExpenseTracker.
+- Product name: ExTrack.
 
 ## Evidence on Hand
 

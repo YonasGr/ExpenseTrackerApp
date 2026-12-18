@@ -25,8 +25,7 @@
             android:layout_marginEnd="@dimen/screen_padding"
             app:endIconMode="clear_text"
             app:hintEnabled="false"
-            app:startIconDrawable="@drawable/ic_search"
-            app:startIconTint="@color/on_surface_variant">
+            app:startIconDrawable="@drawable/ic_search">
 
             <com.google.android.material.textfield.TextInputEditText
                 android:id="@+id/et_search"
@@ -110,8 +109,7 @@
                 android:ellipsize="end"
                 android:maxLines="1"
                 app:icon="@drawable/ic_tune"
-                app:iconGravity="textStart"
-                app:iconTint="@color/on_surface" />
+                app:iconGravity="textStart" />
         </LinearLayout>
 
         <TextView
@@ -152,11 +150,11 @@
                 android:visibility="gone">
 
                 <ImageView
+                    android:id="@+id/iv_empty_illustration"
                     android:layout_width="64dp"
                     android:layout_height="64dp"
                     android:contentDescription="@null"
-                    android:src="@drawable/ic_search_off"
-                    app:tint="@color/on_surface_variant" />
+                    android:src="@drawable/il_extrack_no_transactions" />
 
                 <TextView
                     android:id="@+id/tv_empty"

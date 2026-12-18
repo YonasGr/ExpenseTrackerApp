@@ -58,6 +58,21 @@
     <color name="chart_income">#B3C5FF</color>
     <color name="chart_expense">#FFB598</color>
 
-    <color name="ic_launcher_background">#1F2129</color>
-    <color name="splash_background">#101417</color>
+    <color name="ic_launcher_background">#0B1220</color>
+    <color name="splash_background">#0B1220</color>
+
+    <!-- Fixed launcher identity; supporting UI tokens adapt to the dark surface. -->
+    <color name="brand_launcher_background">#0B1220</color>
+    <color name="brand_teal">#00796B</color>
+    <color name="brand_text_accent">#66DCC4</color>
+    <color name="brand_mint">#00C896</color>
+    <color name="brand_canvas">#101417</color>
+    <color name="brand_icon_ink">#F8FAFC</color>
+    <color name="brand_icon_inactive">#B2B9C4</color>
+    <color name="brand_art_surface">#272A2D</color>
+    <color name="brand_art_border">#45464C</color>
+    <color name="brand_art_muted">#A2A7B4</color>
+    <color name="brand_art_line">#45464C</color>
+    <color name="brand_art_wash">#103A33</color>
+    <color name="brand_splash_primary">#00796B</color>
 </resources>
