@@ -12,8 +12,11 @@ import android.widget.ProgressBar;
 import android.widget.TextView;
 
 import androidx.core.content.ContextCompat;
+import androidx.core.widget.NestedScrollView;
 import androidx.lifecycle.ViewModelProvider;
 import androidx.recyclerview.widget.RecyclerView;
+
+import com.google.android.material.floatingactionbutton.ExtendedFloatingActionButton;
 
 import com.expensetracker.R;
 import com.expensetracker.auth.ProfileActivity;
@@ -59,6 +62,9 @@ public class DashboardActivity extends BaseActivity {
     private View budgetAlert;
     private TextView budgetUsedView;
     private TextView balanceCaption;
+    private NestedScrollView dashboardScroll;
+    private ExtendedFloatingActionButton addFab;
+    private boolean hasTransactions;
     private LinearLayout plansList;
     private View plansHeading;
     private List<Goal> goals = new ArrayList<>();
@@ -71,6 +77,12 @@ public class DashboardActivity extends BaseActivity {
             return;
         }
         setContentView(R.layout.activity_dashboard);
+        dashboardScroll = findViewById(R.id.scroll_content);
+        addFab = findViewById(R.id.fab_add);
+        setAddFabVisible(false);
+        dashboardScroll.setOnScrollChangeListener((NestedScrollView view, int scrollX,
+                int scrollY, int oldScrollX, int oldScrollY) ->
+                setAddFabVisible(hasTransactions && scrollY == 0));
         setUpToolbar(R.string.nav_dashboard, false);
         budgetAlert = findViewById(R.id.alert_budget);
         budgetUsedView = findViewById(R.id.tv_budget_used);
@@ -131,7 +143,7 @@ public class DashboardActivity extends BaseActivity {
 
         new ViewModelProvider(this).get(ProfileViewModel.class)
                 .getUser().observe(this, this::showGreeting);
-        findViewById(R.id.fab_add).setOnClickListener(
+        addFab.setOnClickListener(
                 v -> startActivity(new Intent(this, TransactionFormActivity.class)));
         findViewById(R.id.btn_empty_add).setOnClickListener(
                 v -> startActivity(new Intent(this, TransactionFormActivity.class)));
@@ -160,6 +172,7 @@ public class DashboardActivity extends BaseActivity {
     }
 
     private void showTotals(PeriodTotals totals) {
+        hasTransactions = totals.hasTransactions;
         incomeView.setText(MoneyFormatter.format(totals.income));
         expenseView.setText(MoneyFormatter.format(totals.expense));
         balanceView.setText(MoneyFormatter.format(totals.balance()));
@@ -173,7 +186,15 @@ public class DashboardActivity extends BaseActivity {
         findViewById(R.id.row_recent_heading).setVisibility(withData);
         recentList.setVisibility(withData);
         emptyState.setVisibility(totals.hasTransactions ? View.GONE : View.VISIBLE);
-        findViewById(R.id.fab_add).setVisibility(withData);
+        setAddFabVisible(hasTransactions && dashboardScroll.getScrollY() == 0);
+    }
+
+    private void setAddFabVisible(boolean visible) {
+        if (visible && addFab.getVisibility() != View.VISIBLE) {
+            addFab.show();
+        } else if (!visible && addFab.getVisibility() == View.VISIBLE) {
+            addFab.hide();
+        }
     }
 
     /** The category under the most pressure this month, as a tappable alert (icon + text). */

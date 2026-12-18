@@ -12,6 +12,7 @@ import android.widget.TextView;
 import android.widget.Toast;
 
 import androidx.annotation.Nullable;
+import androidx.core.widget.NestedScrollView;
 import androidx.lifecycle.ViewModelProvider;
 import androidx.recyclerview.widget.RecyclerView;
 
@@ -26,6 +27,7 @@ import com.expensetracker.ui.Event;
 import com.expensetracker.ui.InputDialog;
 import com.expensetracker.ui.MoneyFormatter;
 import com.expensetracker.ui.MonthSelectorView;
+import com.google.android.material.floatingactionbutton.ExtendedFloatingActionButton;
 
 /** S7: monthly limits per expense category, with usage and an overall budget (FR-4.4 to FR-4.7). */
 public class BudgetActivity extends BaseActivity {
@@ -36,6 +38,8 @@ public class BudgetActivity extends BaseActivity {
     private TextView summaryCaption;
     private TextView summaryStatus;
     private ImageView summaryIllustration;
+    private NestedScrollView budgetScroll;
+    private ExtendedFloatingActionButton addCategoryFab;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -44,6 +48,11 @@ public class BudgetActivity extends BaseActivity {
             return;
         }
         setContentView(R.layout.activity_budget);
+        budgetScroll = findViewById(R.id.scroll_content);
+        addCategoryFab = findViewById(R.id.fab_add_category);
+        budgetScroll.setOnScrollChangeListener((NestedScrollView view, int scrollX,
+                int scrollY, int oldScrollX, int oldScrollY) ->
+                setCategoryFabVisible(scrollY == 0));
         setUpToolbar(R.string.nav_budget, false);
         setUpBottomNav(R.id.nav_budget);
         viewModel = new ViewModelProvider(this).get(SummaryViewModel.class);
@@ -72,9 +81,17 @@ public class BudgetActivity extends BaseActivity {
         });
         findViewById(R.id.btn_manage_categories).setOnClickListener(
                 v -> startActivity(new Intent(this, CategoryActivity.class)));
-        findViewById(R.id.fab_add_category).setOnClickListener(
+        addCategoryFab.setOnClickListener(
                 v -> startActivity(new Intent(this, CategoryActivity.class)
                         .putExtra(CategoryActivity.EXTRA_ADD, true)));
+    }
+
+    private void setCategoryFabVisible(boolean visible) {
+        if (visible && addCategoryFab.getVisibility() != View.VISIBLE) {
+            addCategoryFab.show();
+        } else if (!visible && addCategoryFab.getVisibility() == View.VISIBLE) {
+            addCategoryFab.hide();
+        }
     }
 
     @Override
