@@ -41,6 +41,36 @@
             android:name=".auth.ProfileActivity"
             android:exported="false" />
         <activity
+            android:name=".auth.EditProfileActivity"
+            android:exported="false"
+            android:windowSoftInputMode="adjustResize" />
+        <activity
+            android:name=".auth.SecurityActivity"
+            android:exported="false" />
+        <activity
+            android:name=".auth.ChangeEmailActivity"
+            android:exported="false"
+            android:windowSoftInputMode="adjustResize" />
+        <activity
+            android:name=".auth.ChangePasswordActivity"
+            android:exported="false"
+            android:windowSoftInputMode="adjustResize" />
+        <activity
+            android:name=".auth.AppearanceActivity"
+            android:exported="false" />
+        <activity
+            android:name=".auth.PinSetupActivity"
+            android:exported="false"
+            android:windowSoftInputMode="adjustResize" />
+        <activity
+            android:name=".auth.PinUnlockActivity"
+            android:exported="false"
+            android:windowSoftInputMode="adjustResize" />
+        <activity
+            android:name=".auth.PinRecoveryActivity"
+            android:exported="false"
+            android:windowSoftInputMode="adjustResize" />
+        <activity
             android:name=".reports.DashboardActivity"
             android:exported="false" />
         <activity

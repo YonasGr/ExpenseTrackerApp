@@ -99,6 +99,18 @@ public class Repository {
         }
     }
 
+    /** Changes the account email only after confirming the current local password. */
+    public AuthResult changeEmail(long userId, String email, String currentPassword) {
+        User user = db.userDao().findById(userId);
+        if (user == null) {
+            return AuthResult.failure(AuthResult.Status.USER_NOT_FOUND);
+        }
+        if (!PasswordHasher.verify(currentPassword, user.passwordSalt, user.passwordHash)) {
+            return AuthResult.failure(AuthResult.Status.WRONG_PASSWORD);
+        }
+        return updateProfile(userId, user.fullName, email);
+    }
+
     public AuthResult changePassword(long userId, String currentPassword, String newPassword) {
         User user = db.userDao().findById(userId);
         if (user == null) {

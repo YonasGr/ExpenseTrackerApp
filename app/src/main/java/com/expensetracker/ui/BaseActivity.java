@@ -2,11 +2,13 @@ package com.expensetracker.ui;
 
 import android.content.Intent;
 import android.content.res.ColorStateList;
+import android.net.Uri;
 import android.view.Menu;
 import android.view.MenuItem;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.FrameLayout;
+import android.widget.ImageView;
 import android.widget.TextView;
 
 import androidx.annotation.IdRes;
@@ -18,7 +20,11 @@ import androidx.lifecycle.ViewModelProvider;
 import com.expensetracker.ExpensetrackerApp;
 import com.expensetracker.R;
 import com.expensetracker.auth.ProfileActivity;
+import com.expensetracker.auth.AppPinCredentialStore;
+import com.expensetracker.auth.AppPinLockState;
+import com.expensetracker.auth.ProfilePhotoStore;
 import com.expensetracker.auth.ProfileViewModel;
+import com.expensetracker.auth.PinUnlockActivity;
 import com.expensetracker.budget.BudgetActivity;
 import com.expensetracker.reports.DashboardActivity;
 import com.expensetracker.reports.ReportsActivity;
@@ -38,6 +44,9 @@ public abstract class BaseActivity extends AppCompatActivity {
     private NavigationBarView bottomNav;
     @IdRes
     private int selectedNavId;
+    private boolean pinPromptShown;
+    private ImageView profileAvatar;
+    private TextView profileInitials;
 
     /** Sends the user to Login and returns false when nobody is signed in. */
     protected boolean requireSession() {
@@ -115,10 +124,14 @@ public abstract class BaseActivity extends AppCompatActivity {
             return;
         }
         View action = item.getActionView();
-        TextView initials = action.findViewById(R.id.tv_avatar);
+        profileInitials = action.findViewById(R.id.tv_avatar);
+        profileAvatar = action.findViewById(R.id.iv_profile_avatar);
         action.setOnClickListener(v -> startActivity(new Intent(this, ProfileActivity.class)));
         new ViewModelProvider(this).get(ProfileViewModel.class).getUser().observe(this,
-                user -> initials.setText(user == null ? "" : Initials.of(user.fullName)));
+                user -> {
+                    profileInitials.setText(user == null ? "" : Initials.of(user.fullName));
+                    refreshProfileAvatar();
+                });
     }
 
     /** Coming back to any screen is the moment recurring entries are brought up to date. */
@@ -126,7 +139,7 @@ public abstract class BaseActivity extends AppCompatActivity {
     protected void onStart() {
         super.onStart();
         ExpensetrackerApp app = ExpensetrackerApp.from(this);
-        if (app.getSessionManager().isSignedIn()) {
+        if (bottomNav != null && app.getSessionManager().isSignedIn()) {
             app.postDueEntries();
         }
     }
@@ -138,12 +151,46 @@ public abstract class BaseActivity extends AppCompatActivity {
         if (bottomNav != null) {
             bottomNav.getMenu().findItem(selectedNavId).setChecked(true);
         }
+        refreshProfileAvatar();
+        if (pinPromptShown) {
+            pinPromptShown = false;
+            return;
+        }
+        ExpensetrackerApp app = ExpensetrackerApp.from(this);
+        long userId = app.getSessionManager().getUserId();
+        if (app.getSessionManager().isSignedIn()
+                && AppPinCredentialStore.hasPin(this, userId)
+                && !AppPinLockState.isUnlocked()) {
+            pinPromptShown = true;
+            startActivity(new Intent(this, PinUnlockActivity.class));
+        }
     }
 
     @Override
     public boolean onSupportNavigateUp() {
         finish();
         return true;
+    }
+
+    private void refreshProfileAvatar() {
+        if (profileAvatar == null || profileInitials == null) {
+            return;
+        }
+        String uri = ProfilePhotoStore.load(this);
+        if (uri == null) {
+            profileAvatar.setVisibility(View.GONE);
+            profileInitials.setVisibility(View.VISIBLE);
+            return;
+        }
+        try {
+            profileAvatar.setImageURI(Uri.parse(uri));
+            profileAvatar.setVisibility(View.VISIBLE);
+            profileInitials.setVisibility(View.GONE);
+        } catch (RuntimeException unreadablePhoto) {
+            ProfilePhotoStore.clear(this);
+            profileAvatar.setVisibility(View.GONE);
+            profileInitials.setVisibility(View.VISIBLE);
+        }
     }
 
     private void navigateTo(@IdRes int itemId) {

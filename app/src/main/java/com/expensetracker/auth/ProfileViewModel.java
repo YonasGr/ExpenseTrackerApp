@@ -56,8 +56,15 @@ public class ProfileViewModel extends AndroidViewModel {
                 () -> app.getRepository().changePassword(userId, currentPassword, newPassword));
     }
 
+    public void changeEmail(String email, String currentPassword) {
+        long userId = app.getSessionManager().getUserId();
+        run(profileResult, () ->
+                app.getRepository().changeEmail(userId, email, currentPassword));
+    }
+
     public void signOut() {
         app.getSessionManager().signOut();
+        AppPinLockState.lock();
     }
 
     private void run(MutableLiveData<Event<AuthResult>> target, Callable<AuthResult> work) {

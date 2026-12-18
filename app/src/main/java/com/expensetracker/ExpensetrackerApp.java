@@ -5,6 +5,7 @@ import android.content.Context;
 import android.util.Log;
 
 import com.expensetracker.auth.SessionManager;
+import com.expensetracker.auth.AppPinLockState;
 import com.expensetracker.data.AppDatabase;
 import com.expensetracker.data.PlanningRepository;
 import com.expensetracker.data.Repository;
@@ -41,6 +42,14 @@ public class ExpensetrackerApp extends Application {
                 Log.w(TAG, "Could not prepare the demo account", e);
             }
         });
+    }
+
+    @Override
+    public void onTrimMemory(int level) {
+        super.onTrimMemory(level);
+        if (level >= TRIM_MEMORY_UI_HIDDEN) {
+            AppPinLockState.lock();
+        }
     }
 
     public static ExpensetrackerApp from(Context context) {
