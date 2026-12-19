@@ -17,6 +17,7 @@ import com.expensetracker.R;
 import com.expensetracker.data.entity.User;
 import com.expensetracker.ui.Initials;
 import com.expensetracker.ui.Event;
+import com.expensetracker.ui.Feedback;
 import com.expensetracker.ui.BaseActivity;
 import com.google.android.material.button.MaterialButton;
 import com.google.android.material.textfield.TextInputEditText;
@@ -146,7 +147,7 @@ public class EditProfileActivity extends BaseActivity {
             Toast.makeText(this, R.string.profile_saved, Toast.LENGTH_SHORT).show();
             finish();
         } else {
-            Toast.makeText(this, R.string.error_generic, Toast.LENGTH_SHORT).show();
+            Feedback.error(this, R.string.error_save_failed, null);
         }
     }
 }

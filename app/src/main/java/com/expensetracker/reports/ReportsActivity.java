@@ -21,6 +21,7 @@ import com.expensetracker.data.model.BudgetWithSpent;
 import com.expensetracker.data.model.CategoryTotal;
 import com.expensetracker.ui.BaseActivity;
 import com.expensetracker.ui.Event;
+import com.expensetracker.ui.Feedback;
 import com.expensetracker.ui.MoneyFormatter;
 import com.expensetracker.ui.MonthPeriod;
 import com.expensetracker.ui.MonthSelectorView;
@@ -50,6 +51,7 @@ public class ReportsActivity extends BaseActivity {
     /** What the file being chosen will hold; null for every transaction. */
     @Nullable
     private MonthPeriod exportMonth;
+    private Uri lastExportFile;
     private final ActivityResultLauncher<String> exportFile = registerForActivityResult(
             new ActivityResultContracts.CreateDocument("text/csv"), this::onExportFileChosen);
 
@@ -128,22 +130,30 @@ public class ReportsActivity extends BaseActivity {
             exportFile.launch(getString(R.string.export_file_name,
                     month == null ? "all" : month.yearMonth()));
         } catch (ActivityNotFoundException noFilePicker) {
-            Toast.makeText(this, R.string.error_generic, Toast.LENGTH_SHORT).show();
+            Feedback.error(this, R.string.error_no_file_picker, null);
         }
     }
 
     private void onExportFileChosen(@Nullable Uri file) {
         if (file != null) {
+            lastExportFile = file;
             viewModel.export(file, exportMonth);
         }
     }
 
     private void onExported(Event<Integer> event) {
         Integer count = event == null ? null : event.getContentIfNotHandled();
-        if (count != null) {
-            Toast.makeText(this, count == SummaryViewModel.EXPORT_FAILED
-                    ? getString(R.string.export_failed)
-                    : getResources().getQuantityString(R.plurals.exported, count, count),
+        if (count == null) {
+            return;
+        }
+        if (count == SummaryViewModel.EXPORT_FAILED) {
+            Feedback.error(this, R.string.export_failed, () -> {
+                if (lastExportFile != null) {
+                    viewModel.export(lastExportFile, exportMonth);
+                }
+            });
+        } else {
+            Toast.makeText(this, getResources().getQuantityString(R.plurals.exported, count, count),
                     Toast.LENGTH_SHORT).show();
         }
     }

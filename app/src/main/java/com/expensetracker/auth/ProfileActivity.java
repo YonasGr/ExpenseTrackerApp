@@ -16,6 +16,7 @@ import com.expensetracker.onboarding.SetupActivity;
 import com.expensetracker.planning.GoalsActivity;
 import com.expensetracker.planning.RecurringActivity;
 import com.expensetracker.ui.Initials;
+import com.expensetracker.ui.Motion;
 import com.expensetracker.ui.Navigator;
 import com.expensetracker.ui.BaseActivity;
 import com.expensetracker.ui.ThemeSetting;
@@ -119,11 +120,14 @@ public class ProfileActivity extends BaseActivity {
         String next = ThemeSetting.DARK.equals(current) ? ThemeSetting.LIGHT
                 : ThemeSetting.LIGHT.equals(current) ? ThemeSetting.AUTO : ThemeSetting.DARK;
         ImageView indicator = findViewById(R.id.row_appearance).findViewById(R.id.iv_row_trailing);
-        indicator.animate().translationY(-7f).alpha(0f).setDuration(110L).withEndAction(() -> {
+        if (!Motion.enabled()) {
+            ThemeSetting.save(this, next);
+            return;
+        }
+        indicator.animate().alpha(0f).setDuration(90L).withEndAction(() -> {
             updateThemeIndicator(indicator, next);
-            indicator.setTranslationY(7f);
-            indicator.animate().translationY(0f).alpha(1f).rotationBy(360f)
-                    .setDuration(190L).withEndAction(() -> ThemeSetting.save(this, next)).start();
+            indicator.animate().alpha(1f).setDuration(120L)
+                    .withEndAction(() -> ThemeSetting.save(this, next)).start();
         }).start();
     }
 

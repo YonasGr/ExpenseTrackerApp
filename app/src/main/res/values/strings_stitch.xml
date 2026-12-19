@@ -17,7 +17,7 @@
     <string name="dashboard_budget_used">%1$d%% budget used</string>
     <string name="dashboard_plans">Goals &amp; upcoming</string>
     <string name="dashboard_goal_amounts">%1$s of %2$s · %3$d%%</string>
-    <string name="dashboard_next_due">Next due %1$s</string>
+    <string name="dashboard_next_due">Scheduled for %1$s</string>
     <string name="alert_over_budget">%1$s is over budget by %2$s</string>
     <string name="alert_near_limit">%1$s is at %2$d%% of its limit</string>
     <string name="alert_spent_of">%1$s spent of %2$s · tap to review</string>

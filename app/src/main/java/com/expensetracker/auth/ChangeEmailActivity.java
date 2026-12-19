@@ -10,6 +10,7 @@ import androidx.lifecycle.ViewModelProvider;
 import com.expensetracker.R;
 import com.expensetracker.data.entity.User;
 import com.expensetracker.ui.Event;
+import com.expensetracker.ui.Feedback;
 import com.expensetracker.ui.BaseActivity;
 import com.google.android.material.textfield.TextInputEditText;
 import com.google.android.material.textfield.TextInputLayout;
@@ -98,7 +99,7 @@ public class ChangeEmailActivity extends BaseActivity {
         } else if (result.getStatus() == AuthResult.Status.EMAIL_TAKEN) {
             emailLayout.setError(getString(R.string.error_email_taken));
         } else {
-            Toast.makeText(this, R.string.error_generic, Toast.LENGTH_SHORT).show();
+            Feedback.error(this, R.string.error_save_failed, null);
         }
     }
 

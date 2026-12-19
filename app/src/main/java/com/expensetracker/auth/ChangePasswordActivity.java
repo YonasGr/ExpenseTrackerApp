@@ -9,6 +9,7 @@ import androidx.lifecycle.ViewModelProvider;
 
 import com.expensetracker.R;
 import com.expensetracker.ui.Event;
+import com.expensetracker.ui.Feedback;
 import com.expensetracker.ui.BaseActivity;
 import com.google.android.material.textfield.TextInputEditText;
 import com.google.android.material.textfield.TextInputLayout;
@@ -93,7 +94,7 @@ public class ChangePasswordActivity extends BaseActivity {
         } else if (result.getStatus() == AuthResult.Status.WRONG_PASSWORD) {
             currentLayout.setError(getString(R.string.error_wrong_current_password));
         } else {
-            Toast.makeText(this, R.string.error_generic, Toast.LENGTH_SHORT).show();
+            Feedback.error(this, R.string.error_save_failed, null);
         }
     }
 

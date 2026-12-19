@@ -8,6 +8,7 @@ import androidx.core.content.ContextCompat;
 import com.expensetracker.R;
 import com.expensetracker.ui.ThemeSetting;
 import com.expensetracker.ui.BaseActivity;
+import com.expensetracker.ui.Motion;
 import com.google.android.material.card.MaterialCardView;
 
 /** A tactile three choice theme picker with a small sun/moon motion cue. */
@@ -51,10 +52,14 @@ public class AppearanceActivity extends BaseActivity {
         }
         selectedTheme = theme;
         updateSelection();
+        if (!Motion.enabled()) {
+            ThemeSetting.save(this, theme);
+            return;
+        }
+        // One short, quiet press-and-release; the theme change itself is the feedback.
         ImageView icon = findViewById(iconId);
-        icon.animate().rotationBy(180f).scaleX(1.18f).scaleY(1.18f).setDuration(210L)
+        icon.animate().scaleX(1.06f).scaleY(1.06f).setDuration(120L)
                 .withEndAction(() -> {
-                    icon.setRotation(0f);
                     icon.setScaleX(1f);
                     icon.setScaleY(1f);
                     if (theme.equals(selectedTheme)) {
@@ -81,7 +86,10 @@ public class AppearanceActivity extends BaseActivity {
     }
 
     private void pulse(ImageView icon) {
-        icon.animate().scaleX(1.12f).scaleY(1.12f).setDuration(110L)
+        if (!Motion.enabled()) {
+            return;
+        }
+        icon.animate().scaleX(1.06f).scaleY(1.06f).setDuration(110L)
                 .withEndAction(() -> icon.animate().scaleX(1f).scaleY(1f)
                         .setDuration(140L).start()).start();
     }

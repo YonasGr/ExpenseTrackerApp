@@ -29,6 +29,9 @@
     <string name="error_invalid_credentials">Incorrect email or password</string>
     <string name="error_wrong_current_password">Current password is incorrect</string>
     <string name="error_generic">Something went wrong. Please try again.</string>
+    <string name="error_save_failed">Couldn’t save your changes. Try again.</string>
+    <string name="error_no_file_picker">No app on this device can save files, so the export was not created.</string>
+    <string name="action_retry">Try again</string>
     <string name="loading">Loading</string>
 
     <!-- Login -->
@@ -134,8 +137,8 @@
     <string name="error_no_category">Choose a category first</string>
     <string name="delete_transaction_title">Delete transaction?</string>
     <string name="delete_transaction_message">This cannot be undone.</string>
-    <string name="budget_warning_title">Over budget</string>
-    <string name="budget_warning_message">%1$s would reach %2$s of its %3$s monthly limit.</string>
+    <string name="budget_warning_title">Above the monthly limit</string>
+    <string name="budget_warning_message">%1$s would reach %2$s, which is %4$s above its %3$s monthly limit. You can still save it.</string>
 
     <!-- Budget and categories -->
     <string name="budget_overall_none">Set category limits to see your overall monthly budget.</string>
@@ -233,7 +236,7 @@
     <string name="export_title">Export transactions</string>
     <string name="export_everything">All transactions</string>
     <string name="export_file_name" translatable="false">expenses-%1$s.csv</string>
-    <string name="export_failed">The file could not be written</string>
+    <string name="export_failed">Couldn’t write the file. Your records in ExTrack are not affected.</string>
     <plurals name="exported">
         <item quantity="one">%1$d transaction exported</item>
         <item quantity="other">%1$d transactions exported</item>

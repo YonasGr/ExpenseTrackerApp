@@ -30,6 +30,7 @@ import com.expensetracker.ui.BaseActivity;
 import com.expensetracker.ui.CategoryIcons;
 import com.expensetracker.ui.Dates;
 import com.expensetracker.ui.Event;
+import com.expensetracker.ui.Feedback;
 import com.expensetracker.ui.MoneyFormatter;
 import com.google.android.material.button.MaterialButtonToggleGroup;
 import com.google.android.material.chip.Chip;
@@ -362,7 +363,8 @@ public class TransactionFormActivity extends BaseActivity {
                 .setTitle(R.string.budget_warning_title)
                 .setMessage(getString(R.string.budget_warning_message, warning.categoryName,
                         MoneyFormatter.format(warning.projectedSpent),
-                        MoneyFormatter.format(warning.limit)))
+                        MoneyFormatter.format(warning.limit),
+                        MoneyFormatter.format(warning.projectedSpent - warning.limit)))
                 .setPositiveButton(R.string.action_save_anyway,
                         (d, w) -> viewModel.save(lastCandidate, selectedFrequency(), true))
                 .setNegativeButton(R.string.action_cancel, null)
@@ -375,7 +377,11 @@ public class TransactionFormActivity extends BaseActivity {
             return;
         }
         if (outcome == TransactionFormViewModel.Outcome.ERROR) {
-            Toast.makeText(this, R.string.error_generic, Toast.LENGTH_SHORT).show();
+            Feedback.error(this, R.string.error_save_failed, () -> {
+                if (lastCandidate != null) {
+                    viewModel.save(lastCandidate, selectedFrequency(), false);
+                }
+            });
         } else {
             finish();
         }
