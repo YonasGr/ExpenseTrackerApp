@@ -138,13 +138,6 @@
     <string name="budget_warning_message">%1$s would reach %2$s of its %3$s monthly limit.</string>
 
     <!-- Budget and categories -->
-    <string name="budget_menu_categories">Manage categories</string>
-    <string name="budget_menu_copy">Copy last month’s limits</string>
-    <string name="budget_copy_none">No new limits to copy from %1$s</string>
-    <plurals name="budget_copied">
-        <item quantity="one">%1$d limit copied from %2$s</item>
-        <item quantity="other">%1$d limits copied from %2$s</item>
-    </plurals>
     <string name="budget_overall_none">Set category limits to see your overall monthly budget.</string>
     <string name="budget_no_limit">No limit set</string>
     <string name="budget_amounts">%1$s / %2$s</string>
@@ -250,6 +243,9 @@
     <string name="reports_chart_trend">Income vs expense by day</string>
     <string name="reports_chart_trend_hint">Follow daily income and expenses across the month.</string>
     <string name="reports_budget_usage">Budget usage</string>
+    <string name="reports_budget_details">Budget details</string>
+    <string name="report_budget_detail">%1$s · %2$s of %3$s (%4$d%%)</string>
+    <string name="profile_theme_current">Current theme: %1$s. Tap to change.</string>
     <string name="legend_income">Income</string>
     <string name="legend_expense">Expense</string>
     <string name="cd_category_chart">Bar chart of spending per category</string>

@@ -14,10 +14,8 @@ import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.core.content.ContextCompat;
 import androidx.lifecycle.ViewModelProvider;
-import androidx.recyclerview.widget.RecyclerView;
 
 import com.expensetracker.R;
-import com.expensetracker.budget.BudgetAdapter;
 import com.expensetracker.budget.BudgetMath;
 import com.expensetracker.data.model.BudgetWithSpent;
 import com.expensetracker.data.model.CategoryTotal;
@@ -43,11 +41,10 @@ public class ReportsActivity extends BaseActivity {
     private TextView balanceView;
     private TextView highestView;
     private View emptyState;
-    private TextView budgetHeading;
     private View contentGroup;
     private CategoryBarChartView categoryChart;
     private TrendChartView trendChart;
-    private BudgetAdapter budgetAdapter;
+    private List<BudgetWithSpent> budgetDetails = new ArrayList<>();
 
     private SummaryViewModel viewModel;
     /** What the file being chosen will hold; null for every transaction. */
@@ -80,13 +77,11 @@ public class ReportsActivity extends BaseActivity {
         balanceView = findViewById(R.id.tv_balance);
         highestView = findViewById(R.id.tv_highest);
         emptyState = findViewById(R.id.empty_state);
-        budgetHeading = findViewById(R.id.tv_budget_heading);
         contentGroup = findViewById(R.id.group_content);
         categoryChart = findViewById(R.id.chart_category);
         trendChart = findViewById(R.id.chart_trend);
 
-        budgetAdapter = new BudgetAdapter(null);
-        ((RecyclerView) findViewById(R.id.rv_budget)).setAdapter(budgetAdapter);
+        findViewById(R.id.btn_budget_details).setOnClickListener(v -> showBudgetDetails());
 
         viewModel.getTotals().observe(this, this::showTotals);
         viewModel.getCategoryTotals().observe(this, this::showCategories);
@@ -191,7 +186,23 @@ public class ReportsActivity extends BaseActivity {
         Collections.sort(withLimit, Comparator.comparingInt(
                 (BudgetWithSpent budget) -> BudgetMath.percentUsed(
                         budget.spent, budget.limitAmount)).reversed());
-        budgetAdapter.submitList(withLimit);
-        budgetHeading.setVisibility(withLimit.isEmpty() ? View.GONE : View.VISIBLE);
+        budgetDetails = withLimit;
+        findViewById(R.id.btn_budget_details).setVisibility(
+                withLimit.isEmpty() ? View.GONE : View.VISIBLE);
+    }
+
+    private void showBudgetDetails() {
+        CharSequence[] rows = new CharSequence[budgetDetails.size()];
+        for (int i = 0; i < budgetDetails.size(); i++) {
+            BudgetWithSpent budget = budgetDetails.get(i);
+            rows[i] = getString(R.string.report_budget_detail, budget.categoryName,
+                    MoneyFormatter.format(budget.spent), MoneyFormatter.format(budget.limitAmount),
+                    BudgetMath.percentUsed(budget.spent, budget.limitAmount));
+        }
+        new MaterialAlertDialogBuilder(this)
+                .setTitle(R.string.reports_budget_usage)
+                .setItems(rows, null)
+                .setPositiveButton(R.string.action_ok, null)
+                .show();
     }
 }

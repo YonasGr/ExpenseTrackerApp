@@ -12,17 +12,12 @@ import android.widget.ProgressBar;
 import android.widget.TextView;
 
 import androidx.core.content.ContextCompat;
-import androidx.core.widget.NestedScrollView;
 import androidx.lifecycle.ViewModelProvider;
-import androidx.recyclerview.widget.RecyclerView;
-
-import com.google.android.material.floatingactionbutton.ExtendedFloatingActionButton;
 
 import com.expensetracker.R;
 import com.expensetracker.auth.ProfileActivity;
 import com.expensetracker.auth.ProfileViewModel;
 import com.expensetracker.budget.BudgetMath;
-import com.expensetracker.budget.CategoryActivity;
 import com.expensetracker.budget.BudgetActivity;
 import com.expensetracker.data.entity.Goal;
 import com.expensetracker.data.entity.User;
@@ -31,7 +26,6 @@ import com.expensetracker.data.model.EntryType;
 import com.expensetracker.data.model.RecurringWithCategory;
 import com.expensetracker.planning.GoalMath;
 import com.expensetracker.planning.PlanningViewModel;
-import com.expensetracker.transaction.TransactionListActivity;
 import com.expensetracker.ui.Dates;
 import java.util.ArrayList;
 import java.util.Collections;
@@ -39,32 +33,25 @@ import java.util.Comparator;
 import java.util.List;
 import com.expensetracker.planning.GoalsActivity;
 import com.expensetracker.planning.RecurringActivity;
-import com.expensetracker.transaction.TransactionAdapter;
-import com.expensetracker.transaction.TransactionFormActivity;
 import com.expensetracker.ui.BaseActivity;
 import com.expensetracker.ui.Colors;
 import com.expensetracker.ui.MoneyFormatter;
 import com.expensetracker.ui.MonthSelectorView;
+import com.expensetracker.transaction.TransactionListActivity;
 
-/** S4: the month at a glance - totals, budget context and the latest transactions. */
+/** S4: a calm overview of the month, budget context and upcoming plans. */
 public class DashboardActivity extends BaseActivity {
 
     private TextView greetingView;
     private TextView incomeView;
     private TextView expenseView;
     private TextView balanceView;
-    private View emptyState;
-    private View recentHeading;
-    private View recentList;
     private View budgetCard;
     private TextView budgetSummary;
     private ProgressBar budgetProgress;
     private View budgetAlert;
     private TextView budgetUsedView;
     private TextView balanceCaption;
-    private NestedScrollView dashboardScroll;
-    private ExtendedFloatingActionButton addFab;
-    private boolean hasTransactions;
     private LinearLayout plansList;
     private View plansHeading;
     private List<Goal> goals = new ArrayList<>();
@@ -77,12 +64,6 @@ public class DashboardActivity extends BaseActivity {
             return;
         }
         setContentView(R.layout.activity_dashboard);
-        dashboardScroll = findViewById(R.id.scroll_content);
-        addFab = findViewById(R.id.fab_add);
-        setAddFabVisible(false);
-        dashboardScroll.setOnScrollChangeListener((NestedScrollView view, int scrollX,
-                int scrollY, int oldScrollX, int oldScrollY) ->
-                setAddFabVisible(hasTransactions && scrollY == 0));
         setUpToolbar(R.string.nav_dashboard, false);
         budgetAlert = findViewById(R.id.alert_budget);
         budgetUsedView = findViewById(R.id.tv_budget_used);
@@ -95,9 +76,6 @@ public class DashboardActivity extends BaseActivity {
         incomeView = findViewById(R.id.tv_income);
         expenseView = findViewById(R.id.tv_expense);
         balanceView = findViewById(R.id.tv_balance);
-        emptyState = findViewById(R.id.empty_state);
-        recentHeading = findViewById(R.id.tv_recent_heading);
-        recentList = findViewById(R.id.rv_recent);
         budgetCard = findViewById(R.id.card_budget);
         budgetSummary = findViewById(R.id.tv_budget_summary);
         budgetProgress = findViewById(R.id.pb_overall_budget);
@@ -106,11 +84,6 @@ public class DashboardActivity extends BaseActivity {
         MonthSelectorView selector = findViewById(R.id.month_selector);
         selector.setMonth(summary.getMonth().getValue());
         selector.setOnMonthChangeListener(summary::setMonth);
-
-        TransactionAdapter adapter = new TransactionAdapter(item ->
-                startActivity(new Intent(this, TransactionFormActivity.class)
-                        .putExtra(TransactionFormActivity.EXTRA_ID, item.transaction.id)));
-        ((RecyclerView) recentList).setAdapter(adapter);
 
         summary.getMonth().observe(this, m ->
                 balanceCaption.setText(getString(R.string.dashboard_balance_caption, m.label())));
@@ -124,29 +97,16 @@ public class DashboardActivity extends BaseActivity {
             recurring = list;
             showPlans();
         });
-        findViewById(R.id.btn_see_all).setOnClickListener(
-                v -> startActivity(new Intent(this, TransactionListActivity.class)));
-        findViewById(R.id.btn_open_goals).setOnClickListener(
-                v -> startActivity(new Intent(this, GoalsActivity.class)));
-        findViewById(R.id.btn_open_recurring).setOnClickListener(
-                v -> startActivity(new Intent(this, RecurringActivity.class)));
-        findViewById(R.id.btn_open_categories).setOnClickListener(
-                v -> startActivity(new Intent(this, CategoryActivity.class)));
         budgetAlert.setOnClickListener(
                 v -> startActivity(new Intent(this, BudgetActivity.class)));
         summary.getTotals().observe(this, this::showTotals);
         summary.getOverall().observe(this, this::showOverall);
-        summary.getRecent().observe(this, adapter::submitList);
         TextView comparisonView = findViewById(R.id.tv_comparison);
         summary.getComparison().observe(this, comparison ->
                 ComparisonText.show(comparisonView, comparison, summary.getMonth().getValue()));
 
         new ViewModelProvider(this).get(ProfileViewModel.class)
                 .getUser().observe(this, this::showGreeting);
-        addFab.setOnClickListener(
-                v -> startActivity(new Intent(this, TransactionFormActivity.class)));
-        findViewById(R.id.btn_empty_add).setOnClickListener(
-                v -> startActivity(new Intent(this, TransactionFormActivity.class)));
     }
 
     @Override
@@ -172,7 +132,6 @@ public class DashboardActivity extends BaseActivity {
     }
 
     private void showTotals(PeriodTotals totals) {
-        hasTransactions = totals.hasTransactions;
         incomeView.setText(MoneyFormatter.format(totals.income));
         expenseView.setText(MoneyFormatter.format(totals.expense));
         balanceView.setText(MoneyFormatter.format(totals.balance()));
@@ -181,20 +140,6 @@ public class DashboardActivity extends BaseActivity {
         balanceView.setTextColor(ContextCompat.getColor(this,
                 totals.balance() >= 0 ? R.color.on_surface : R.color.negative));
 
-        int withData = totals.hasTransactions ? View.VISIBLE : View.GONE;
-        recentHeading.setVisibility(withData);
-        findViewById(R.id.row_recent_heading).setVisibility(withData);
-        recentList.setVisibility(withData);
-        emptyState.setVisibility(totals.hasTransactions ? View.GONE : View.VISIBLE);
-        setAddFabVisible(hasTransactions && dashboardScroll.getScrollY() == 0);
-    }
-
-    private void setAddFabVisible(boolean visible) {
-        if (visible && addFab.getVisibility() != View.VISIBLE) {
-            addFab.show();
-        } else if (!visible && addFab.getVisibility() == View.VISIBLE) {
-            addFab.hide();
-        }
     }
 
     /** The category under the most pressure this month, as a tappable alert (icon + text). */

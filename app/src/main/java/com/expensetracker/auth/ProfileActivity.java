@@ -18,6 +18,7 @@ import com.expensetracker.planning.RecurringActivity;
 import com.expensetracker.ui.Initials;
 import com.expensetracker.ui.Navigator;
 import com.expensetracker.ui.BaseActivity;
+import com.expensetracker.ui.ThemeSetting;
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 
 /** A compact account hub; each setting opens its own focused screen. */
@@ -46,7 +47,8 @@ public class ProfileActivity extends BaseActivity {
         setRow(R.id.row_security, R.drawable.ic_lock, R.string.profile_security,
                 () -> startActivity(new Intent(this, SecurityActivity.class)));
         setRow(R.id.row_appearance, R.drawable.ic_extrack_settings, R.string.profile_appearance,
-                () -> startActivity(new Intent(this, AppearanceActivity.class)));
+                this::cycleTheme);
+        refreshThemeIndicator();
         setRow(R.id.row_categories, R.drawable.ic_categories, R.string.categories_title,
                 () -> startActivity(new Intent(this, CategoryActivity.class)));
         setRow(R.id.row_goals, R.drawable.ic_goal, R.string.goals_title,
@@ -107,8 +109,40 @@ public class ProfileActivity extends BaseActivity {
     private void setRow(int rowId, int iconId, int titleId, Runnable action) {
         View row = findViewById(rowId);
         ((ImageView) row.findViewById(R.id.iv_row_icon)).setImageResource(iconId);
+        row.findViewById(R.id.iv_row_trailing).setVisibility(View.VISIBLE);
         ((TextView) row.findViewById(R.id.tv_row_title)).setText(titleId);
         row.setOnClickListener(v -> action.run());
+    }
+
+    private void cycleTheme() {
+        String current = ThemeSetting.load(this);
+        String next = ThemeSetting.DARK.equals(current) ? ThemeSetting.LIGHT
+                : ThemeSetting.LIGHT.equals(current) ? ThemeSetting.AUTO : ThemeSetting.DARK;
+        ImageView indicator = findViewById(R.id.iv_row_trailing);
+        indicator.animate().translationY(-7f).alpha(0f).setDuration(110L).withEndAction(() -> {
+            updateThemeIndicator(indicator, next);
+            indicator.setTranslationY(7f);
+            indicator.animate().translationY(0f).alpha(1f).rotationBy(360f)
+                    .setDuration(190L).withEndAction(() -> ThemeSetting.save(this, next)).start();
+        }).start();
+    }
+
+    private void refreshThemeIndicator() {
+        updateThemeIndicator(findViewById(R.id.iv_row_trailing), ThemeSetting.load(this));
+    }
+
+    private void updateThemeIndicator(ImageView indicator, String theme) {
+        int icon = ThemeSetting.LIGHT.equals(theme) ? R.drawable.ic_sun
+                : ThemeSetting.DARK.equals(theme) ? R.drawable.ic_moon
+                : R.drawable.ic_device_theme;
+        int label = ThemeSetting.LIGHT.equals(theme) ? R.string.appearance_daylight
+                : ThemeSetting.DARK.equals(theme) ? R.string.appearance_moonlight
+                : R.string.appearance_device;
+        indicator.setImageResource(icon);
+        indicator.setContentDescription(getString(R.string.profile_theme_current,
+                getString(label)));
+        indicator.setColorFilter(androidx.core.content.ContextCompat.getColor(this,
+                R.color.on_surface_variant));
     }
 
     private void confirmSignOut() {

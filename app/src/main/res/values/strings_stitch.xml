@@ -7,7 +7,6 @@
     <string name="action_see_all">See all</string>
     <string name="action_manage">Manage</string>
     <string name="action_add_category">Add category</string>
-    <string name="action_copy_limits">Copy %1$s limits</string>
     <string name="action_export_csv">Export CSV report</string>
     <string name="action_edit_entry">Edit entry</string>
     <string name="cd_back">Back</string>

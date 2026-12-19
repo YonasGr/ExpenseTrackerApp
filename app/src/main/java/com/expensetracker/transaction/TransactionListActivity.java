@@ -117,7 +117,7 @@ public class TransactionListActivity extends BaseActivity {
             setUpTabs();
             setUpMonthSelector();
             viewModel.getCategories().observe(this, this::showCategoryFilter);
-            findViewById(R.id.fab_add).setOnClickListener(v -> startActivity(
+            findViewById(R.id.btn_add_transaction).setOnClickListener(v -> startActivity(
                     new Intent(this, TransactionFormActivity.class)
                             .putExtra(TransactionFormActivity.EXTRA_TYPE, viewModel.getType())));
         }
@@ -158,7 +158,8 @@ public class TransactionListActivity extends BaseActivity {
     private void showSingleCategory() {
         Intent intent = getIntent();
         setTitle(intent.getStringExtra(EXTRA_CATEGORY_NAME));
-        for (int id : new int[] {R.id.chips_scroll, R.id.filter_row, R.id.bottom_nav, R.id.fab_add}) {
+        for (int id : new int[] {R.id.chips_scroll, R.id.filter_row, R.id.bottom_nav,
+                R.id.btn_add_transaction}) {
             findViewById(id).setVisibility(View.GONE);
         }
         viewModel.showOnlyCategory(intent.getStringExtra(EXTRA_CATEGORY_TYPE),

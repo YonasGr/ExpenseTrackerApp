@@ -39,15 +39,32 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content" />
 
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/item_spacing"
+                    android:gravity="end"
+                    android:orientation="horizontal">
+
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/btn_add_category"
+                        style="@style/Widget.ExpenseTracker.Button.Secondary"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="@string/action_add_category"
+                        app:icon="@drawable/ic_add"
+                        app:iconGravity="textStart" />
+                </LinearLayout>
+
                 <!-- Summary of the month's limits: the warm tint marks the featured metric. -->
                 <LinearLayout
                     android:id="@+id/card_summary"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="@dimen/screen_padding"
-                    android:background="@drawable/bg_tile_warm"
                     android:orientation="vertical"
-                    android:padding="@dimen/card_padding">
+                    android:paddingTop="@dimen/item_spacing"
+                    android:paddingBottom="@dimen/item_spacing">
 
                     <TextView
                         android:id="@+id/tv_summary_caption"
@@ -62,7 +79,7 @@
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="4dp"
-                        android:minHeight="48dp"
+                        android:minHeight="40dp"
                         android:textColor="@color/on_secondary_container" />
 
                     <ProgressBar
@@ -81,32 +98,12 @@
                         android:layout_marginTop="@dimen/item_spacing"
                         android:textColor="@color/on_secondary_container" />
 
-                    <ImageView
-                        android:id="@+id/iv_budget_illustration"
-                        android:layout_width="72dp"
-                        android:layout_height="72dp"
-                        android:layout_gravity="center_horizontal"
-                        android:layout_marginTop="@dimen/item_spacing"
-                        android:contentDescription="@null"
-                        android:src="@drawable/il_extrack_empty_budget"
-                        android:visibility="gone" />
                 </LinearLayout>
-
-                <com.google.android.material.button.MaterialButton
-                    android:id="@+id/btn_copy_limits"
-                    style="@style/Widget.ExpenseTracker.Button.Secondary"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="@dimen/item_spacing"
-                    android:text="@string/action_copy_limits"
-                    app:icon="@drawable/ic_copy"
-                    app:iconGravity="textStart"
-                    app:iconTint="@color/on_surface" />
 
                 <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="@dimen/section_spacing"
+                    android:layout_marginTop="@dimen/item_spacing"
                     android:gravity="center_vertical"
                     android:orientation="horizontal">
 
@@ -123,6 +120,7 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:text="@string/action_manage" />
+
                 </LinearLayout>
 
                 <androidx.recyclerview.widget.RecyclerView
@@ -138,14 +136,4 @@
 
     <include layout="@layout/view_bottom_nav" />
 
-    <com.google.android.material.floatingactionbutton.ExtendedFloatingActionButton
-        android:id="@+id/fab_add_category"
-        style="@style/Widget.ExpenseTracker.ExtendedFab"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_gravity="bottom|end"
-        android:layout_marginEnd="@dimen/nav_margin"
-        android:layout_marginBottom="@dimen/fab_bottom_margin"
-        android:text="@string/action_add_category"
-        app:icon="@drawable/ic_add" />
 </FrameLayout>

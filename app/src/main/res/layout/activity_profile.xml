@@ -29,12 +29,6 @@
             android:paddingEnd="@dimen/screen_padding"
             android:paddingBottom="@dimen/section_spacing">
 
-            <TextView
-                style="@style/Widget.ExpenseTracker.ScreenTitle"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:text="@string/profile_welcome" />
-
             <com.google.android.material.card.MaterialCardView
                 android:id="@+id/row_edit_profile"
                 android:layout_width="match_parent"
@@ -54,11 +48,11 @@
                     android:layout_height="wrap_content"
                     android:gravity="center_vertical"
                     android:orientation="horizontal"
-                    android:padding="@dimen/card_padding">
+                    android:padding="@dimen/item_spacing">
 
                     <FrameLayout
-                        android:layout_width="72dp"
-                        android:layout_height="72dp">
+                        android:layout_width="56dp"
+                        android:layout_height="56dp">
 
                         <ImageView
                             android:id="@+id/iv_profile_photo"
@@ -186,55 +180,49 @@
                     android:tag="setup" />
             </LinearLayout>
 
-            <TextView
-                style="@style/Widget.ExpenseTracker.SectionTitle"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="@dimen/section_spacing"
-                android:text="@string/profile_section_about" />
-
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="@dimen/item_spacing"
-                android:background="@drawable/bg_tile"
-                android:divider="@drawable/divider_hairline"
-                android:orientation="vertical"
-                android:showDividers="middle">
+                android:layout_marginTop="@dimen/section_spacing"
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
+
+                <TextView
+                    android:id="@+id/tv_app_version"
+                    style="@style/Widget.ExpenseTracker.SummaryLabel"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:ellipsize="end"
+                    android:maxLines="1"
+                    tools:text="ExTrack · version 0.1.0" />
 
                 <TextView
                     android:id="@+id/row_about"
-                    style="@style/Widget.ExpenseTracker.Body"
-                    android:layout_width="match_parent"
+                    style="@style/Widget.ExpenseTracker.Label"
+                    android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:background="?attr/selectableItemBackground"
                     android:gravity="center_vertical"
-                    android:minHeight="56dp"
-                    android:paddingStart="@dimen/screen_padding"
-                    android:paddingEnd="@dimen/screen_padding"
+                    android:minHeight="@dimen/min_touch_target"
+                    android:paddingStart="@dimen/item_spacing"
+                    android:paddingEnd="@dimen/item_spacing"
+                    android:textColor="@color/primary"
                     android:text="@string/profile_about" />
 
                 <TextView
                     android:id="@+id/row_terms"
-                    style="@style/Widget.ExpenseTracker.Body"
-                    android:layout_width="match_parent"
+                    style="@style/Widget.ExpenseTracker.Label"
+                    android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:background="?attr/selectableItemBackground"
                     android:gravity="center_vertical"
-                    android:minHeight="56dp"
-                    android:paddingStart="@dimen/screen_padding"
-                    android:paddingEnd="@dimen/screen_padding"
+                    android:minHeight="@dimen/min_touch_target"
+                    android:paddingStart="@dimen/item_spacing"
+                    android:paddingEnd="@dimen/item_spacing"
+                    android:textColor="@color/primary"
                     android:text="@string/profile_terms" />
             </LinearLayout>
-
-            <TextView
-                android:id="@+id/tv_app_version"
-                style="@style/Widget.ExpenseTracker.SummaryLabel"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="@dimen/item_spacing"
-                android:gravity="center"
-                tools:text="ExTrack · version 0.1.0" />
 
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/btn_sign_out"
