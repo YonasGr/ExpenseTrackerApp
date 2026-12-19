@@ -95,6 +95,7 @@
                 android:layout_height="48dp"
                 android:layout_marginStart="@dimen/item_spacing"
                 android:contentDescription="@string/cd_add_transaction"
+                android:gravity="center"
                 android:insetTop="0dp"
                 android:insetBottom="0dp"
                 android:minWidth="48dp"

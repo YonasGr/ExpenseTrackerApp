@@ -118,7 +118,7 @@ public class ProfileActivity extends BaseActivity {
         String current = ThemeSetting.load(this);
         String next = ThemeSetting.DARK.equals(current) ? ThemeSetting.LIGHT
                 : ThemeSetting.LIGHT.equals(current) ? ThemeSetting.AUTO : ThemeSetting.DARK;
-        ImageView indicator = findViewById(R.id.iv_row_trailing);
+        ImageView indicator = findViewById(R.id.row_appearance).findViewById(R.id.iv_row_trailing);
         indicator.animate().translationY(-7f).alpha(0f).setDuration(110L).withEndAction(() -> {
             updateThemeIndicator(indicator, next);
             indicator.setTranslationY(7f);
@@ -128,7 +128,8 @@ public class ProfileActivity extends BaseActivity {
     }
 
     private void refreshThemeIndicator() {
-        updateThemeIndicator(findViewById(R.id.iv_row_trailing), ThemeSetting.load(this));
+        ImageView indicator = findViewById(R.id.row_appearance).findViewById(R.id.iv_row_trailing);
+        updateThemeIndicator(indicator, ThemeSetting.load(this));
     }
 
     private void updateThemeIndicator(ImageView indicator, String theme) {
