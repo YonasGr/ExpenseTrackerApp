@@ -26,8 +26,8 @@ public class PinRecoveryActivity extends AppCompatActivity {
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
-        EdgeToEdgeHelper.enable(this);
         super.onCreate(savedInstanceState);
+        EdgeToEdgeHelper.enable(this);
         ExpensetrackerApp app = ExpensetrackerApp.from(this);
         if (!app.getSessionManager().isSignedIn()) {
             Navigator.openLogin(this);

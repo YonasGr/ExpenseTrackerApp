@@ -78,8 +78,8 @@ public class SetupActivity extends AppCompatActivity {
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
-        EdgeToEdgeHelper.enable(this);
         super.onCreate(savedInstanceState);
+        EdgeToEdgeHelper.enable(this);
         if (!ExpensetrackerApp.from(this).getSessionManager().isSignedIn()) {
             Navigator.openLogin(this);
             return;

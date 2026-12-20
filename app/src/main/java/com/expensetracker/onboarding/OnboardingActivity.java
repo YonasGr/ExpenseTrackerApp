@@ -58,8 +58,8 @@ public class OnboardingActivity extends AppCompatActivity {
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
-        EdgeToEdgeHelper.enable(this);
         super.onCreate(savedInstanceState);
+        EdgeToEdgeHelper.enable(this);
         setContentView(R.layout.activity_onboarding);
         EdgeToEdgeHelper.applyRootInsets(findViewById(android.R.id.content));
 

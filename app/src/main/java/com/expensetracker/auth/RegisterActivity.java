@@ -34,8 +34,8 @@ public class RegisterActivity extends AppCompatActivity {
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
-        EdgeToEdgeHelper.enable(this);
         super.onCreate(savedInstanceState);
+        EdgeToEdgeHelper.enable(this);
         setContentView(R.layout.activity_register);
         EdgeToEdgeHelper.applyRootInsets(findViewById(android.R.id.content));
 

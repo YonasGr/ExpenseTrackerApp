@@ -51,8 +51,8 @@ public abstract class BaseActivity extends AppCompatActivity {
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
-        EdgeToEdgeHelper.enable(this);
         super.onCreate(savedInstanceState);
+        EdgeToEdgeHelper.enable(this);
     }
 
     /** Sends the user to Login and returns false when nobody is signed in. */
@@ -81,7 +81,8 @@ public abstract class BaseActivity extends AppCompatActivity {
     protected void setUpBottomNav(@IdRes int selectedItemId) {
         selectedNavId = selectedItemId;
         FrameLayout host = findViewById(R.id.bottom_nav);
-        boolean expanded = getResources().getConfiguration().smallestScreenWidthDp >= 600;
+        // Use the current window width so split-screen and desktop resizing can switch modes.
+        boolean expanded = getResources().getConfiguration().screenWidthDp >= 600;
         bottomNav = expanded ? new NavigationRailView(this) : new BottomNavigationView(this);
         bottomNav.inflateMenu(R.menu.menu_bottom_nav);
         bottomNav.setBackgroundResource(R.drawable.bg_nav_bar);
@@ -121,7 +122,6 @@ public abstract class BaseActivity extends AppCompatActivity {
             }
         }
         bottomNav.setSelectedItemId(selectedItemId);
-        EdgeToEdgeHelper.applyBottomNavInsets(host);
         bottomNav.setOnItemSelectedListener(item -> {
             Motion.tapHaptic(bottomNav);
             navigateTo(item.getItemId());

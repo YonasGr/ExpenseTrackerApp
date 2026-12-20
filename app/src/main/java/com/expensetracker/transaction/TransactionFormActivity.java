@@ -68,6 +68,7 @@ public class TransactionFormActivity extends BaseActivity {
 
     private static final String STATE_DATE = "date";
     private static final String STATE_CATEGORY = "category";
+    private static final String STATE_TYPE = "entry_type";
 
     private TransactionFormViewModel viewModel;
     private MaterialButtonToggleGroup typeToggle;
@@ -116,6 +117,7 @@ public class TransactionFormActivity extends BaseActivity {
         if (restored) {
             dateMillis = savedInstanceState.getLong(STATE_DATE, dateMillis);
             pendingCategoryId = savedInstanceState.getLong(STATE_CATEGORY, 0);
+            viewModel.setType(savedInstanceState.getString(STATE_TYPE, EntryType.EXPENSE));
             existingShown = true; // the restored views already hold the user's edits
         } else {
             String type = getIntent().getStringExtra(EXTRA_TYPE);
@@ -216,7 +218,9 @@ public class TransactionFormActivity extends BaseActivity {
     protected void onSaveInstanceState(Bundle outState) {
         super.onSaveInstanceState(outState);
         outState.putLong(STATE_DATE, dateMillis);
-        outState.putLong(STATE_CATEGORY, pendingCategoryId != 0 ? pendingCategoryId : selectedCategoryId());
+        outState.putLong(STATE_CATEGORY, pendingCategoryId != 0
+                ? pendingCategoryId : selectedCategoryId());
+        outState.putString(STATE_TYPE, viewModel.getType().getValue());
     }
 
     @Override

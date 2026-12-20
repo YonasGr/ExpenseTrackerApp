@@ -40,7 +40,6 @@
         <item name="android:windowAnimationStyle">@style/Animation.ExpenseTracker.Activity</item>
         <item name="android:windowActivityTransitions">true</item>
         <item name="android:windowContentTransitions">true</item>
-        <item name="android:statusBarColor">@android:color/transparent</item>
         <item name="android:windowLightStatusBar">@bool/light_system_bars</item>
 
         <item name="homeAsUpIndicator">@drawable/ic_arrow_back</item>
@@ -110,25 +109,25 @@
         <item name="cornerSizeBottomRight">0dp</item>
     </style>
 
-    <style name="Widget.ExpenseTracker.DialogTitle" parent="MaterialAlertDialog.MaterialComponents.Title.Text">
+    <style name="Widget.ExpenseTracker.DialogTitle" parent="MaterialAlertDialog.Material3.Title.Text">
         <item name="android:fontFamily">@font/mulish</item>
         <item name="fontFamily">@font/mulish</item>
-        <item name="android:textColor">@color/on_surface</item>
+        <item name="android:textColor">?attr/colorOnSurface</item>
         <item name="android:textSize">@dimen/text_headline</item>
     </style>
 
-    <style name="Widget.ExpenseTracker.DialogBody" parent="MaterialAlertDialog.MaterialComponents.Body.Text">
-        <item name="android:textColor">@color/on_surface_variant</item>
+    <style name="Widget.ExpenseTracker.DialogBody" parent="MaterialAlertDialog.Material3.Body.Text">
+        <item name="android:textColor">?attr/colorOnSurfaceVariant</item>
         <item name="android:textSize">@dimen/text_body_large</item>
     </style>
 
-    <style name="Widget.ExpenseTracker.DialogChoice" parent="Widget.MaterialComponents.CheckedTextView">
-        <item name="android:textAppearance">?attr/textAppearanceBody2</item>
-        <item name="android:textColor">@color/on_surface</item>
+    <style name="Widget.ExpenseTracker.DialogChoice" parent="Widget.Material3.CheckedTextView">
+        <item name="android:textAppearance">?attr/textAppearanceBodyLarge</item>
+        <item name="android:textColor">?attr/colorOnSurface</item>
     </style>
 
-    <style name="Widget.ExpenseTracker.DialogButton" parent="Widget.MaterialComponents.Button.TextButton.Dialog">
-        <item name="android:textColor">@color/primary</item>
+    <style name="Widget.ExpenseTracker.DialogButton" parent="Widget.Material3.Button.TextButton.Dialog">
+        <item name="android:textColor">?attr/colorPrimary</item>
         <item name="android:textAppearance">@style/TextAppearance.ExpenseTracker.Button</item>
         <item name="rippleColor">@color/ripple</item>
     </style>
@@ -155,25 +154,25 @@
     </style>
 
     <!-- Snackbars are ink pills with an apricot action, as in the design. -->
-    <style name="Widget.ExpenseTracker.Snackbar" parent="Widget.MaterialComponents.Snackbar">
+    <style name="Widget.ExpenseTracker.Snackbar" parent="Widget.Material3.Snackbar">
         <item name="android:background">@drawable/bg_snackbar</item>
-        <item name="backgroundTint">@color/primary</item>
+        <item name="backgroundTint">?attr/colorPrimary</item>
         <item name="backgroundOverlayColorAlpha">0</item>
         <item name="android:layout_margin">16dp</item>
         <item name="android:elevation">6dp</item>
     </style>
 
-    <style name="Widget.ExpenseTracker.Snackbar.Text" parent="Widget.MaterialComponents.Snackbar.TextView">
-        <item name="android:textColor">@color/on_primary</item>
+    <style name="Widget.ExpenseTracker.Snackbar.Text" parent="Widget.Material3.Snackbar.TextView">
+        <item name="android:textColor">?attr/colorOnPrimary</item>
         <item name="android:textSize">@dimen/text_body</item>
     </style>
 
-    <style name="Widget.ExpenseTracker.Snackbar.Button" parent="Widget.MaterialComponents.Button.TextButton.Snackbar">
+    <style name="Widget.ExpenseTracker.Snackbar.Button" parent="Widget.Material3.Button.TextButton.Snackbar">
         <item name="android:textColor">@color/snackbar_action</item>
     </style>
 
     <!-- Text -->
-    <style name="TextAppearance.ExpenseTracker.Button" parent="TextAppearance.MaterialComponents.Button">
+    <style name="TextAppearance.ExpenseTracker.Button" parent="TextAppearance.Material3.LabelLarge">
         <item name="android:fontFamily">@font/lato</item>
         <item name="fontFamily">@font/lato</item>
         <item name="android:textStyle">bold</item>
@@ -182,7 +181,7 @@
         <item name="android:letterSpacing">0.01</item>
     </style>
 
-    <style name="TextAppearance.ExpenseTracker.NavLabel" parent="TextAppearance.MaterialComponents.Caption">
+    <style name="TextAppearance.ExpenseTracker.NavLabel" parent="TextAppearance.Material3.LabelSmall">
         <item name="android:fontFamily">@font/lato</item>
         <item name="fontFamily">@font/lato</item>
         <item name="android:textStyle">bold</item>
@@ -194,12 +193,12 @@
         <item name="android:textSize">@dimen/text_label</item>
     </style>
 
-    <style name="TextAppearance.ExpenseTracker.Toolbar" parent="TextAppearance.MaterialComponents.Headline6">
+    <style name="TextAppearance.ExpenseTracker.Toolbar" parent="TextAppearance.Material3.TitleLarge">
         <item name="android:fontFamily">@font/mulish</item>
         <item name="fontFamily">@font/mulish</item>
         <item name="android:textStyle">bold</item>
         <item name="android:textSize">@dimen/text_screen_title</item>
-        <item name="android:textColor">@color/on_surface</item>
+        <item name="android:textColor">?attr/colorOnSurface</item>
         <item name="android:letterSpacing">-0.01</item>
     </style>
 
@@ -208,7 +207,7 @@
         <item name="android:fontFamily">@font/mulish</item>
         <item name="fontFamily">@font/mulish</item>
         <item name="android:textStyle">bold</item>
-        <item name="android:textColor">@color/on_surface</item>
+        <item name="android:textColor">?attr/colorOnSurface</item>
         <item name="android:textSize">@dimen/text_screen_title</item>
         <item name="android:lineSpacingExtra">2sp</item>
     </style>
@@ -218,7 +217,7 @@
         <item name="android:fontFamily">@font/lato</item>
         <item name="fontFamily">@font/lato</item>
         <item name="android:textStyle">bold</item>
-        <item name="android:textColor">@color/on_surface</item>
+        <item name="android:textColor">?attr/colorOnSurface</item>
         <item name="android:textSize">@dimen/text_title</item>
     </style>
 
@@ -226,7 +225,7 @@
     <style name="Widget.ExpenseTracker.SummaryLabel" parent="">
         <item name="android:fontFamily">@font/lato</item>
         <item name="fontFamily">@font/lato</item>
-        <item name="android:textColor">@color/on_surface_variant</item>
+        <item name="android:textColor">?attr/colorOnSurfaceVariant</item>
         <item name="android:textSize">@dimen/text_body</item>
     </style>
 
@@ -235,14 +234,14 @@
         <item name="android:fontFamily">@font/lato</item>
         <item name="fontFamily">@font/lato</item>
         <item name="android:textStyle">bold</item>
-        <item name="android:textColor">@color/on_surface</item>
+        <item name="android:textColor">?attr/colorOnSurface</item>
         <item name="android:textSize">@dimen/text_label</item>
     </style>
 
     <style name="Widget.ExpenseTracker.Body" parent="">
         <item name="android:fontFamily">@font/lato</item>
         <item name="fontFamily">@font/lato</item>
-        <item name="android:textColor">@color/on_surface</item>
+        <item name="android:textColor">?attr/colorOnSurface</item>
         <item name="android:textSize">@dimen/text_body_large</item>
     </style>
 
@@ -254,7 +253,7 @@
         <item name="android:fontFeatureSettings">tnum</item>
         <item name="android:gravity">center_vertical</item>
         <item name="android:maxLines">1</item>
-        <item name="android:textColor">@color/on_surface</item>
+        <item name="android:textColor">?attr/colorOnSurface</item>
         <item name="android:textSize">@dimen/text_amount</item>
         <item name="autoSizeTextType">uniform</item>
         <item name="autoSizeMinTextSize">10sp</item>
@@ -270,7 +269,7 @@
     </style>
 
     <!-- Top app bar: transparent, headline title on the left, round icon buttons on the right -->
-    <style name="Widget.ExpenseTracker.Toolbar" parent="Widget.MaterialComponents.Toolbar">
+    <style name="Widget.ExpenseTracker.Toolbar" parent="Widget.Material3.Toolbar">
         <item name="android:background">@android:color/transparent</item>
         <item name="titleTextAppearance">@style/TextAppearance.ExpenseTracker.Toolbar</item>
         <item name="contentInsetStart">16dp</item>
@@ -293,17 +292,17 @@
         <item name="android:insetTop">0dp</item>
         <item name="android:insetBottom">0dp</item>
         <item name="android:minHeight">@dimen/button_height</item>
-        <item name="android:textColor">@color/on_primary</item>
-        <item name="backgroundTint">@color/primary</item>
+        <item name="android:textColor">?attr/colorOnPrimary</item>
+        <item name="backgroundTint">?attr/colorPrimary</item>
         <item name="rippleColor">@color/ripple</item>
         <item name="cornerRadius">@dimen/corner_pill</item>
     </style>
 
     <style name="Widget.ExpenseTracker.Button.Secondary">
-        <item name="android:textColor">@color/on_surface</item>
+        <item name="android:textColor">?attr/colorOnSurface</item>
         <item name="backgroundTint">@color/glass_strong</item>
         <item name="rippleColor">@color/ripple</item>
-        <item name="strokeColor">@color/outline_variant</item>
+        <item name="strokeColor">?attr/colorOutlineVariant</item>
         <item name="strokeWidth">1dp</item>
     </style>
 
@@ -312,16 +311,16 @@
         <item name="android:insetTop">0dp</item>
         <item name="android:insetBottom">0dp</item>
         <item name="android:minHeight">@dimen/min_touch_target</item>
-        <item name="android:textColor">@color/accent</item>
+        <item name="android:textColor">?attr/colorTertiary</item>
         <item name="rippleColor">@color/ripple</item>
         <item name="cornerRadius">@dimen/corner_pill</item>
     </style>
 
     <!-- Destructive text action (sign out, delete). -->
     <style name="Widget.ExpenseTracker.Button.Danger" parent="Widget.ExpenseTracker.Button.Secondary">
-        <item name="android:textColor">@color/negative</item>
-        <item name="strokeColor">@color/negative</item>
-        <item name="iconTint">@color/negative</item>
+        <item name="android:textColor">?attr/colorError</item>
+        <item name="strokeColor">?attr/colorError</item>
+        <item name="iconTint">?attr/colorError</item>
     </style>
 
     <style name="Widget.ExpenseTracker.Segment" parent="Widget.ExpenseTracker.Button">
@@ -337,7 +336,7 @@
         <item name="android:textAppearance">@style/TextAppearance.ExpenseTracker.Tab</item>
         <item name="android:textColor">@color/chip_text</item>
         <item name="chipBackgroundColor">@color/chip_background</item>
-        <item name="chipStrokeColor">@color/outline_variant</item>
+        <item name="chipStrokeColor">?attr/colorOutlineVariant</item>
         <item name="chipStrokeWidth">1dp</item>
         <item name="chipMinHeight">@dimen/chip_height</item>
         <item name="chipStartPadding">8dp</item>
@@ -359,16 +358,16 @@
     </style>
 
     <style name="Widget.ExpenseTracker.Fab" parent="Widget.Material3.FloatingActionButton.Primary">
-        <item name="backgroundTint">@color/primary</item>
-        <item name="tint">@color/on_primary</item>
+        <item name="backgroundTint">?attr/colorPrimary</item>
+        <item name="tint">?attr/colorOnPrimary</item>
         <item name="elevation">2dp</item>
     </style>
 
     <!-- The "Add transaction" thumb-zone action: an ink pill with an icon and a label. -->
     <style name="Widget.ExpenseTracker.ExtendedFab" parent="Widget.Material3.ExtendedFloatingActionButton.Primary">
-        <item name="backgroundTint">@color/primary</item>
-        <item name="android:textColor">@color/on_primary</item>
-        <item name="iconTint">@color/on_primary</item>
+        <item name="backgroundTint">?attr/colorPrimary</item>
+        <item name="android:textColor">?attr/colorOnPrimary</item>
+        <item name="iconTint">?attr/colorOnPrimary</item>
         <item name="android:textAppearance">@style/TextAppearance.ExpenseTracker.Button</item>
         <item name="android:minHeight">@dimen/button_height</item>
         <item name="android:insetTop">0dp</item>
@@ -389,14 +388,14 @@
         <item name="boxStrokeColor">@color/text_field_stroke</item>
         <item name="boxStrokeWidth">1dp</item>
         <item name="boxStrokeWidthFocused">2dp</item>
-        <item name="hintTextColor">@color/on_surface_variant</item>
-        <item name="android:textColorHint">@color/on_surface_variant</item>
-        <item name="errorTextColor">@color/negative</item>
-        <item name="boxStrokeErrorColor">@color/negative</item>
-        <item name="errorIconTint">@color/negative</item>
-        <item name="endIconTint">@color/on_surface_variant</item>
-        <item name="startIconTint">@color/on_surface_variant</item>
-        <item name="helperTextTextColor">@color/on_surface_variant</item>
+        <item name="hintTextColor">?attr/colorOnSurfaceVariant</item>
+        <item name="android:textColorHint">?attr/colorOnSurfaceVariant</item>
+        <item name="errorTextColor">?attr/colorError</item>
+        <item name="boxStrokeErrorColor">?attr/colorError</item>
+        <item name="errorIconTint">?attr/colorError</item>
+        <item name="endIconTint">?attr/colorOnSurfaceVariant</item>
+        <item name="startIconTint">?attr/colorOnSurfaceVariant</item>
+        <item name="helperTextTextColor">?attr/colorOnSurfaceVariant</item>
     </style>
 
     <!-- Fully round search field (search + filter row). -->
@@ -417,16 +416,16 @@
         <item name="android:minHeight">@dimen/min_touch_target</item>
     </style>
 
-    <style name="Widget.ExpenseTracker.Tabs" parent="Widget.MaterialComponents.TabLayout">
+    <style name="Widget.ExpenseTracker.Tabs" parent="Widget.Material3.TabLayout">
         <item name="android:background">@drawable/bg_pill</item>
         <item name="tabIndicator">@drawable/bg_tab_indicator</item>
-        <item name="tabIndicatorColor">@color/primary</item>
+        <item name="tabIndicatorColor">?attr/colorPrimary</item>
         <item name="tabIndicatorFullWidth">true</item>
         <item name="tabIndicatorGravity">stretch</item>
         <item name="tabRippleColor">@android:color/transparent</item>
-        <item name="tabSelectedTextColor">@color/on_primary</item>
+        <item name="tabSelectedTextColor">?attr/colorOnPrimary</item>
         <item name="tabTextAppearance">@style/TextAppearance.ExpenseTracker.Tab</item>
-        <item name="tabTextColor">@color/on_surface_variant</item>
+        <item name="tabTextColor">?attr/colorOnSurfaceVariant</item>
     </style>
 
     <style name="Widget.ExpenseTracker.Progress" parent="Widget.AppCompat.ProgressBar.Horizontal">

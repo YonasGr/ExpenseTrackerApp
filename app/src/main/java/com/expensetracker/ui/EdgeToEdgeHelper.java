@@ -3,7 +3,6 @@ package com.expensetracker.ui;
 import android.content.res.Configuration;
 import android.graphics.Color;
 import android.view.View;
-import android.view.ViewGroup;
 
 import androidx.activity.ComponentActivity;
 import androidx.activity.EdgeToEdge;
@@ -15,7 +14,7 @@ import androidx.core.view.WindowInsetsCompat;
 
 /**
  * Enables edge-to-edge rendering and applies system bar + IME insets without clobbering XML
- * padding. Activities with a bottom navigation bar keep bottom-nav clearance on the bar itself.
+ * padding. Material navigation components handle their own system-bar insets.
  */
 public final class EdgeToEdgeHelper {
 
@@ -56,28 +55,4 @@ public final class EdgeToEdgeHelper {
         ViewCompat.requestApplyInsets(root);
     }
 
-    public static void applyBottomNavInsets(@NonNull View navHost) {
-        if (!(navHost.getLayoutParams() instanceof ViewGroup.MarginLayoutParams)) {
-            return;
-        }
-        final ViewGroup.MarginLayoutParams initial =
-                (ViewGroup.MarginLayoutParams) navHost.getLayoutParams();
-        final int baseLeft = initial.leftMargin;
-        final int baseRight = initial.rightMargin;
-        final int baseBottom = initial.bottomMargin;
-
-        ViewCompat.setOnApplyWindowInsetsListener(navHost, (v, windowInsets) -> {
-            Insets bars = windowInsets.getInsets(WindowInsetsCompat.Type.systemBars());
-            if (v.getLayoutParams() instanceof ViewGroup.MarginLayoutParams) {
-                ViewGroup.MarginLayoutParams lp =
-                        (ViewGroup.MarginLayoutParams) v.getLayoutParams();
-                lp.leftMargin = baseLeft + bars.left;
-                lp.rightMargin = baseRight + bars.right;
-                lp.bottomMargin = baseBottom + bars.bottom;
-                v.setLayoutParams(lp);
-            }
-            return windowInsets;
-        });
-        ViewCompat.requestApplyInsets(navHost);
-    }
 }
