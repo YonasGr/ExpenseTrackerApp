@@ -12,6 +12,7 @@ import androidx.lifecycle.ViewModelProvider;
 import com.expensetracker.R;
 import com.expensetracker.budget.CategoryActivity;
 import com.expensetracker.data.entity.User;
+import com.expensetracker.notifications.NotificationSettingsActivity;
 import com.expensetracker.onboarding.SetupActivity;
 import com.expensetracker.planning.GoalsActivity;
 import com.expensetracker.planning.RecurringActivity;
@@ -47,6 +48,9 @@ public class ProfileActivity extends BaseActivity {
                 startActivity(new Intent(this, EditProfileActivity.class)));
         setRow(R.id.row_security, R.drawable.ic_lock, R.string.profile_security,
                 () -> startActivity(new Intent(this, SecurityActivity.class)));
+        setRow(R.id.row_notifications, R.drawable.ic_extrack_notifications,
+                R.string.profile_notifications,
+                () -> startActivity(new Intent(this, NotificationSettingsActivity.class)));
         setRow(R.id.row_appearance, R.drawable.ic_extrack_settings, R.string.profile_appearance,
                 this::cycleTheme);
         refreshThemeIndicator();

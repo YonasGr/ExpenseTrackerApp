@@ -63,6 +63,17 @@
         android:text="@string/action_unlock" />
 
     <com.google.android.material.button.MaterialButton
+        android:id="@+id/btn_biometric_unlock"
+        style="@style/Widget.ExpenseTracker.Button.Secondary"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/item_spacing"
+        android:text="@string/biometric_unlock_action"
+        android:visibility="gone"
+        app:icon="@drawable/ic_fingerprint"
+        app:iconGravity="textStart" />
+
+    <com.google.android.material.button.MaterialButton
         android:id="@+id/btn_forgot_pin"
         style="@style/Widget.ExpenseTracker.Button.Text"
         android:layout_width="wrap_content"

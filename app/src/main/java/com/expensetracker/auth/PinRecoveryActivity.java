@@ -10,6 +10,7 @@ import androidx.appcompat.app.AppCompatActivity;
 import com.expensetracker.ExpensetrackerApp;
 import com.expensetracker.R;
 import com.expensetracker.data.entity.User;
+import com.expensetracker.ui.EdgeToEdgeHelper;
 import com.expensetracker.ui.Navigator;
 import com.google.android.material.appbar.MaterialToolbar;
 import com.google.android.material.textfield.TextInputEditText;
@@ -25,6 +26,7 @@ public class PinRecoveryActivity extends AppCompatActivity {
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
+        EdgeToEdgeHelper.enable(this);
         super.onCreate(savedInstanceState);
         ExpensetrackerApp app = ExpensetrackerApp.from(this);
         if (!app.getSessionManager().isSignedIn()) {
@@ -34,6 +36,7 @@ public class PinRecoveryActivity extends AppCompatActivity {
         }
         userId = app.getSessionManager().getUserId();
         setContentView(R.layout.activity_pin_recovery);
+        EdgeToEdgeHelper.applyRootInsets(findViewById(android.R.id.content));
         MaterialToolbar toolbar = findViewById(R.id.toolbar);
         setSupportActionBar(toolbar);
         getSupportActionBar().setDisplayHomeAsUpEnabled(true);

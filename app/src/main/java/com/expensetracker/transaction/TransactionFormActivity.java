@@ -17,12 +17,14 @@ import android.widget.Toast;
 import androidx.annotation.Nullable;
 import androidx.lifecycle.ViewModelProvider;
 
+import com.expensetracker.ExpensetrackerApp;
 import com.expensetracker.R;
 import com.expensetracker.data.entity.Category;
 import com.expensetracker.data.entity.Transaction;
 import com.expensetracker.data.model.BudgetWarning;
 import com.expensetracker.data.model.EntryType;
 import com.expensetracker.data.model.Frequency;
+import com.expensetracker.notifications.AppNotifier;
 import com.expensetracker.planning.Recurrence;
 import com.expensetracker.ui.AmountMessages;
 import com.expensetracker.ui.AmountParser;
@@ -32,6 +34,9 @@ import com.expensetracker.ui.Dates;
 import com.expensetracker.ui.Event;
 import com.expensetracker.ui.Feedback;
 import com.expensetracker.ui.MoneyFormatter;
+import com.expensetracker.ui.MonthPeriod;
+import com.expensetracker.ui.Motion;
+import com.expensetracker.ui.TransitionHelper;
 import com.google.android.material.button.MaterialButtonToggleGroup;
 import com.google.android.material.chip.Chip;
 import com.google.android.material.chip.ChipGroup;
@@ -88,6 +93,7 @@ public class TransactionFormActivity extends BaseActivity {
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
+        TransitionHelper.prepareContainerTarget(this);
         super.onCreate(savedInstanceState);
         if (!requireSession()) {
             return;
@@ -95,6 +101,12 @@ public class TransactionFormActivity extends BaseActivity {
         transactionId = getIntent().getLongExtra(EXTRA_ID, 0);
         editing = transactionId != 0;
         setContentView(R.layout.activity_transaction_form);
+        View root = findViewById(android.R.id.content);
+        if (root instanceof android.view.ViewGroup && ((android.view.ViewGroup) root).getChildCount() > 0) {
+            TransitionHelper.attachContainerTarget(this,
+                    ((android.view.ViewGroup) root).getChildAt(0),
+                    TransitionHelper.TRANSITION_TRANSACTION_FORM);
+        }
         setUpToolbar(editing ? R.string.transaction_title_edit : R.string.transaction_title_add, true);
 
         viewModel = new ViewModelProvider(this).get(TransactionFormViewModel.class);
@@ -365,8 +377,17 @@ public class TransactionFormActivity extends BaseActivity {
                         MoneyFormatter.format(warning.projectedSpent),
                         MoneyFormatter.format(warning.limit),
                         MoneyFormatter.format(warning.projectedSpent - warning.limit)))
-                .setPositiveButton(R.string.action_save_anyway,
-                        (d, w) -> viewModel.save(lastCandidate, selectedFrequency(), true))
+                .setPositiveButton(R.string.action_save_anyway, (d, w) -> {
+                    long uid = ExpensetrackerApp.from(this).getSessionManager().getUserId();
+                    int pct = warning.limit > 0
+                            ? (int) Math.round((warning.projectedSpent / warning.limit) * 100.0)
+                            : 100;
+                    AppNotifier.notifyBudgetWarning(this, uid, lastCandidate.categoryId,
+                            MonthPeriod.containing(lastCandidate.date).yearMonth(),
+                            warning.categoryName, warning.projectedSpent, warning.limit,
+                            pct, warning.projectedSpent >= warning.limit);
+                    viewModel.save(lastCandidate, selectedFrequency(), true);
+                })
                 .setNegativeButton(R.string.action_cancel, null)
                 .show();
     }

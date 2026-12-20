@@ -25,13 +25,16 @@ public class ManifestTest {
     }
 
     @Test
-    public void appRequestsNoPermissionsAtAll() throws Exception {
+    public void appRequestsOnlyOfflineLocalPermissions() throws Exception {
         NodeList permissions = manifest().getElementsByTagName("uses-permission");
         for (int i = 0; i < permissions.getLength(); i++) {
             String name = ((Element) permissions.item(i)).getAttribute("android:name");
             assertTrue("Unexpected permission " + name, !name.contains("INTERNET"));
+            boolean allowed = "android.permission.POST_NOTIFICATIONS".equals(name)
+                    || "android.permission.USE_BIOMETRIC".equals(name);
+            assertTrue("Only local notification and biometric permissions are allowed: " + name,
+                    allowed);
         }
-        assertEquals("The app is fully offline and needs no permissions", 0, permissions.getLength());
     }
 
     @Test

@@ -9,6 +9,8 @@ import com.expensetracker.auth.AppPinLockState;
 import com.expensetracker.data.AppDatabase;
 import com.expensetracker.data.PlanningRepository;
 import com.expensetracker.data.Repository;
+import com.expensetracker.notifications.AppNotifier;
+import com.expensetracker.notifications.NotificationChannels;
 import com.expensetracker.ui.Dates;
 import com.expensetracker.ui.ThemeSetting;
 
@@ -29,6 +31,7 @@ public class ExpensetrackerApp extends Application {
     public void onCreate() {
         super.onCreate();
         ThemeSetting.apply(this);
+        NotificationChannels.register(this);
         ioExecutor = Executors.newFixedThreadPool(2);
         repository = new Repository(AppDatabase.getInstance(this));
         planningRepository = new PlanningRepository(AppDatabase.getInstance(this));
@@ -74,7 +77,10 @@ public class ExpensetrackerApp extends Application {
         long userId = sessionManager.getUserId();
         ioExecutor.execute(() -> {
             try {
-                planningRepository.postDue(userId, Dates.today());
+                int posted = planningRepository.postDue(userId, Dates.today());
+                if (posted > 0) {
+                    AppNotifier.notifyRecurringPosted(this, userId, posted);
+                }
             } catch (RuntimeException e) {
                 Log.w(TAG, "Could not add recurring entries", e);
             }

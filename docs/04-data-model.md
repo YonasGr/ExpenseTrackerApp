@@ -4,6 +4,10 @@ All data lives in a single on-device Room database (`expense_tracker.db`, versio
 stored as `DOUBLE` in ETB; dates are stored as epoch milliseconds (`Long`), the instant of local
 midnight for a transaction date, and are formatted only at the UI boundary.
 
+> **Public Single Source of Truth:** See [`docs/database/schema.sql`](./database/schema.sql) for the
+> canonical SQLite DDL and [`docs/database/README.md`](./database/README.md) for the ER, schema
+> relationship, and use-case diagrams.
+
 ## 1. Entity–Relationship Diagram
 
 ```mermaid

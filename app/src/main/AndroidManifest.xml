@@ -2,6 +2,8 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
 
     <!-- Deliberately no INTERNET permission: the app is fully offline (NFR-1, NFR-3). -->
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <uses-permission android:name="android.permission.USE_BIOMETRIC" />
 
     <application
         android:name=".ExpensetrackerApp"
@@ -94,6 +96,13 @@
             android:exported="false" />
         <activity
             android:name=".reports.ReportsActivity"
+            android:exported="false" />
+        <activity
+            android:name=".notifications.NotificationSettingsActivity"
+            android:exported="false" />
+
+        <receiver
+            android:name=".notifications.DailyReminderReceiver"
             android:exported="false" />
     </application>
 

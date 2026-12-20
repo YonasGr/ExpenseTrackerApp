@@ -18,7 +18,9 @@ import com.expensetracker.R;
 import com.expensetracker.ui.AmountMessages;
 import com.expensetracker.ui.AmountParser;
 import com.expensetracker.ui.CategoryIcons;
+import com.expensetracker.ui.EdgeToEdgeHelper;
 import com.expensetracker.ui.InputDialog;
+import com.expensetracker.ui.Motion;
 import com.expensetracker.ui.Navigator;
 import com.google.android.material.button.MaterialButton;
 import com.google.android.material.textfield.TextInputEditText;
@@ -76,12 +78,14 @@ public class SetupActivity extends AppCompatActivity {
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
+        EdgeToEdgeHelper.enable(this);
         super.onCreate(savedInstanceState);
         if (!ExpensetrackerApp.from(this).getSessionManager().isSignedIn()) {
             Navigator.openLogin(this);
             return;
         }
         setContentView(R.layout.activity_setup);
+        EdgeToEdgeHelper.applyRootInsets(findViewById(android.R.id.content));
         fromProfile = getIntent().getBooleanExtra(EXTRA_FROM_PROFILE, false);
 
         int[] ids = {R.id.step_1, R.id.step_2, R.id.step_3, R.id.step_4, R.id.step_5};

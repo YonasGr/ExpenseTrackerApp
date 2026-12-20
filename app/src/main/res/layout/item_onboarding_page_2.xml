@@ -1,0 +1,134 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:fillViewport="true"
+    android:scrollbars="none">
+
+    <LinearLayout
+        android:id="@+id/page_2"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:paddingStart="@dimen/screen_padding"
+        android:paddingTop="@dimen/item_spacing"
+        android:paddingEnd="@dimen/screen_padding"
+        android:paddingBottom="@dimen/item_spacing">
+
+        <ImageView
+            android:id="@+id/art_page_2"
+            android:layout_width="80dp"
+            android:layout_height="80dp"
+            android:layout_gravity="center_horizontal"
+            android:layout_marginBottom="@dimen/item_spacing"
+            android:contentDescription="@null"
+            android:src="@drawable/il_extrack_success" />
+
+        <LinearLayout
+            android:id="@+id/card_preview_2"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:background="@drawable/bg_tile"
+            android:orientation="vertical"
+            android:padding="@dimen/card_padding">
+
+            <TextView
+                style="@style/Widget.ExpenseTracker.SummaryLabel"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="@string/welcome_sample_amount_label" />
+
+            <TextView
+                style="@style/Widget.ExpenseTracker.SummaryTotal"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="4dp"
+                android:minHeight="48dp"
+                android:text="@string/welcome_sample_amount" />
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/gutter_md"
+                android:orientation="horizontal">
+
+                <TextView
+                    android:id="@+id/sample_chip_food"
+                    style="@style/Widget.ExpenseTracker.Label"
+                    android:layout_width="wrap_content"
+                    android:layout_height="@dimen/chip_height"
+                    android:layout_marginEnd="@dimen/item_spacing"
+                    android:background="@drawable/bg_choice_tile"
+                    android:gravity="center"
+                    android:paddingStart="@dimen/screen_padding"
+                    android:paddingEnd="@dimen/screen_padding"
+                    android:text="@string/welcome_sample_chip_food" />
+
+                <TextView
+                    android:id="@+id/sample_chip_transport"
+                    style="@style/Widget.ExpenseTracker.Label"
+                    android:layout_width="wrap_content"
+                    android:layout_height="@dimen/chip_height"
+                    android:layout_marginEnd="@dimen/item_spacing"
+                    android:background="@drawable/bg_choice_tile"
+                    android:gravity="center"
+                    android:paddingStart="@dimen/screen_padding"
+                    android:paddingEnd="@dimen/screen_padding"
+                    android:text="@string/welcome_sample_chip_transport" />
+
+                <TextView
+                    android:id="@+id/sample_chip_utilities"
+                    style="@style/Widget.ExpenseTracker.Label"
+                    android:layout_width="wrap_content"
+                    android:layout_height="@dimen/chip_height"
+                    android:layout_marginEnd="@dimen/item_spacing"
+                    android:background="@drawable/bg_choice_tile"
+                    android:gravity="center"
+                    android:paddingStart="@dimen/screen_padding"
+                    android:paddingEnd="@dimen/screen_padding"
+                    android:text="@string/welcome_sample_chip_utilities" />
+            </LinearLayout>
+        </LinearLayout>
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/item_spacing"
+            android:background="@drawable/bg_alert_info"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:padding="@dimen/gutter_md">
+
+            <ImageView
+                android:layout_width="36dp"
+                android:layout_height="36dp"
+                android:contentDescription="@null"
+                android:src="@drawable/il_extrack_offline" />
+
+            <TextView
+                style="@style/Widget.ExpenseTracker.Label"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="@dimen/gutter_md"
+                android:layout_weight="1"
+                android:text="@string/welcome_sample_saved"
+                android:textColor="@color/on_tertiary_container" />
+        </LinearLayout>
+
+        <TextView
+            style="@style/Widget.ExpenseTracker.ScreenTitle"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/section_spacing"
+            android:text="@string/welcome_2_title"
+            android:textSize="@dimen/text_display" />
+
+        <TextView
+            style="@style/Widget.ExpenseTracker.Body"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/item_spacing"
+            android:text="@string/welcome_2_body"
+            android:textColor="@color/on_surface_variant" />
+    </LinearLayout>
+</ScrollView>

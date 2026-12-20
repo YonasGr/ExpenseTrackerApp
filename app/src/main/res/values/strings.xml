@@ -256,4 +256,53 @@
     <string name="cd_category_chart_summary">Bar chart of spending per category: %1$s</string>
     <string name="cd_trend_chart_summary">Line chart of daily income and expense. Total income %1$s, total expense %2$s.</string>
     <string name="cd_chart_no_data">No data for this month</string>
+
+    <!-- Biometric access -->
+    <string name="security_biometric_title">Biometric unlock</string>
+    <string name="security_biometric_subtitle_ready">Use fingerprint or face to unlock ExTrack</string>
+    <string name="security_biometric_subtitle_not_enrolled">Set up fingerprint or face in device settings</string>
+    <string name="security_biometric_subtitle_unavailable">Biometric hardware is unavailable on this device</string>
+    <string name="security_biometric_needs_pin">Set up an App PIN first so you always have a fallback.</string>
+    <string name="biometric_prompt_title">Unlock ExTrack</string>
+    <string name="biometric_prompt_subtitle">Confirm your fingerprint or face</string>
+    <string name="biometric_prompt_enable_subtitle">Verify your identity to enable biometric unlock</string>
+    <string name="biometric_use_pin">Use PIN</string>
+    <string name="biometric_unlock_action">Unlock with biometrics</string>
+    <string name="biometric_enabled_message">Biometric unlock enabled</string>
+    <string name="biometric_disabled_message">Biometric unlock disabled</string>
+
+    <!-- Notifications -->
+    <string name="profile_notifications">Notifications</string>
+    <string name="notifications_title">Notifications</string>
+    <string name="notifications_permission_title">Notifications are turned off</string>
+    <string name="notifications_permission_body">Allow notifications to receive budget warnings, recurring entry updates, and daily logging reminders.</string>
+    <string name="notifications_allow">Allow notifications</string>
+    <string name="notifications_open_settings">Open settings</string>
+    <string name="notifications_budget_title">Budget alerts</string>
+    <string name="notifications_budget_subtitle">Notify when a category reaches 80% or exceeds its limit</string>
+    <string name="notifications_recurring_title">Recurring entry alerts</string>
+    <string name="notifications_recurring_subtitle">Notify when scheduled income or expenses are posted</string>
+    <string name="notifications_daily_title">Daily logging reminder</string>
+    <string name="notifications_daily_subtitle">Gentle reminder to record today’s expenses</string>
+    <string name="notifications_daily_time_label">Reminder time</string>
+    <string name="notifications_test_button">Send test notification</string>
+    <string name="notifications_test_sent">Test notification sent</string>
+    <string name="channel_budget_name">Budget alerts</string>
+    <string name="channel_budget_desc">Warnings when spending approaches or exceeds a monthly budget</string>
+    <string name="channel_daily_name">Daily reminders</string>
+    <string name="channel_daily_desc">Daily reminder to log expenses</string>
+    <string name="channel_recurring_name">Recurring entries</string>
+    <string name="channel_recurring_desc">Updates when scheduled recurring entries are posted</string>
+    <string name="notif_budget_warn_title">%1$s budget at %2$d%%</string>
+    <string name="notif_budget_warn_body">%1$s remaining of your %2$s limit</string>
+    <string name="notif_budget_over_title">%1$s budget exceeded</string>
+    <string name="notif_budget_over_body">Spent %1$s against a %2$s limit</string>
+    <string name="notif_daily_title">Log today’s expenses</string>
+    <string name="notif_daily_body">Keep your monthly budget up to date in a few seconds.</string>
+    <string name="notif_recurring_title">Recurring entries posted</string>
+    <plurals name="notif_recurring_body">
+        <item quantity="one">%1$d scheduled entry was added to your ledger.</item>
+        <item quantity="other">%1$d scheduled entries were added to your ledger.</item>
+    </plurals>
+    <string name="notif_private_summary">ExTrack update available</string>
 </resources>

@@ -17,6 +17,7 @@ import android.widget.TextView;
 import androidx.annotation.NonNull;
 import androidx.core.content.ContextCompat;
 import androidx.lifecycle.ViewModelProvider;
+import androidx.recyclerview.widget.DefaultItemAnimator;
 import androidx.recyclerview.widget.ItemTouchHelper;
 import androidx.recyclerview.widget.RecyclerView;
 
@@ -29,7 +30,10 @@ import com.expensetracker.ui.BaseActivity;
 import com.expensetracker.ui.Dates;
 import com.expensetracker.ui.MoneyFormatter;
 import com.expensetracker.ui.MonthSelectorView;
+import com.expensetracker.ui.Motion;
 import com.expensetracker.ui.SimpleTextWatcher;
+import com.expensetracker.ui.SkeletonPulseHelper;
+import com.expensetracker.ui.TransitionHelper;
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import com.google.android.material.button.MaterialButton;
 import com.google.android.material.snackbar.Snackbar;
@@ -75,6 +79,7 @@ public class TransactionListActivity extends BaseActivity {
     private List<Category> filterCategories = new ArrayList<>();
     private List<String> filterCategoryLabels = new ArrayList<>();
     private int selectedCategoryPosition;
+    private SkeletonPulseHelper skeletonPulse;
 
     /** Opens the entries of one category, from every month. */
     public static void openCategory(Context context, Category category) {
@@ -92,6 +97,7 @@ public class TransactionListActivity extends BaseActivity {
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
+        TransitionHelper.prepareContainerSource(this);
         super.onCreate(savedInstanceState);
         if (!requireSession()) {
             return;
@@ -107,6 +113,8 @@ public class TransactionListActivity extends BaseActivity {
         totalsView = findViewById(R.id.tv_totals);
         monthSelector = findViewById(R.id.month_selector);
         categoryFilterButton = findViewById(R.id.btn_category_filter);
+        skeletonPulse = new SkeletonPulseHelper(findViewById(R.id.skeleton_loading));
+        skeletonPulse.start();
 
         setUpList();
         setUpSearch();
@@ -117,9 +125,15 @@ public class TransactionListActivity extends BaseActivity {
             setUpTabs();
             setUpMonthSelector();
             viewModel.getCategories().observe(this, this::showCategoryFilter);
-            findViewById(R.id.btn_add_transaction).setOnClickListener(v -> startActivity(
-                    new Intent(this, TransactionFormActivity.class)
-                            .putExtra(TransactionFormActivity.EXTRA_TYPE, viewModel.getType())));
+            View addButton = findViewById(R.id.btn_add_transaction);
+            Motion.attachTactilePress(addButton);
+            addButton.setOnClickListener(v -> {
+                Motion.tapHaptic(v);
+                Intent form = new Intent(this, TransactionFormActivity.class)
+                        .putExtra(TransactionFormActivity.EXTRA_TYPE, viewModel.getType());
+                TransitionHelper.startWithContainer(this, form, addButton,
+                        TransitionHelper.TRANSITION_TRANSACTION_FORM);
+            });
         }
         viewModel.getTransactions().observe(this, this::showTransactions);
         if (savedInstanceState == null && getIntent().getBooleanExtra(EXTRA_SEARCH, false)) {
@@ -225,6 +239,11 @@ public class TransactionListActivity extends BaseActivity {
     private void setUpList() {
         adapter = new TransactionAdapter(this::showActions);
         RecyclerView list = findViewById(R.id.rv_transactions);
+        DefaultItemAnimator animator = new DefaultItemAnimator();
+        animator.setAddDuration(200L);
+        animator.setRemoveDuration(180L);
+        animator.setMoveDuration(200L);
+        list.setItemAnimator(Motion.enabled() ? animator : null);
         list.setAdapter(adapter);
 
         new ItemTouchHelper(new ItemTouchHelper.SimpleCallback(
@@ -250,6 +269,9 @@ public class TransactionListActivity extends BaseActivity {
     }
 
     private void showTransactions(List<TransactionWithCategory> items) {
+        if (skeletonPulse != null) {
+            skeletonPulse.hide();
+        }
         boolean reordered = shownSort != null && shownSort != viewModel.getSort();
         shownSort = viewModel.getSort();
         RecyclerView list = findViewById(R.id.rv_transactions);
@@ -387,6 +409,14 @@ public class TransactionListActivity extends BaseActivity {
         });
         sheet.setContentView(content);
         sheet.show();
+    }
+
+    @Override
+    protected void onStop() {
+        if (skeletonPulse != null) {
+            skeletonPulse.stop();
+        }
+        super.onStop();
     }
 
     private void openForm(long transactionId) {

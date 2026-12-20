@@ -11,6 +11,8 @@ import androidx.appcompat.app.AppCompatActivity;
 import androidx.lifecycle.ViewModelProvider;
 
 import com.expensetracker.R;
+import com.expensetracker.ui.EdgeToEdgeHelper;
+import com.expensetracker.ui.Motion;
 import com.expensetracker.ui.Navigator;
 import com.google.android.material.textfield.TextInputEditText;
 import com.google.android.material.textfield.TextInputLayout;
@@ -30,8 +32,10 @@ public class LoginActivity extends AppCompatActivity {
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
+        EdgeToEdgeHelper.enable(this);
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_login);
+        EdgeToEdgeHelper.applyRootInsets(findViewById(android.R.id.content));
 
         tilEmail = findViewById(R.id.til_email);
         tilPassword = findViewById(R.id.til_password);
@@ -46,8 +50,15 @@ public class LoginActivity extends AppCompatActivity {
         viewModel.getBusy().observe(this, this::showBusy);
         viewModel.getResult().observe(this, this::onResult);
 
-        btnSignIn.setOnClickListener(v -> attemptSignIn());
-        btnDemoFill.setOnClickListener(v -> fillDemoAccount());
+        btnSignIn.setOnClickListener(v -> {
+            Motion.tapHaptic(v);
+            attemptSignIn();
+        });
+        btnDemoFill.setOnClickListener(v -> {
+            Motion.tapHaptic(v);
+            fillDemoAccount();
+        });
+        Motion.attachTactilePress(btnSignIn);
         findViewById(R.id.tv_register_link).setOnClickListener(
                 v -> startActivity(new Intent(this, RegisterActivity.class)));
     }

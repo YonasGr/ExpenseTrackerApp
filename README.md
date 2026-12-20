@@ -189,6 +189,8 @@ straight to what you need:
 | [`02-requirements.md`](docs/02-requirements.md) | What exactly must the system do? | You are implementing or grading a requirement |
 | [`03-system-design.md`](docs/03-system-design.md) | How is the app structured and why? | You are adding a layer, module, or flow |
 | [`04-data-model.md`](docs/04-data-model.md) | What tables, columns, and DAO methods exist? | You are writing or changing a query |
+| [`database/README.md`](docs/database/README.md) | Public DB source of truth: ER, relationship & use-case diagrams | You are scaling the schema or onboarding |
+| [`database/schema.sql`](docs/database/schema.sql) | Canonical SQLite DDL (`expense_tracker.db`, v2) | You need the exact SQL tables, FKs & indexes |
 | [`05-ui-design.md`](docs/05-ui-design.md) | Which screens exist and how do they look? | You are building or restyling a screen |
 | [`06-test-plan.md`](docs/06-test-plan.md) | How is each requirement verified? | You are writing tests or triaging a failure |
 | [`07-project-plan.md`](docs/07-project-plan.md) | What is the schedule, risk, and change process? | You are planning work or slipping a date |
@@ -271,7 +273,10 @@ place from version 1 to 2 (see [`docs/04-data-model.md`](docs/04-data-model.md) 
 ## Data Model
 
 Six tables in `expense_tracker.db` (schema version 2). Money is `DOUBLE` in ETB; dates are
-epoch millis (no type converters needed).
+epoch millis (no type converters needed). The public, single-source-of-truth SQL DDL and full
+ER / schema relationship / use-case diagrams live in
+[`docs/database/README.md`](docs/database/README.md) and
+[`docs/database/schema.sql`](docs/database/schema.sql).
 
 | Table | Purpose | Key constraints |
 |---|---|---|

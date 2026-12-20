@@ -1,17 +1,32 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <style name="Base.Theme.ExpenseTracker" parent="Theme.MaterialComponents.DayNight.NoActionBar">
+    <style name="Base.Theme.ExpenseTracker" parent="Theme.Material3.DayNight.NoActionBar">
         <item name="colorPrimary">@color/primary</item>
-        <item name="colorPrimaryVariant">@color/primary_container</item>
+        <item name="colorPrimaryContainer">@color/primary_container</item>
         <item name="colorOnPrimary">@color/on_primary</item>
-        <item name="colorSecondary">@color/primary</item>
-        <item name="colorSecondaryVariant">@color/primary_container</item>
+        <item name="colorOnPrimaryContainer">@color/on_primary_container</item>
+        <item name="colorSecondary">@color/secondary</item>
+        <item name="colorSecondaryContainer">@color/secondary_container</item>
         <item name="colorOnSecondary">@color/on_primary</item>
-        <item name="colorSurface">@color/glass</item>
+        <item name="colorOnSecondaryContainer">@color/on_secondary_container</item>
+        <item name="colorTertiary">@color/accent</item>
+        <item name="colorTertiaryContainer">@color/tertiary_container</item>
+        <item name="colorOnTertiaryContainer">@color/on_tertiary_container</item>
+        <item name="colorSurface">@color/surface</item>
         <item name="colorOnSurface">@color/on_surface</item>
+        <item name="colorOnSurfaceVariant">@color/on_surface_variant</item>
+        <item name="colorSurfaceContainerLowest">@color/surface_container_lowest</item>
+        <item name="colorSurfaceContainerLow">@color/container_low</item>
+        <item name="colorSurfaceContainer">@color/container</item>
+        <item name="colorSurfaceContainerHigh">@color/surface_container_high</item>
+        <item name="colorSurfaceContainerHighest">@color/surface_container_highest</item>
+        <item name="colorOutline">@color/outline</item>
+        <item name="colorOutlineVariant">@color/outline_variant</item>
         <item name="android:colorBackground">@color/bg_top</item>
         <item name="colorOnBackground">@color/on_surface</item>
         <item name="colorError">@color/negative</item>
+        <item name="colorErrorContainer">@color/error_container</item>
+        <item name="colorOnErrorContainer">@color/on_error_container</item>
         <item name="colorControlActivated">@color/primary</item>
         <item name="colorControlNormal">@color/on_surface</item>
         <item name="android:textColorPrimary">@color/on_surface</item>
@@ -23,6 +38,8 @@
 
         <item name="android:windowBackground">@drawable/bg_app</item>
         <item name="android:windowAnimationStyle">@style/Animation.ExpenseTracker.Activity</item>
+        <item name="android:windowActivityTransitions">true</item>
+        <item name="android:windowContentTransitions">true</item>
         <item name="android:statusBarColor">@android:color/transparent</item>
         <item name="android:windowLightStatusBar">@bool/light_system_bars</item>
 
@@ -31,17 +48,21 @@
         <item name="toolbarNavigationButtonStyle">@style/Widget.ExpenseTracker.Toolbar.Navigation</item>
         <item name="actionButtonStyle">@style/Widget.ExpenseTracker.Toolbar.Action</item>
         <item name="materialButtonStyle">@style/Widget.ExpenseTracker.Button</item>
+        <item name="materialCardViewStyle">@style/Widget.ExpenseTracker.Card</item>
         <item name="switchStyle">@style/Widget.ExpenseTracker.Switch</item>
         <item name="textInputStyle">@style/Widget.ExpenseTracker.TextField</item>
         <item name="tabStyle">@style/Widget.ExpenseTracker.Tabs</item>
         <item name="spinnerStyle">@style/Widget.ExpenseTracker.Spinner</item>
         <item name="floatingActionButtonStyle">@style/Widget.ExpenseTracker.Fab</item>
+        <item name="extendedFloatingActionButtonStyle">@style/Widget.ExpenseTracker.ExtendedFab</item>
         <item name="textAppearanceButton">@style/TextAppearance.ExpenseTracker.Button</item>
         <item name="snackbarStyle">@style/Widget.ExpenseTracker.Snackbar</item>
         <item name="snackbarTextViewStyle">@style/Widget.ExpenseTracker.Snackbar.Text</item>
         <item name="snackbarButtonStyle">@style/Widget.ExpenseTracker.Snackbar.Button</item>
         <item name="materialAlertDialogTheme">@style/ThemeOverlay.ExpenseTracker.Dialog</item>
+        <item name="shapeAppearanceSmallComponent">@style/ShapeAppearance.ExpenseTracker.Small</item>
         <item name="shapeAppearanceMediumComponent">@style/ShapeAppearance.ExpenseTracker.Dialog</item>
+        <item name="shapeAppearanceLargeComponent">@style/ShapeAppearance.ExpenseTracker.Large</item>
         <item name="bottomSheetDialogTheme">@style/ThemeOverlay.ExpenseTracker.BottomSheet</item>
     </style>
 
@@ -62,8 +83,8 @@
         <item name="postSplashScreenTheme">@style/Theme.ExpenseTracker</item>
     </style>
 
-    <!-- Dialogs and sheets: white cards with a 24dp corner, ink actions. -->
-    <style name="ThemeOverlay.ExpenseTracker.Dialog" parent="ThemeOverlay.MaterialComponents.MaterialAlertDialog">
+    <!-- Dialogs and sheets: tonal cards with a 24dp corner, ink actions. -->
+    <style name="ThemeOverlay.ExpenseTracker.Dialog" parent="ThemeOverlay.Material3.MaterialAlertDialog">
         <item name="materialAlertDialogBodyTextStyle">@style/Widget.ExpenseTracker.DialogBody</item>
         <item name="materialAlertDialogTitleTextStyle">@style/Widget.ExpenseTracker.DialogTitle</item>
         <item name="checkedTextViewStyle">@style/Widget.ExpenseTracker.DialogChoice</item>
@@ -72,11 +93,11 @@
         <item name="buttonBarNeutralButtonStyle">@style/Widget.ExpenseTracker.DialogButton</item>
     </style>
 
-    <style name="ThemeOverlay.ExpenseTracker.BottomSheet" parent="ThemeOverlay.MaterialComponents.BottomSheetDialog">
+    <style name="ThemeOverlay.ExpenseTracker.BottomSheet" parent="ThemeOverlay.Material3.BottomSheetDialog">
         <item name="bottomSheetStyle">@style/Widget.ExpenseTracker.BottomSheet</item>
     </style>
 
-    <style name="Widget.ExpenseTracker.BottomSheet" parent="Widget.MaterialComponents.BottomSheet.Modal">
+    <style name="Widget.ExpenseTracker.BottomSheet" parent="Widget.Material3.BottomSheet.Modal">
         <item name="backgroundTint">@color/glass</item>
         <item name="shapeAppearanceOverlay">@style/ShapeAppearance.ExpenseTracker.Sheet</item>
     </style>
@@ -112,8 +133,25 @@
         <item name="rippleColor">@color/ripple</item>
     </style>
 
-    <style name="ShapeAppearance.ExpenseTracker.Dialog" parent="ShapeAppearance.MaterialComponents.MediumComponent">
+    <style name="ShapeAppearance.ExpenseTracker.Small" parent="ShapeAppearance.Material3.SmallComponent">
+        <item name="cornerSize">@dimen/corner_field</item>
+    </style>
+
+    <style name="ShapeAppearance.ExpenseTracker.Dialog" parent="ShapeAppearance.Material3.MediumComponent">
         <item name="cornerSize">@dimen/corner_card</item>
+    </style>
+
+    <style name="ShapeAppearance.ExpenseTracker.Large" parent="ShapeAppearance.Material3.LargeComponent">
+        <item name="cornerSize">@dimen/corner_sheet</item>
+    </style>
+
+    <!-- Tonal surface card: zero heavy shadow, crisp 1dp hairline border. -->
+    <style name="Widget.ExpenseTracker.Card" parent="Widget.Material3.CardView.Outlined">
+        <item name="cardBackgroundColor">@color/glass</item>
+        <item name="cardCornerRadius">@dimen/corner_card</item>
+        <item name="cardElevation">0dp</item>
+        <item name="strokeColor">@color/glass_stroke</item>
+        <item name="strokeWidth">1dp</item>
     </style>
 
     <!-- Snackbars are ink pills with an apricot action, as in the design. -->
@@ -251,7 +289,7 @@
     </style>
 
     <!-- Buttons: full-pill, 48dp, ink fill -->
-    <style name="Widget.ExpenseTracker.Button" parent="Widget.MaterialComponents.Button.UnelevatedButton">
+    <style name="Widget.ExpenseTracker.Button" parent="Widget.Material3.Button.UnelevatedButton">
         <item name="android:insetTop">0dp</item>
         <item name="android:insetBottom">0dp</item>
         <item name="android:minHeight">@dimen/button_height</item>
@@ -270,7 +308,7 @@
     </style>
 
     <!-- Quiet text-only action such as "See all" or "Skip". -->
-    <style name="Widget.ExpenseTracker.Button.Text" parent="Widget.MaterialComponents.Button.TextButton">
+    <style name="Widget.ExpenseTracker.Button.Text" parent="Widget.Material3.Button.TextButton">
         <item name="android:insetTop">0dp</item>
         <item name="android:insetBottom">0dp</item>
         <item name="android:minHeight">@dimen/min_touch_target</item>
@@ -294,7 +332,7 @@
     </style>
 
     <!-- Filter chip: pill, outline when idle, ink when selected (chip-action / chip-action-active). -->
-    <style name="Widget.ExpenseTracker.Chip" parent="Widget.MaterialComponents.Chip.Choice">
+    <style name="Widget.ExpenseTracker.Chip" parent="Widget.Material3.Chip.Filter">
         <item name="android:minHeight">@dimen/chip_height</item>
         <item name="android:textAppearance">@style/TextAppearance.ExpenseTracker.Tab</item>
         <item name="android:textColor">@color/chip_text</item>
@@ -310,7 +348,7 @@
         <item name="shapeAppearanceOverlay">@style/ShapeAppearance.ExpenseTracker.Pill</item>
     </style>
 
-    <style name="Widget.ExpenseTracker.Switch" parent="Widget.MaterialComponents.CompoundButton.Switch">
+    <style name="Widget.ExpenseTracker.Switch" parent="Widget.Material3.CompoundButton.MaterialSwitch">
         <item name="thumbTint">@color/switch_thumb</item>
         <item name="trackTint">@color/switch_track</item>
     </style>
@@ -320,14 +358,14 @@
         <item name="cornerSize">50%</item>
     </style>
 
-    <style name="Widget.ExpenseTracker.Fab" parent="Widget.MaterialComponents.FloatingActionButton">
+    <style name="Widget.ExpenseTracker.Fab" parent="Widget.Material3.FloatingActionButton.Primary">
         <item name="backgroundTint">@color/primary</item>
         <item name="tint">@color/on_primary</item>
-        <item name="elevation">4dp</item>
+        <item name="elevation">2dp</item>
     </style>
 
     <!-- The "Add transaction" thumb-zone action: an ink pill with an icon and a label. -->
-    <style name="Widget.ExpenseTracker.ExtendedFab" parent="Widget.MaterialComponents.ExtendedFloatingActionButton">
+    <style name="Widget.ExpenseTracker.ExtendedFab" parent="Widget.Material3.ExtendedFloatingActionButton.Primary">
         <item name="backgroundTint">@color/primary</item>
         <item name="android:textColor">@color/on_primary</item>
         <item name="iconTint">@color/on_primary</item>
@@ -335,13 +373,13 @@
         <item name="android:minHeight">@dimen/button_height</item>
         <item name="android:insetTop">0dp</item>
         <item name="android:insetBottom">0dp</item>
-        <item name="elevation">4dp</item>
+        <item name="elevation">2dp</item>
         <item name="rippleColor">@color/ripple</item>
         <item name="shapeAppearanceOverlay">@style/ShapeAppearance.ExpenseTracker.Pill</item>
     </style>
 
     <!-- Inputs: white, 12dp corner, outline-variant stroke, ink stroke when focused. -->
-    <style name="Widget.ExpenseTracker.TextField" parent="Widget.MaterialComponents.TextInputLayout.OutlinedBox">
+    <style name="Widget.ExpenseTracker.TextField" parent="Widget.Material3.TextInputLayout.OutlinedBox">
         <item name="boxBackgroundMode">outline</item>
         <item name="boxBackgroundColor">@color/glass_strong</item>
         <item name="boxCornerRadiusTopStart">@dimen/corner_field</item>

@@ -12,8 +12,10 @@ import androidx.appcompat.app.AppCompatActivity;
 import com.expensetracker.ExpensetrackerApp;
 import com.expensetracker.R;
 import com.expensetracker.data.AppDatabase;
+import com.expensetracker.ui.EdgeToEdgeHelper;
 import com.expensetracker.ui.MoneyFormatter;
 import com.expensetracker.ui.MonthPeriod;
+import com.expensetracker.ui.Motion;
 import com.expensetracker.ui.Navigator;
 import com.google.android.material.button.MaterialButton;
 
@@ -41,6 +43,7 @@ public class BuildingPlanActivity extends AppCompatActivity {
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
+        EdgeToEdgeHelper.enable(this);
         super.onCreate(savedInstanceState);
         ExpensetrackerApp app = ExpensetrackerApp.from(this);
         if (!app.getSessionManager().isSignedIn()) {
@@ -48,6 +51,7 @@ public class BuildingPlanActivity extends AppCompatActivity {
             return;
         }
         setContentView(R.layout.activity_building_plan);
+        EdgeToEdgeHelper.applyRootInsets(findViewById(android.R.id.content));
         fromProfile = getIntent().getBooleanExtra(SetupActivity.EXTRA_FROM_PROFILE, false);
         openPlan = findViewById(R.id.btn_open_plan);
         openPlan.setOnClickListener(v -> Navigator.openDashboard(this));
@@ -106,23 +110,36 @@ public class BuildingPlanActivity extends AppCompatActivity {
         for (int i = 0; i < rows.length; i++) {
             View row = findViewById(rows[i]);
             handler.postDelayed(() -> {
-                row.setAlpha(0f);
-                row.setVisibility(View.VISIBLE);
-                row.animate().alpha(1f).setDuration(200).start();
-            }, REVEAL_MILLIS * (i + 1));
+                if (Motion.enabled()) {
+                    row.setAlpha(0f);
+                    row.setTranslationY(12f * getResources().getDisplayMetrics().density);
+                    row.setVisibility(View.VISIBLE);
+                    row.animate().alpha(1f).translationY(0f).setDuration(240).start();
+                } else {
+                    row.setAlpha(1f);
+                    row.setTranslationY(0f);
+                    row.setVisibility(View.VISIBLE);
+                }
+            }, Motion.enabled() ? REVEAL_MILLIS * (i + 1) : 0L);
         }
-        handler.postDelayed(this::finishNow, REVEAL_MILLIS * (rows.length + 1));
+        handler.postDelayed(this::finishNow,
+                Motion.enabled() ? REVEAL_MILLIS * (rows.length + 1) : 0L);
     }
 
     private void finishNow() {
         done = true;
         for (int id : new int[] {R.id.row_budget, R.id.row_categories, R.id.row_savings}) {
-            findViewById(id).setVisibility(View.VISIBLE);
+            View row = findViewById(id);
+            row.setAlpha(1f);
+            row.setTranslationY(0f);
+            row.setVisibility(View.VISIBLE);
         }
         findViewById(R.id.progress).setVisibility(View.GONE);
         ((TextView) findViewById(R.id.tv_plan_title)).setText(R.string.building_done_title);
         ((TextView) findViewById(R.id.tv_plan_subtitle)).setText(R.string.building_done_subtitle);
         openPlan.setEnabled(true);
+        Motion.confirmHaptic(openPlan);
+        Motion.attachTactilePress(openPlan);
     }
 
     @Override

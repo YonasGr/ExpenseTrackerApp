@@ -141,6 +141,11 @@
                     android:tag="security" />
 
                 <include
+                    android:id="@+id/row_notifications"
+                    layout="@layout/view_profile_row"
+                    android:tag="notifications" />
+
+                <include
                     android:id="@+id/row_appearance"
                     layout="@layout/view_profile_row"
                     android:tag="appearance" />

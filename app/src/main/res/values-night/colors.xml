@@ -36,6 +36,11 @@
     <color name="track">#323538</color>
     <color name="container_low">#191C1F</color>
     <color name="container">#1D2023</color>
+    <color name="surface_container_lowest">#14181B</color>
+    <color name="surface_container_high">#23272B</color>
+    <color name="surface_container_highest">#2C3035</color>
+    <color name="shimmer_base">#1D2023</color>
+    <color name="shimmer_highlight">#2C3035</color>
 
     <color name="warm">#763314</color>
     <color name="warm_light">#4A2310</color>

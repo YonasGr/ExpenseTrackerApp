@@ -37,6 +37,7 @@ import com.expensetracker.ui.BaseActivity;
 import com.expensetracker.ui.Colors;
 import com.expensetracker.ui.MoneyFormatter;
 import com.expensetracker.ui.MonthSelectorView;
+import com.expensetracker.ui.Motion;
 import com.expensetracker.transaction.TransactionListActivity;
 
 /** S4: a calm overview of the month, budget context and upcoming plans. */
@@ -97,8 +98,11 @@ public class DashboardActivity extends BaseActivity {
             recurring = list;
             showPlans();
         });
-        budgetAlert.setOnClickListener(
-                v -> startActivity(new Intent(this, BudgetActivity.class)));
+        Motion.attachTactilePress(budgetAlert);
+        budgetAlert.setOnClickListener(v -> {
+            Motion.tapHaptic(v);
+            startActivity(new Intent(this, BudgetActivity.class));
+        });
         summary.getTotals().observe(this, this::showTotals);
         summary.getOverall().observe(this, this::showOverall);
         TextView comparisonView = findViewById(R.id.tv_comparison);

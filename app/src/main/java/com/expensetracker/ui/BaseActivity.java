@@ -3,6 +3,7 @@ package com.expensetracker.ui;
 import android.content.Intent;
 import android.content.res.ColorStateList;
 import android.net.Uri;
+import android.os.Bundle;
 import android.view.Menu;
 import android.view.MenuItem;
 import android.view.View;
@@ -48,6 +49,12 @@ public abstract class BaseActivity extends AppCompatActivity {
     private ImageView profileAvatar;
     private TextView profileInitials;
 
+    @Override
+    protected void onCreate(Bundle savedInstanceState) {
+        EdgeToEdgeHelper.enable(this);
+        super.onCreate(savedInstanceState);
+    }
+
     /** Sends the user to Login and returns false when nobody is signed in. */
     protected boolean requireSession() {
         if (!ExpensetrackerApp.from(this).getSessionManager().isSignedIn()) {
@@ -58,10 +65,16 @@ public abstract class BaseActivity extends AppCompatActivity {
     }
 
     protected void setUpToolbar(@StringRes int title, boolean showUp) {
-        setSupportActionBar((MaterialToolbar) findViewById(R.id.toolbar));
+        MaterialToolbar toolbar = findViewById(R.id.toolbar);
+        setSupportActionBar(toolbar);
         setTitle(title);
         if (showUp && getSupportActionBar() != null) {
             getSupportActionBar().setDisplayHomeAsUpEnabled(true);
+        }
+        View root = ((ViewGroup) findViewById(android.R.id.content)).getChildAt(0);
+        if (root != null) {
+            boolean hasBottomNav = findViewById(R.id.bottom_nav) != null;
+            EdgeToEdgeHelper.applyRootInsets(root, true, !hasBottomNav);
         }
     }
 
@@ -108,7 +121,9 @@ public abstract class BaseActivity extends AppCompatActivity {
             }
         }
         bottomNav.setSelectedItemId(selectedItemId);
+        EdgeToEdgeHelper.applyBottomNavInsets(host);
         bottomNav.setOnItemSelectedListener(item -> {
+            Motion.tapHaptic(bottomNav);
             navigateTo(item.getItemId());
             return true;
         });
@@ -209,6 +224,11 @@ public abstract class BaseActivity extends AppCompatActivity {
         }
         if (!(this instanceof DashboardActivity)) {
             finish();
+        }
+        if (Motion.enabled()) {
+            overridePendingTransition(android.R.anim.fade_in, android.R.anim.fade_out);
+        } else {
+            overridePendingTransition(0, 0);
         }
     }
 }
