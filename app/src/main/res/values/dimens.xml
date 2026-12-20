@@ -46,6 +46,9 @@
     <dimen name="nav_margin">16dp</dimen>
     <dimen name="nav_rail_width">80dp</dimen>
     <dimen name="nav_height">64dp</dimen>
+    <dimen name="nav_indicator_width">48dp</dimen>
+    <dimen name="nav_indicator_height">32dp</dimen>
+    <dimen name="nav_indicator_corner">16dp</dimen>
     <dimen name="nav_elevation">3dp</dimen>
     <!-- Bottom space so the navigation bar and the add button never cover the last row. -->
     <dimen name="nav_clearance">144dp</dimen>

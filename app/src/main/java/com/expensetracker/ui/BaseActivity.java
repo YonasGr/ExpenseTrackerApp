@@ -34,6 +34,7 @@ import com.google.android.material.appbar.MaterialToolbar;
 import com.google.android.material.bottomnavigation.BottomNavigationView;
 import com.google.android.material.navigation.NavigationBarView;
 import com.google.android.material.navigationrail.NavigationRailView;
+import com.google.android.material.shape.ShapeAppearanceModel;
 
 /**
  * Shared behaviour of signed-in screens: the session guard, the toolbar, and adaptive navigation
@@ -91,7 +92,16 @@ public abstract class BaseActivity extends AppCompatActivity {
         // The selected icons have their own brand accent, so keep their vector colors intact.
         bottomNav.setItemIconTintList(null);
         bottomNav.setItemTextColor(navColors);
-        bottomNav.setItemActiveIndicatorEnabled(false);
+        bottomNav.setItemActiveIndicatorEnabled(true);
+        bottomNav.setItemActiveIndicatorWidth(
+                getResources().getDimensionPixelSize(R.dimen.nav_indicator_width));
+        bottomNav.setItemActiveIndicatorHeight(
+                getResources().getDimensionPixelSize(R.dimen.nav_indicator_height));
+        bottomNav.setItemActiveIndicatorColor(
+                AppCompatResources.getColorStateList(this, R.color.nav_indicator));
+        float indicatorCorner = getResources().getDimension(R.dimen.nav_indicator_corner);
+        bottomNav.setItemActiveIndicatorShapeAppearance(
+                ShapeAppearanceModel.builder().setAllCornerSizes(indicatorCorner).build());
         bottomNav.setItemTextAppearanceActive(R.style.TextAppearance_ExpenseTracker_NavLabel);
         bottomNav.setItemTextAppearanceInactive(R.style.TextAppearance_ExpenseTracker_NavLabel);
         bottomNav.setLabelVisibilityMode(NavigationBarView.LABEL_VISIBILITY_LABELED);

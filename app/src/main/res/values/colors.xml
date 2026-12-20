@@ -9,6 +9,7 @@
     <color name="primary">#080F1D</color>
     <color name="on_primary">#FFFFFF</color>
     <color name="primary_container">#1E2433</color>
+    <color name="nav_indicator">#1E2433</color>
     <color name="on_primary_container">#DDE2F7</color>
     <color name="accent">#2B4483</color>
     <color name="surface">#F7F9FD</color>
