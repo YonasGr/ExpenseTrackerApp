@@ -36,6 +36,7 @@ public class OnboardingActivity extends AppCompatActivity {
     private View brandMark;
     private int currentPage;
     private AnimatorSet entranceSet;
+    private final OnboardingMotion pageMotion = new OnboardingMotion();
 
     private final ViewPager2.OnPageChangeCallback pageCallback =
             new ViewPager2.OnPageChangeCallback() {
@@ -53,6 +54,7 @@ public class OnboardingActivity extends AppCompatActivity {
                 public void onPageSelected(int position) {
                     currentPage = position;
                     updateControls(position);
+                    pager.post(() -> playPage(position));
                 }
             };
 
@@ -123,6 +125,7 @@ public class OnboardingActivity extends AppCompatActivity {
             motionHeader.setProgress(currentPage / (float) (PAGES - 1));
         }
         animateWelcomeEntrance();
+        pager.postDelayed(() -> playPage(currentPage), 100); // after the first layout
     }
 
     @Override
@@ -133,6 +136,7 @@ public class OnboardingActivity extends AppCompatActivity {
 
     @Override
     protected void onDestroy() {
+        pageMotion.stop();
         if (pager != null) {
             pager.unregisterOnPageChangeCallback(pageCallback);
         }
@@ -141,6 +145,15 @@ public class OnboardingActivity extends AppCompatActivity {
             entranceSet = null;
         }
         super.onDestroy();
+    }
+
+    private void playPage(int position) {
+        int[] pages = {R.id.page_1, R.id.page_2, R.id.page_3};
+        int[] art = {R.id.art_page_1, R.id.art_page_2, R.id.art_page_3};
+        View page = pager.findViewById(pages[position]);
+        if (page != null && position == currentPage) {
+            pageMotion.play(page, page.findViewById(art[position]));
+        }
     }
 
     private void updateDotsContinuous(int position, float offset) {

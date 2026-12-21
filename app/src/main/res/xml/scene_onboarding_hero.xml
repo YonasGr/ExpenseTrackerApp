@@ -33,13 +33,6 @@
             motion:layout_constraintBottom_toBottomOf="parent"
             motion:layout_constraintStart_toEndOf="@id/iv_brand_mark"
             motion:layout_constraintTop_toTopOf="parent" />
-
-        <Constraint
-            android:id="@id/view_progress_pill"
-            android:layout_width="28dp"
-            android:layout_height="4dp"
-            motion:layout_constraintBottom_toBottomOf="parent"
-            motion:layout_constraintStart_toStartOf="@id/iv_brand_mark" />
     </ConstraintSet>
 
     <ConstraintSet android:id="@+id/end">
@@ -60,12 +53,5 @@
             motion:layout_constraintBottom_toBottomOf="parent"
             motion:layout_constraintStart_toEndOf="@id/iv_brand_mark"
             motion:layout_constraintTop_toTopOf="parent" />
-
-        <Constraint
-            android:id="@id/view_progress_pill"
-            android:layout_width="84dp"
-            android:layout_height="4dp"
-            motion:layout_constraintBottom_toBottomOf="parent"
-            motion:layout_constraintStart_toStartOf="@id/iv_brand_mark" />
     </ConstraintSet>
 </MotionScene>
