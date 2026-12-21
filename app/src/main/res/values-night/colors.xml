@@ -81,4 +81,8 @@
     <color name="brand_art_line">#45464C</color>
     <color name="brand_art_wash">#103A33</color>
     <color name="brand_splash_primary">#00796B</color>
+    <color name="curve_bar">#2A2C31</color>
+    <color name="curve_bubble">#5BEE32</color>
+    <color name="curve_icon">#B8BAC0</color>
+    <color name="curve_icon_selected">#10210A</color>
 </resources>

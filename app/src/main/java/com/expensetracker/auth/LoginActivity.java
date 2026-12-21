@@ -4,7 +4,6 @@ import android.content.Intent;
 import android.os.Bundle;
 import android.view.View;
 import android.widget.Button;
-import android.widget.ProgressBar;
 import android.widget.TextView;
 
 import androidx.appcompat.app.AppCompatActivity;
@@ -28,7 +27,7 @@ public class LoginActivity extends AppCompatActivity {
     private TextView tvError;
     private Button btnSignIn;
     private Button btnDemoFill;
-    private ProgressBar progress;
+    private View progress;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {

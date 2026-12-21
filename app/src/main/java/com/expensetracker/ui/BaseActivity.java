@@ -46,6 +46,7 @@ public abstract class BaseActivity extends AppCompatActivity {
     private NavigationBarView bottomNav;
     @IdRes
     private int selectedNavId;
+    private CurvedNavView curvedNav;
     private boolean pinPromptShown;
     private ImageView profileAvatar;
     private TextView profileInitials;
@@ -84,6 +85,18 @@ public abstract class BaseActivity extends AppCompatActivity {
         FrameLayout host = findViewById(R.id.bottom_nav);
         // Use the current window width so split-screen and desktop resizing can switch modes.
         boolean expanded = getResources().getConfiguration().screenWidthDp >= 600;
+        if (!expanded) {
+            android.widget.PopupMenu menu = new android.widget.PopupMenu(this, host);
+            menu.inflate(R.menu.menu_bottom_nav);
+            curvedNav = new CurvedNavView(this, menu.getMenu(), this::navigateTo);
+            host.removeAllViews();
+            host.addView(curvedNav, new FrameLayout.LayoutParams(
+                    ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+            host.setLayoutParams(new FrameLayout.LayoutParams(
+                    ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT,
+                    android.view.Gravity.BOTTOM));
+            return;
+        }
         bottomNav = expanded ? new NavigationRailView(this) : new BottomNavigationView(this);
         bottomNav.inflateMenu(R.menu.menu_bottom_nav);
         bottomNav.setBackgroundResource(R.drawable.bg_nav_bar);
@@ -164,7 +177,7 @@ public abstract class BaseActivity extends AppCompatActivity {
     protected void onStart() {
         super.onStart();
         ExpensetrackerApp app = ExpensetrackerApp.from(this);
-        if (bottomNav != null && app.getSessionManager().isSignedIn()) {
+        if (selectedNavId != 0 && app.getSessionManager().isSignedIn()) {
             app.postDueEntries();
         }
     }
@@ -175,6 +188,11 @@ public abstract class BaseActivity extends AppCompatActivity {
         // Coming back with Back leaves the tapped tab highlighted; restore this screen's own.
         if (bottomNav != null) {
             bottomNav.getMenu().findItem(selectedNavId).setChecked(true);
+        }
+        if (curvedNav != null) {
+            curvedNav.select(selectedNavId == R.id.nav_transactions ? 1
+                    : selectedNavId == R.id.nav_budget ? 2
+                    : selectedNavId == R.id.nav_reports ? 3 : 0);
         }
         refreshProfileAvatar();
         if (pinPromptShown) {
@@ -235,10 +253,6 @@ public abstract class BaseActivity extends AppCompatActivity {
         if (!(this instanceof DashboardActivity)) {
             finish();
         }
-        if (Motion.enabled()) {
-            overridePendingTransition(android.R.anim.fade_in, android.R.anim.fade_out);
-        } else {
-            overridePendingTransition(0, 0);
-        }
+        overridePendingTransition(0, 0);
     }
 }

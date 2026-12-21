@@ -19,12 +19,15 @@
 
         <ImageView
             android:id="@+id/art_page_3"
-            android:layout_width="80dp"
-            android:layout_height="80dp"
+            android:layout_width="176dp"
+            android:layout_height="176dp"
             android:layout_gravity="center_horizontal"
             android:layout_marginBottom="@dimen/item_spacing"
             android:contentDescription="@null"
-            android:src="@drawable/il_extrack_budget_complete" />
+            android:src="@drawable/il_extrack_budget_complete"     android:background="@drawable/bg_shape_cookie"
+            android:backgroundTint="@color/income_container"
+            android:padding="40dp"
+        />
 
         <LinearLayout
             android:id="@+id/card_preview_3"

@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <style name="Base.Theme.ExpenseTracker" parent="Theme.Material3.DayNight.NoActionBar">
+    <style name="Base.Theme.ExpenseTracker" parent="Theme.Material3Expressive.DayNight.NoActionBar">
         <item name="colorPrimary">@color/primary</item>
         <item name="colorPrimaryContainer">@color/primary_container</item>
         <item name="colorOnPrimary">@color/on_primary</item>
@@ -208,7 +208,7 @@
         <item name="fontFamily">@font/mulish</item>
         <item name="android:textStyle">bold</item>
         <item name="android:textColor">?attr/colorOnSurface</item>
-        <item name="android:textSize">@dimen/text_screen_title</item>
+        <item name="android:textSize">@dimen/text_hero</item>
         <item name="android:lineSpacingExtra">2sp</item>
     </style>
 
@@ -288,14 +288,13 @@
     </style>
 
     <!-- Buttons: full-pill, 48dp, ink fill -->
-    <style name="Widget.ExpenseTracker.Button" parent="Widget.Material3.Button.UnelevatedButton">
+    <style name="Widget.ExpenseTracker.Button" parent="Widget.Material3Expressive.Button">
         <item name="android:insetTop">0dp</item>
         <item name="android:insetBottom">0dp</item>
         <item name="android:minHeight">@dimen/button_height</item>
         <item name="android:textColor">?attr/colorOnPrimary</item>
         <item name="backgroundTint">?attr/colorPrimary</item>
         <item name="rippleColor">@color/ripple</item>
-        <item name="cornerRadius">@dimen/corner_pill</item>
     </style>
 
     <style name="Widget.ExpenseTracker.Button.Secondary">

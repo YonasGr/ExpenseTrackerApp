@@ -20,10 +20,12 @@
 
         <!-- ExTrack brand mark -->
         <ImageView
-            android:layout_width="56dp"
-            android:layout_height="56dp"
+            android:layout_width="96dp"
+            android:layout_height="96dp"
             android:layout_marginTop="32dp"
-            android:background="@drawable/bg_brand_tile"
+            android:background="@drawable/bg_shape_cookie"
+            android:backgroundTint="@color/tertiary_container"
+            android:padding="24dp"
             android:importantForAccessibility="no"
             android:src="@drawable/ic_extrack_mark" />
 
@@ -49,15 +51,13 @@
             android:layout_marginTop="4dp"
             android:text="@string/auth_local_account_hint" />
 
-        <ProgressBar
+        <com.google.android.material.loadingindicator.LoadingIndicator
             android:id="@+id/progress"
-            style="@style/Widget.AppCompat.ProgressBar.Horizontal"
-            android:layout_width="match_parent"
+            android:layout_width="wrap_content"
             android:layout_height="wrap_content"
+            android:layout_gravity="center_horizontal"
             android:layout_marginTop="@dimen/screen_padding"
             android:contentDescription="@string/loading"
-            android:indeterminate="true"
-            android:indeterminateTint="@color/accent"
             android:visibility="gone" />
 
         <com.google.android.material.textfield.TextInputLayout

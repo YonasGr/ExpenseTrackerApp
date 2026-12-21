@@ -16,15 +16,15 @@
     <dimen name="section_spacing">20dp</dimen>
 
     <!-- Shapes: xl 24 bento containers, lg 20 cards and rows, md 16, DEFAULT 12 fields and icon badges. -->
-    <dimen name="corner_card">24dp</dimen>
-    <dimen name="corner_tile">20dp</dimen>
-    <dimen name="corner_field">12dp</dimen>
+    <dimen name="corner_card">28dp</dimen>
+    <dimen name="corner_tile">24dp</dimen>
+    <dimen name="corner_field">16dp</dimen>
     <dimen name="corner_icon">12dp</dimen>
     <dimen name="corner_sheet">28dp</dimen>
     <dimen name="corner_pill">100dp</dimen>
 
     <dimen name="min_touch_target">48dp</dimen>
-    <dimen name="button_height">48dp</dimen>
+    <dimen name="button_height">56dp</dimen>
     <dimen name="chip_height">48dp</dimen>
     <dimen name="icon_tile">40dp</dimen>
     <dimen name="icon_circle">36dp</dimen>
@@ -40,7 +40,7 @@
     <dimen name="text_amount">16sp</dimen>
     <dimen name="text_headline">20sp</dimen>
     <dimen name="text_screen_title">24sp</dimen>
-    <dimen name="text_display">28sp</dimen>
+    <dimen name="text_display">40sp</dimen>
 
     <dimen name="chart_height">192dp</dimen>
     <dimen name="nav_margin">16dp</dimen>
@@ -54,4 +54,5 @@
     <dimen name="nav_clearance">144dp</dimen>
     <!-- Keeps the primary action in the thumb zone, just above the navigation bar. -->
     <dimen name="fab_bottom_margin">80dp</dimen>
+    <dimen name="text_hero">32sp</dimen>
 </resources>

@@ -18,12 +18,15 @@
 
         <ImageView
             android:id="@+id/art_page_2"
-            android:layout_width="80dp"
-            android:layout_height="80dp"
+            android:layout_width="176dp"
+            android:layout_height="176dp"
             android:layout_gravity="center_horizontal"
             android:layout_marginBottom="@dimen/item_spacing"
             android:contentDescription="@null"
-            android:src="@drawable/il_extrack_success" />
+            android:src="@drawable/il_extrack_success"     android:background="@drawable/bg_shape_cookie"
+            android:backgroundTint="@color/tertiary_container"
+            android:padding="40dp"
+        />
 
         <LinearLayout
             android:id="@+id/card_preview_2"
