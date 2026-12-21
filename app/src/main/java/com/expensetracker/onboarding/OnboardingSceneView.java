@@ -18,7 +18,7 @@ import androidx.core.content.ContextCompat;
 import com.expensetracker.R;
 import com.expensetracker.ui.Motion;
 
-/** Original looping art. android:tag picks the scene: 0 tracking, 1 budgets, 2 goals. */
+/** Original looping art. android:tag picks the scene: 0 tracking, 1 budgets, 2 goals, 3 sign in, 4 register. 3D art: Fluent Emoji (MIT). */
 public final class OnboardingSceneView extends View {
 
     private final Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
@@ -97,8 +97,20 @@ public final class OnboardingSceneView extends View {
             tracking(c, t);
         } else if (scene == 1) {
             budgets(c, t);
-        } else {
+        } else if (scene == 2) {
             goals(c, t);
+        } else if (scene == 3) {
+            float s = pop(t, 0.1f);
+            art(c, R.drawable.art_locked_with_key, 0, wave(t, 0), 170 * s, wave(t, 1));
+            art(c, R.drawable.art_key, -105, 50 + wave(t, 2), 78 * pop(t, 0.35f), -20 + wave(t, 3));
+            art(c, R.drawable.art_coin, 105, -55 + wave(t, 4), 66 * pop(t, 0.5f), wave(t, 2));
+            art(c, R.drawable.art_sparkles, 92, 72, 52 * pop(t, 0.65f), wave(t, 5));
+        } else {
+            float p = pop(t, 0.1f);
+            art(c, R.drawable.art_rocket, -70 * (1 - p), 70 * (1 - p) + wave(t, 0), 170 * p, wave(t, 1));
+            art(c, R.drawable.art_money_bag, -100, 55 + wave(t, 2), 82 * pop(t, 0.4f), wave(t, 3));
+            art(c, R.drawable.art_coin, 100, 60 + wave(t, 4), 60 * pop(t, 0.55f), wave(t, 2));
+            art(c, R.drawable.art_sparkles, -92, -68, 56 * pop(t, 0.7f), wave(t, 5));
         }
     }
 
@@ -116,24 +128,48 @@ public final class OnboardingSceneView extends View {
                 path.lineTo(x, y);
             }
         }
-        paint.setColor(color(scene == 0 ? R.color.warm
-                : scene == 1 ? R.color.tertiary_container : R.color.income_container));
+        int[] tints = {R.color.warm, R.color.tertiary_container, R.color.income_container,
+                R.color.tertiary_container, R.color.warm};
+        paint.setColor(color(tints[scene]));
         c.drawPath(path, paint);
     }
 
-    /** Coins drop into a wallet. */
-    private void tracking(Canvas c, float t) {
-        for (int i = 0; i < 3; i++) {
-            float p = (t * 0.6f + i / 3f) % 1f;
-            float x = -34 + i * 34;
-            float y = -125 + 125 * p * p;
-            circle(c, x, y, 17, R.color.bar_warn);
-            circle(c, x, y, 10, R.color.warm_light);
+    private float wave(float t, int phase) {
+        return (float) Math.sin(t * 2 + phase) * 7;
+    }
+
+    private void art(Canvas c, int res, float x, float y, float size, float degrees) {
+        Drawable d = AppCompatResources.getDrawable(getContext(), res);
+        if (d == null || size < 2f) {
+            return;
         }
+        int half = (int) (size / 2);
+        c.save();
+        c.translate(x, y);
+        c.rotate(degrees);
+        d.setBounds(-half, -half, half, half);
+        d.draw(c);
+        c.restore();
+    }
+
+    /** Banknotes shuffle and coins drop into a wallet. */
+    private void tracking(Canvas c, float t) {
         float s = pop(t, 0.15f);
-        box(c, -78 * s, -18 * s, 78 * s, 82 * s, 24, R.color.curve_bar);
-        box(c, 22 * s, 14 * s, 86 * s, 50 * s, 18, R.color.curve_bubble);
-        circle(c, 42 * s, 32 * s, 6 * s, R.color.curve_bar);
+        // Drawn before the wallet, so each note disappears into it.
+        for (int i = 0; i < 3; i++) {
+            float p = (t * 0.45f + i / 3f) % 1f;
+            float side = i - 1;
+            art(c, R.drawable.art_dollar_banknote, side * 62 * (1 - p), -105 + 135 * p * p,
+                    112 * Math.min(1f, p * 5) * s, side * 28 * (1 - p) + wave(t, i));
+        }
+        box(c, -82 * s, 4 * s, 82 * s, 100 * s, 24, R.color.curve_bar);
+        box(c, 28 * s, 32 * s, 90 * s, 70 * s, 18, R.color.curve_bubble);
+        circle(c, 48 * s, 51 * s, 7 * s, R.color.curve_bar);
+        for (int i = 0; i < 2; i++) {
+            float p = (t * 0.55f + i * 0.5f) % 1f;
+            art(c, R.drawable.art_coin, i == 0 ? -44 : 48, -120 + 120 * p * p,
+                    52 * Math.min(1f, p * 5), p * 360);
+        }
     }
 
     /** A budget ring fills while category bubbles orbit it. */

@@ -19,15 +19,11 @@
         android:paddingBottom="@dimen/screen_padding">
 
         <!-- ExTrack brand mark -->
-        <ImageView
-            android:layout_width="96dp"
-            android:layout_height="96dp"
-            android:layout_marginTop="32dp"
-            android:background="@drawable/bg_shape_cookie"
-            android:backgroundTint="@color/tertiary_container"
-            android:padding="24dp"
+        <com.expensetracker.onboarding.OnboardingSceneView
+            android:layout_width="match_parent"
+            android:layout_height="240dp"
             android:importantForAccessibility="no"
-            android:src="@drawable/ic_extrack_mark" />
+            android:tag="3" />
 
         <TextView
             style="@style/Widget.ExpenseTracker.SectionTitle"
