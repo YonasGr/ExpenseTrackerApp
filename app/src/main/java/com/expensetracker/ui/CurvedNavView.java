@@ -42,6 +42,7 @@ public final class CurvedNavView extends FrameLayout {
         super(context);
         setWillNotDraw(false);
         setClipChildren(false);
+        setClickable(true); // swallow taps between icons so nothing underneath receives them
         bar.setColor(ContextCompat.getColor(context, R.color.curve_bar));
         bar.setShadowLayer(8 * dp, 0, -dp, 0x40000000);
         bubble.setColor(ContextCompat.getColor(context, R.color.curve_bubble));
@@ -109,7 +110,7 @@ public final class CurvedNavView extends FrameLayout {
         int on = ContextCompat.getColor(getContext(), R.color.curve_icon_selected);
         for (int i = 0; i < tabs.length; i++) {
             float near = Math.max(0f, 1f - Math.abs(value - i));
-            tabs[i].setTranslationY(-26 * dp * near); // lifts from bar centre into the bubble
+            tabs[i].setTranslationY(-10 * dp * near); // lifts from bar centre into the bubble
             tabs[i].setColorFilter(ColorUtils.blendARGB(off, on, near));
         }
         invalidate();
@@ -118,14 +119,14 @@ public final class CurvedNavView extends FrameLayout {
     @Override
     protected void onMeasure(int widthSpec, int heightSpec) {
         super.onMeasure(widthSpec,
-                MeasureSpec.makeMeasureSpec(px(78) + bottomInset, MeasureSpec.EXACTLY));
+                MeasureSpec.makeMeasureSpec(px(64) + bottomInset, MeasureSpec.EXACTLY));
     }
 
     @Override
     protected void onLayout(boolean changed, int l, int t, int r, int b) {
         for (int i = 0; i < tabs.length; i++) {
             int x = Math.round(centerX(i)) - px(24);
-            tabs[i].layout(x, px(24), x + px(48), px(72));
+            tabs[i].layout(x, px(8), x + px(48), px(56));
         }
     }
 
@@ -133,18 +134,18 @@ public final class CurvedNavView extends FrameLayout {
     protected void onDraw(@NonNull Canvas canvas) {
         float right = getWidth();
         float bottom = getHeight(); // includes the system navigation area
-        float top = 18 * dp;
+        float top = 0;
         float x = centerX(position);
         path.reset();
         path.moveTo(0, top);
         path.lineTo(x - 38 * dp, top);
-        path.cubicTo(x - 24 * dp, top, x - 30 * dp, top + 32 * dp, x, top + 32 * dp);
-        path.cubicTo(x + 30 * dp, top + 32 * dp, x + 24 * dp, top, x + 38 * dp, top);
+        path.cubicTo(x - 24 * dp, top, x - 30 * dp, top + 46 * dp, x, top + 46 * dp);
+        path.cubicTo(x + 30 * dp, top + 46 * dp, x + 24 * dp, top, x + 38 * dp, top);
         path.lineTo(right, top);
         path.lineTo(right, bottom);
         path.lineTo(0, bottom);
         path.close();
         canvas.drawPath(path, bar);
-        canvas.drawCircle(x, top + 4 * dp, 22 * dp, bubble);
+        canvas.drawCircle(x, top + 22 * dp, 20 * dp, bubble);
     }
 }

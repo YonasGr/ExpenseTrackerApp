@@ -1,0 +1,9 @@
+{
+  "mcp": {
+    "shaders": {
+      "type": "remote",
+      "url": "https://shaders.com/mcp",
+      "enabled": true
+    }
+  }
+}
