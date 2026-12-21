@@ -47,15 +47,6 @@
             android:layout_marginTop="4dp"
             android:text="@string/auth_local_account_hint" />
 
-        <com.google.android.material.loadingindicator.LoadingIndicator
-            android:id="@+id/progress"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_gravity="center_horizontal"
-            android:layout_marginTop="@dimen/screen_padding"
-            android:contentDescription="@string/loading"
-            android:visibility="gone" />
-
         <com.google.android.material.textfield.TextInputLayout
             android:id="@+id/til_email"
             android:layout_width="match_parent"
@@ -102,12 +93,30 @@
             android:textColor="@color/on_error_container"
             android:visibility="gone" />
 
-        <com.google.android.material.button.MaterialButton
+        <FrameLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/section_spacing">
+
+            <com.google.android.material.button.MaterialButton
             android:id="@+id/btn_sign_in"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="@dimen/section_spacing"
             android:text="@string/action_sign_in" />
+
+            <com.google.android.material.loadingindicator.LoadingIndicator
+                android:id="@+id/progress"
+                style="@style/Widget.Material3.LoadingIndicator.Contained"
+                android:layout_width="56dp"
+                android:layout_height="56dp"
+                android:layout_gravity="center"
+                android:contentDescription="@string/loading"
+                android:visibility="gone"
+                app:containerColor="?attr/colorPrimary"
+                app:containerHeight="56dp"
+                app:containerWidth="56dp"
+                app:indicatorColor="?attr/colorOnPrimary" />
+        </FrameLayout>
 
         <com.google.android.material.button.MaterialButton
             android:id="@+id/btn_demo_fill"

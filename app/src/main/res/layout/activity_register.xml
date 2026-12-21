@@ -47,17 +47,6 @@
             android:layout_marginTop="4dp"
             android:text="@string/auth_local_account_hint" />
 
-        <ProgressBar
-            android:id="@+id/progress"
-            style="@style/Widget.AppCompat.ProgressBar.Horizontal"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="@dimen/screen_padding"
-            android:contentDescription="@string/loading"
-            android:indeterminate="true"
-            android:indeterminateTint="@color/accent"
-            android:visibility="gone" />
-
         <com.google.android.material.textfield.TextInputLayout
             android:id="@+id/til_name"
             android:layout_width="match_parent"
@@ -133,12 +122,30 @@
             android:textColor="@color/on_error_container"
             android:visibility="gone" />
 
-        <com.google.android.material.button.MaterialButton
+        <FrameLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/section_spacing">
+
+            <com.google.android.material.button.MaterialButton
             android:id="@+id/btn_register"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="@dimen/section_spacing"
             android:text="@string/action_register" />
+
+            <com.google.android.material.loadingindicator.LoadingIndicator
+                android:id="@+id/progress"
+                style="@style/Widget.Material3.LoadingIndicator.Contained"
+                android:layout_width="56dp"
+                android:layout_height="56dp"
+                android:layout_gravity="center"
+                android:contentDescription="@string/loading"
+                android:visibility="gone"
+                app:containerColor="?attr/colorPrimary"
+                app:containerHeight="56dp"
+                app:containerWidth="56dp"
+                app:indicatorColor="?attr/colorOnPrimary" />
+        </FrameLayout>
 
         <TextView
             android:id="@+id/tv_login_link"

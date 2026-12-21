@@ -3,7 +3,6 @@ package com.expensetracker.auth;
 import android.os.Bundle;
 import android.view.View;
 import android.widget.Button;
-import android.widget.ProgressBar;
 import android.widget.TextView;
 
 import androidx.appcompat.app.AppCompatActivity;
@@ -11,6 +10,7 @@ import androidx.lifecycle.ViewModelProvider;
 
 import com.expensetracker.R;
 import com.expensetracker.ui.EdgeToEdgeHelper;
+import com.expensetracker.ui.LoadingButton;
 import com.expensetracker.ui.Motion;
 import com.expensetracker.ui.Navigator;
 import com.google.android.material.textfield.TextInputEditText;
@@ -30,7 +30,7 @@ public class RegisterActivity extends AppCompatActivity {
     private TextInputEditText etConfirm;
     private TextView tvError;
     private Button btnRegister;
-    private ProgressBar progress;
+    private View progress;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -109,8 +109,7 @@ public class RegisterActivity extends AppCompatActivity {
     }
 
     private void showBusy(boolean busy) {
-        progress.setVisibility(busy ? View.VISIBLE : View.GONE);
-        btnRegister.setEnabled(!busy);
+        LoadingButton.show(btnRegister, progress, busy);
     }
 
     private static String text(TextInputEditText field) {

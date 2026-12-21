@@ -11,6 +11,7 @@ import androidx.lifecycle.ViewModelProvider;
 
 import com.expensetracker.R;
 import com.expensetracker.ui.EdgeToEdgeHelper;
+import com.expensetracker.ui.LoadingButton;
 import com.expensetracker.ui.Motion;
 import com.expensetracker.ui.Navigator;
 import com.google.android.material.textfield.TextInputEditText;
@@ -103,8 +104,7 @@ public class LoginActivity extends AppCompatActivity {
     }
 
     private void showBusy(boolean busy) {
-        progress.setVisibility(busy ? View.VISIBLE : View.GONE);
-        btnSignIn.setEnabled(!busy);
+        LoadingButton.show(btnSignIn, progress, busy);
         btnDemoFill.setEnabled(!busy);
     }
 
