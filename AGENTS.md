@@ -43,8 +43,8 @@ Layout files `snake_case` with a type prefix (`activity_login.xml`, `item_transa
 IDs likewise (`btn_save`, `tv_balance`). Put all user-visible text in `strings.xml`
 (`@string/...`), never hardcoded in XML. Run `./gradlew lint` before pushing.
 
-Use color only where it means something: green for income, amber and red for a budget or balance
-that needs attention, and the one warm accent. Everything else stays neutral, and every color
+Use a tonal Material 3 Expressive palette: teal primary and containers for hierarchy, while green, amber and
+red keep their meaning for income and budget health. Every color
 comes from `colors.xml`. A new color needs a dark version under the same name in
 `values-night/colors.xml`; `ThemeColorsTest` fails otherwise, and also when text drops below 4.5:1
 contrast in either theme. See `docs/05-ui-design.md` §6.

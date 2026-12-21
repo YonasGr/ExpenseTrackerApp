@@ -209,6 +209,15 @@ or gray.
 - Accessibility: 48dp minimum touch targets, `contentDescription` on every icon-only control, and
   4.5:1 text contrast in both themes (NFR-6).
 
+### 6.x Material 3 Expressive update (supersedes earlier style rules where they differ)
+
+- Theme: `Theme.Material3Expressive`, teal tonal palette in light and dark, borderless cards, asymmetric hero and icon shapes.
+- Dashboard totals sit in a primary-container hero with an inner surface for income and expense.
+- Phones use `CurvedNavView` (edge to edge, icons only, labelled for screen readers); wide screens keep the rail.
+- Onboarding and plan setup use `OnboardingSceneView` with Fluent Emoji art (MIT, `docs/fluent-emoji-LICENSE.txt`). Sign-in and register art is still.
+- Sign-in and register buttons become a loading indicator (`LoadingButton`), then the screen fades.
+- Motion is skipped when system animations are off.
+
 ## 7. Localization and Formatting
 
 English-only UI. Currency formatting is centralised in `MoneyFormatter`:
