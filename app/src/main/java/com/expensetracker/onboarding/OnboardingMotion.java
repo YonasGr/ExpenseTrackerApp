@@ -1,25 +1,20 @@
 package com.expensetracker.onboarding;
 
 import android.animation.ObjectAnimator;
-import android.animation.PropertyValuesHolder;
-import android.animation.ValueAnimator;
 import android.view.View;
 import android.view.ViewGroup;
-import android.view.animation.AccelerateDecelerateInterpolator;
 import android.view.animation.OvershootInterpolator;
 import android.widget.ProgressBar;
 import android.widget.TextView;
 
 import com.expensetracker.ui.Motion;
 
-/** Staggered bouncy entrance for one onboarding page, then a gentle idle float for its art. */
+/** Staggered bouncy entrance for one onboarding page, then replays its art. */
 final class OnboardingMotion {
 
-    private ObjectAnimator idle;
     private int order;
 
     void play(View page, View art) {
-        stop();
         if (!Motion.enabled() || !(page instanceof ViewGroup)) {
             return;
         }
@@ -32,21 +27,8 @@ final class OnboardingMotion {
                 enter(child, dp);
             }
         }
-        if (art != null) {
-            art.setRotation(-60f);
-            art.setTranslationY(-32 * dp);
-            art.animate().rotation(-6f).translationY(0f).setDuration(700)
-                    .setInterpolator(new OvershootInterpolator(1.6f))
-                    .withEndAction(() -> {
-                        idle = ObjectAnimator.ofPropertyValuesHolder(art,
-                                PropertyValuesHolder.ofFloat(View.ROTATION, -6f, 6f),
-                                PropertyValuesHolder.ofFloat(View.TRANSLATION_Y, 0f, -8 * dp));
-                        idle.setDuration(1800);
-                        idle.setRepeatCount(ValueAnimator.INFINITE);
-                        idle.setRepeatMode(ValueAnimator.REVERSE);
-                        idle.setInterpolator(new AccelerateDecelerateInterpolator());
-                        idle.start();
-                    }).start();
+        if (art instanceof OnboardingSceneView) {
+            ((OnboardingSceneView) art).replay();
         }
     }
 
@@ -75,13 +57,6 @@ final class OnboardingMotion {
             for (int i = 0; i < group.getChildCount(); i++) {
                 enter(group.getChildAt(i), dp);
             }
-        }
-    }
-
-    void stop() {
-        if (idle != null) {
-            idle.cancel();
-            idle = null;
         }
     }
 }

@@ -1,129 +1,32 @@
 <?xml version="1.0" encoding="utf-8"?>
-<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
-    xmlns:app="http://schemas.android.com/apk/res-auto"
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/page_3"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:clipToPadding="false"
-    android:fillViewport="true"
-    android:scrollbars="none">
+    android:gravity="center"
+    android:orientation="vertical"
+    android:padding="@dimen/screen_padding">
 
-    <LinearLayout
-        android:id="@+id/page_3"
+    <com.expensetracker.onboarding.OnboardingSceneView
+        android:id="@+id/art_page_3"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:importantForAccessibility="no"
+        android:tag="2" />
+
+    <TextView
+        style="@style/Widget.ExpenseTracker.ScreenTitle"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:orientation="vertical"
-        android:paddingStart="@dimen/screen_padding"
-        android:paddingTop="@dimen/item_spacing"
-        android:paddingEnd="@dimen/screen_padding"
-        android:paddingBottom="@dimen/item_spacing">
+        android:gravity="center"
+        android:text="@string/onboard_title_3" />
 
-        <ImageView
-            android:id="@+id/art_page_3"
-            android:layout_width="176dp"
-            android:layout_height="176dp"
-            android:layout_gravity="center_horizontal"
-            android:layout_marginBottom="@dimen/item_spacing"
-            android:contentDescription="@null"
-            android:src="@drawable/il_extrack_budget_complete"     android:background="@drawable/bg_shape_cookie"
-            android:backgroundTint="@color/income_container"
-            android:padding="40dp"
-        />
-
-        <LinearLayout
-            android:id="@+id/card_preview_3"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:background="@drawable/bg_tile"
-            android:orientation="vertical"
-            android:padding="@dimen/card_padding">
-
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:gravity="center_vertical"
-                android:orientation="horizontal">
-
-                <ImageView
-                    style="@style/Widget.ExpenseTracker.IconTile"
-                    android:contentDescription="@null"
-                    android:src="@drawable/ic_cat_food"
-                    app:tint="@color/on_surface" />
-
-                <TextView
-                    style="@style/Widget.ExpenseTracker.SectionTitle"
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_marginStart="@dimen/gutter_md"
-                    android:layout_weight="1"
-                    android:text="@string/welcome_sample_chip_food" />
-
-                <TextView
-                    style="@style/Widget.ExpenseTracker.Label"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:fontFeatureSettings="tnum"
-                    android:text="@string/welcome_sample_percent"
-                    android:textColor="@color/budget_warn" />
-            </LinearLayout>
-
-            <ProgressBar
-                style="@style/Widget.ExpenseTracker.Progress"
-                android:layout_width="match_parent"
-                android:layout_height="@dimen/progress_height"
-                android:layout_marginTop="@dimen/gutter_md"
-                android:max="100"
-                android:progress="80"
-                android:progressTint="@color/bar_warn" />
-
-            <TextView
-                style="@style/Widget.ExpenseTracker.SummaryLabel"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="@dimen/item_spacing"
-                android:fontFeatureSettings="tnum"
-                android:text="@string/welcome_sample_limit" />
-        </LinearLayout>
-
-        <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="@dimen/item_spacing"
-            android:background="@drawable/bg_alert_warning"
-            android:gravity="center_vertical"
-            android:orientation="horizontal"
-            android:padding="@dimen/gutter_md">
-
-            <ImageView
-                android:layout_width="24dp"
-                android:layout_height="24dp"
-                android:contentDescription="@null"
-                android:src="@drawable/ic_info"
-                app:tint="@color/on_warning_container" />
-
-            <TextView
-                style="@style/Widget.ExpenseTracker.Label"
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_marginStart="@dimen/gutter_md"
-                android:layout_weight="1"
-                android:text="@string/welcome_sample_left"
-                android:textColor="@color/on_warning_container" />
-        </LinearLayout>
-
-        <TextView
-            style="@style/Widget.ExpenseTracker.ScreenTitle"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="@dimen/section_spacing"
-            android:text="@string/welcome_3_title"
-            android:textSize="@dimen/text_display" />
-
-        <TextView
-            style="@style/Widget.ExpenseTracker.Body"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="@dimen/item_spacing"
-            android:text="@string/welcome_3_body"
-            android:textColor="@color/on_surface_variant" />
-    </LinearLayout>
-</ScrollView>
+    <TextView
+        style="@style/Widget.ExpenseTracker.Body"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="8dp"
+        android:gravity="center"
+        android:text="@string/onboard_line_3" />
+</LinearLayout>

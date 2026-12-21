@@ -305,4 +305,10 @@
         <item quantity="other">%1$d scheduled entries were added to your ledger.</item>
     </plurals>
     <string name="notif_private_summary">ExTrack update available</string>
+    <string name="onboard_title_1">Track every birr</string>
+    <string name="onboard_line_1">Add income and spending in seconds.</string>
+    <string name="onboard_title_2">Set your limits</string>
+    <string name="onboard_line_2">See each budget before it runs out.</string>
+    <string name="onboard_title_3">Reach your goals</string>
+    <string name="onboard_line_3">Watch your savings climb.</string>
 </resources>

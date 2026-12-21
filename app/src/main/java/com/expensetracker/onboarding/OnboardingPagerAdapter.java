@@ -28,12 +28,6 @@ final class OnboardingPagerAdapter extends RecyclerView.Adapter<OnboardingPagerA
     public PageHolder onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
         View view = LayoutInflater.from(parent.getContext())
                 .inflate(PAGE_LAYOUTS[viewType], parent, false);
-        if (viewType == 1) {
-            View foodChip = view.findViewById(R.id.sample_chip_food);
-            if (foodChip != null) {
-                foodChip.setSelected(true);
-            }
-        }
         return new PageHolder(view);
     }
 

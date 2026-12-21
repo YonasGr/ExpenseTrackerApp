@@ -136,7 +136,6 @@ public class OnboardingActivity extends AppCompatActivity {
 
     @Override
     protected void onDestroy() {
-        pageMotion.stop();
         if (pager != null) {
             pager.unregisterOnPageChangeCallback(pageCallback);
         }
