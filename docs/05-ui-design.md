@@ -216,6 +216,7 @@ or gray.
 - Phones use `CurvedNavView` (edge to edge, icons only, labelled for screen readers); wide screens keep the rail.
 - Onboarding and plan setup use `OnboardingSceneView` with Fluent Emoji art (MIT, `docs/fluent-emoji-LICENSE.txt`). Sign-in and register art is still.
 - Sign-in and register buttons become a loading indicator (`LoadingButton`), then the screen fades.
+- Sign-in and register forms sit in a card with a primary-container header; the account link stays outside.
 - Motion is skipped when system animations are off.
 
 ## 7. Localization and Formatting
