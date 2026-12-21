@@ -455,4 +455,11 @@
     <style name="Widget.ExpenseTracker.SectionHeading" parent="Widget.ExpenseTracker.SectionTitle">
         <item name="android:textSize">@dimen/text_title</item>
     </style>
+    <style name="PlanRow">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_marginTop">8dp</item>
+        <item name="android:padding">16dp</item>
+        <item name="android:background">@drawable/bg_tile</item>
+    </style>
 </resources>

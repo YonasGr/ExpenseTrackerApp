@@ -311,4 +311,6 @@
     <string name="onboard_line_2">See each budget before it runs out.</string>
     <string name="onboard_title_3">Reach your goals</string>
     <string name="onboard_line_3">Watch your savings climb.</string>
+    <string name="building_income">Monthly income: %1$s</string>
+    <string name="building_limit">%1$s: %2$s</string>
 </resources>

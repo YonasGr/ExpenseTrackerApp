@@ -34,7 +34,7 @@ public class BuildingPlanActivity extends AppCompatActivity {
     public static final String EXTRA_SAVINGS_NAME = "savings_name";
     public static final String EXTRA_AREAS = "areas";
 
-    private static final long REVEAL_MILLIS = 450;
+    private static final long REVEAL_MILLIS = 1100;
 
     private final Handler handler = new Handler(Looper.getMainLooper());
     private boolean done;
@@ -85,6 +85,7 @@ public class BuildingPlanActivity extends AppCompatActivity {
         if (areas != null) {
             plan.getAreas().addAll(areas);
         }
+        showAnswers(plan);
         long userId = app.getSessionManager().getUserId();
         SetupPrefs prefs = new SetupPrefs(this);
         app.getIoExecutor().execute(() -> {
@@ -95,6 +96,65 @@ public class BuildingPlanActivity extends AppCompatActivity {
             prefs.markSetupDone(userId);
             runOnUiThread(() -> reveal(result));
         });
+    }
+
+    private static int artFor(String area) {
+        String a = area.toLowerCase(java.util.Locale.ROOT);
+        if (a.contains("food")) return R.drawable.art_hamburger;
+        if (a.contains("transport")) return R.drawable.art_bus;
+        if (a.contains("util")) return R.drawable.art_light_bulb;
+        if (a.contains("rent") || a.contains("hous")) return R.drawable.art_house;
+        if (a.contains("travel")) return R.drawable.art_airplane;
+        return R.drawable.art_coin;
+    }
+
+    /** Puts the person's own answers on screen: orbiting areas, income and each limit. */
+    private void showAnswers(SetupPlan plan) {
+        int[] orbit = new int[Math.min(5, plan.getAreas().size())];
+        for (int i = 0; i < orbit.length; i++) {
+            orbit[i] = artFor(plan.getAreas().get(i));
+        }
+        ((OnboardingSceneView) findViewById(R.id.plan_scene)).setPlan(
+                SetupPlan.GOAL_SAVE.equals(plan.getMainGoal())
+                        ? R.drawable.art_money_bag : R.drawable.art_coin, orbit);
+        TextView income = findViewById(R.id.tv_income);
+        if (plan.getMonthlyIncome() > 0) {
+            income.setText(getString(R.string.building_income,
+                    MoneyFormatter.format(plan.getMonthlyIncome())));
+        } else {
+            income.setVisibility(View.GONE);
+        }
+        android.widget.LinearLayout list = findViewById(R.id.area_list);
+        java.util.Map<String, Double> limits = plan.limits();
+        double max = 1;
+        for (double value : limits.values()) {
+            max = Math.max(max, value);
+        }
+        int delay = 600;
+        for (java.util.Map.Entry<String, Double> entry : limits.entrySet()) {
+            TextView label = new TextView(this);
+            label.setTextAppearance(R.style.TextAppearance_ExpenseTracker_Button);
+            label.setText(getString(R.string.building_limit, entry.getKey(),
+                    MoneyFormatter.format(entry.getValue())));
+            android.widget.ProgressBar bar = new android.widget.ProgressBar(
+                    this, null, android.R.attr.progressBarStyleHorizontal);
+            bar.setProgressDrawable(androidx.appcompat.content.res.AppCompatResources
+                    .getDrawable(this, R.drawable.progress_rounded));
+            bar.setMax(1000);
+            int target = (int) (1000 * entry.getValue() / max);
+            bar.setProgress(Motion.enabled() ? 0 : target);
+            list.addView(label);
+            list.addView(bar, new android.widget.LinearLayout.LayoutParams(-1,
+                    Math.round(10 * getResources().getDisplayMetrics().density)));
+            if (Motion.enabled()) {
+                android.animation.ObjectAnimator fill =
+                        android.animation.ObjectAnimator.ofInt(bar, "progress", target);
+                fill.setStartDelay(delay);
+                fill.setDuration(1200);
+                fill.start();
+                delay += 350;
+            }
+        }
     }
 
     private void reveal(PlanApplier.Result result) {
@@ -114,7 +174,9 @@ public class BuildingPlanActivity extends AppCompatActivity {
                     row.setAlpha(0f);
                     row.setTranslationY(12f * getResources().getDisplayMetrics().density);
                     row.setVisibility(View.VISIBLE);
-                    row.animate().alpha(1f).translationY(0f).setDuration(240).start();
+                    row.animate().alpha(1f).translationY(0f).setDuration(420)
+                            .setInterpolator(new android.view.animation.OvershootInterpolator(1.8f))
+                            .start();
                 } else {
                     row.setAlpha(1f);
                     row.setTranslationY(0f);
@@ -134,7 +196,7 @@ public class BuildingPlanActivity extends AppCompatActivity {
             row.setTranslationY(0f);
             row.setVisibility(View.VISIBLE);
         }
-        findViewById(R.id.progress).setVisibility(View.GONE);
+        ((OnboardingSceneView) findViewById(R.id.plan_scene)).ready();
         ((TextView) findViewById(R.id.tv_plan_title)).setText(R.string.building_done_title);
         ((TextView) findViewById(R.id.tv_plan_subtitle)).setText(R.string.building_done_subtitle);
         openPlan.setEnabled(true);

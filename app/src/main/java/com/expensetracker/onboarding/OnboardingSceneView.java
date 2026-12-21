@@ -26,6 +26,24 @@ public final class OnboardingSceneView extends View {
     private final ValueAnimator clock = ValueAnimator.ofFloat(0f, 1f);
     private long start = SystemClock.uptimeMillis();
 
+    private int centre = R.drawable.art_coin;
+    private int[] orbit = {};
+    private long readyAt;
+
+    void setPlan(int centreArt, int[] orbitArt) {
+        centre = centreArt;
+        orbit = orbitArt;
+    }
+
+    void ready() {
+        readyAt = SystemClock.uptimeMillis();
+        invalidate();
+    }
+
+    private boolean animated() {
+        return Motion.enabled() && (scene() < 3 || scene() == 5);
+    }
+
     public OnboardingSceneView(Context context, AttributeSet attrs) {
         super(context, attrs);
         clock.setDuration(1000);
@@ -42,7 +60,7 @@ public final class OnboardingSceneView extends View {
     @Override
     protected void onAttachedToWindow() {
         super.onAttachedToWindow();
-        if (Motion.enabled() && scene() < 3) {
+        if (animated()) {
             clock.start();
         }
     }
@@ -82,7 +100,7 @@ public final class OnboardingSceneView extends View {
         // With system animations off, show the finished picture.
         int scene = scene();
         // Sign-in and register art (3, 4) is a still picture.
-        float t = Motion.enabled() && scene < 3 ? (SystemClock.uptimeMillis() - start) / 1000f : 10f;
+        float t = animated() ? (SystemClock.uptimeMillis() - start) / 1000f : 10f;
         float scale = Math.min(getWidth(), getHeight()) / 300f;
         c.translate(getWidth() / 2f, getHeight() / 2f);
         c.scale(scale, scale);
@@ -99,6 +117,8 @@ public final class OnboardingSceneView extends View {
             art(c, R.drawable.art_key, -105, 50 + wave(t, 2), 78 * pop(t, 0.35f), -20 + wave(t, 3));
             art(c, R.drawable.art_coin, 105, -55 + wave(t, 4), 66 * pop(t, 0.5f), wave(t, 2));
             art(c, R.drawable.art_sparkles, 92, 72, 52 * pop(t, 0.65f), wave(t, 5));
+        } else if (scene == 5) {
+            plan(c, t);
         } else {
             art(c, R.drawable.art_identification_card, -12, -6, 186, -6);
             art(c, R.drawable.art_shield, 80, 46, 100, 0);
@@ -121,13 +141,47 @@ public final class OnboardingSceneView extends View {
             }
         }
         int[] tints = {R.color.warm, R.color.tertiary_container, R.color.income_container,
-                R.color.tertiary_container, R.color.warm};
+                R.color.tertiary_container, R.color.warm, R.color.tertiary_container};
         paint.setColor(color(tints[scene]));
         c.drawPath(path, paint);
     }
 
+    /** The person's choices circle and feed the plan, then burst outwards when it is ready. */
+    private void plan(Canvas c, float t) {
+        float done = readyAt == 0 ? 0f
+                : animated() ? (SystemClock.uptimeMillis() - readyAt) / 1000f : 10f;
+        if (readyAt == 0) {
+            paint.setStyle(Paint.Style.STROKE);
+            paint.setStrokeWidth(10);
+            paint.setStrokeCap(Paint.Cap.ROUND);
+            paint.setColor(color(R.color.curve_bubble));
+            c.drawArc(-66, -66, 66, 66, t * 260, 100 + 60 * (float) Math.sin(t * 3), false, paint);
+            paint.setStyle(Paint.Style.FILL);
+            for (int i = 0; i < 6; i++) {
+                float p = (t * 0.8f + i / 6f) % 1f;
+                double a = i * Math.PI / 3 + t;
+                circle(c, (float) Math.cos(a) * 110 * (1 - p), (float) Math.sin(a) * 110 * (1 - p),
+                        7 * p, R.color.bar_warn);
+            }
+        }
+        art(c, readyAt == 0 ? centre : R.drawable.art_trophy, 0, 0,
+                readyAt == 0 ? 90 + wave(t, 0) : 150 * pop(done, 0f), wave(t, 1) / 2);
+        for (int i = 0; i < orbit.length; i++) {
+            double a = i * Math.PI * 2 / orbit.length + t * (readyAt == 0 ? 1.4 : 0.3);
+            art(c, orbit[i], (float) Math.cos(a) * 112, (float) Math.sin(a) * 112,
+                    54 * pop(t, 0.2f + i * 0.15f), wave(t, i));
+        }
+        if (readyAt != 0 && done < 1.4f) {
+            for (int i = 0; i < 18; i++) {
+                double a = i * Math.PI / 9;
+                circle(c, (float) Math.cos(a) * 150 * done, (float) Math.sin(a) * 150 * done,
+                        8 * (1 - done / 1.4f), i % 2 == 0 ? R.color.chart_expense : R.color.curve_bubble);
+            }
+        }
+    }
+
     private float wave(float t, int phase) {
-        return scene() < 3 ? (float) Math.sin(t * 2 + phase) * 7 : 0f;
+        return scene() != 3 && scene() != 4 ? (float) Math.sin(t * 2 + phase) * 7 : 0f;
     }
 
     private void art(Canvas c, int res, float x, float y, float size, float degrees) {
