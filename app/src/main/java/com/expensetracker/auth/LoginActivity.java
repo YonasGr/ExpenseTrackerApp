@@ -94,7 +94,10 @@ public class LoginActivity extends AppCompatActivity {
             return;
         }
         if (result.isOk()) {
-            Navigator.openDashboard(this);
+            LoadingButton.finish(this, btnSignIn, progress, () -> {
+                Navigator.openDashboard(this);
+                overridePendingTransition(R.anim.auth_enter, R.anim.auth_exit);
+            });
             return;
         }
         tvError.setText(result.getStatus() == AuthResult.Status.INVALID_CREDENTIALS

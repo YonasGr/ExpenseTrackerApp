@@ -99,7 +99,10 @@ public class RegisterActivity extends AppCompatActivity {
             return;
         }
         if (result.isOk()) {
-            Navigator.openSetup(this);
+            LoadingButton.finish(this, btnRegister, progress, () -> {
+                Navigator.openSetup(this);
+                overridePendingTransition(R.anim.auth_enter, R.anim.auth_exit);
+            });
         } else if (result.getStatus() == AuthResult.Status.EMAIL_TAKEN) {
             tilEmail.setError(getString(R.string.error_email_taken));
         } else {
