@@ -42,7 +42,7 @@ public final class OnboardingSceneView extends View {
     @Override
     protected void onAttachedToWindow() {
         super.onAttachedToWindow();
-        if (Motion.enabled()) {
+        if (Motion.enabled() && scene() < 3) {
             clock.start();
         }
     }
@@ -73,22 +73,16 @@ public final class OnboardingSceneView extends View {
         c.drawRoundRect(l, t, r, b, corner, corner, paint);
     }
 
-    private void icon(Canvas c, int res, float x, float y, float half, int tint) {
-        Drawable d = AppCompatResources.getDrawable(getContext(), res);
-        if (d == null || half < 1f) {
-            return;
-        }
-        d = d.mutate();
-        d.setTint(color(tint));
-        d.setBounds((int) (x - half), (int) (y - half), (int) (x + half), (int) (y + half));
-        d.draw(c);
+    private int scene() {
+        return Integer.parseInt(String.valueOf(getTag()));
     }
 
     @Override
     protected void onDraw(@NonNull Canvas c) {
         // With system animations off, show the finished picture.
-        float t = Motion.enabled() ? (SystemClock.uptimeMillis() - start) / 1000f : 10f;
-        int scene = Integer.parseInt(String.valueOf(getTag()));
+        int scene = scene();
+        // Sign-in and register art (3, 4) is a still picture.
+        float t = Motion.enabled() && scene < 3 ? (SystemClock.uptimeMillis() - start) / 1000f : 10f;
         float scale = Math.min(getWidth(), getHeight()) / 300f;
         c.translate(getWidth() / 2f, getHeight() / 2f);
         c.scale(scale, scale);
@@ -106,11 +100,9 @@ public final class OnboardingSceneView extends View {
             art(c, R.drawable.art_coin, 105, -55 + wave(t, 4), 66 * pop(t, 0.5f), wave(t, 2));
             art(c, R.drawable.art_sparkles, 92, 72, 52 * pop(t, 0.65f), wave(t, 5));
         } else {
-            float p = pop(t, 0.1f);
-            art(c, R.drawable.art_rocket, -70 * (1 - p), 70 * (1 - p) + wave(t, 0), 170 * p, wave(t, 1));
-            art(c, R.drawable.art_money_bag, -100, 55 + wave(t, 2), 82 * pop(t, 0.4f), wave(t, 3));
-            art(c, R.drawable.art_coin, 100, 60 + wave(t, 4), 60 * pop(t, 0.55f), wave(t, 2));
-            art(c, R.drawable.art_sparkles, -92, -68, 56 * pop(t, 0.7f), wave(t, 5));
+            art(c, R.drawable.art_identification_card, -12, -6, 186, -6);
+            art(c, R.drawable.art_shield, 80, 46, 100, 0);
+            art(c, R.drawable.art_coin, -96, 66, 58, 0);
         }
     }
 
@@ -135,7 +127,7 @@ public final class OnboardingSceneView extends View {
     }
 
     private float wave(float t, int phase) {
-        return (float) Math.sin(t * 2 + phase) * 7;
+        return scene() < 3 ? (float) Math.sin(t * 2 + phase) * 7 : 0f;
     }
 
     private void art(Canvas c, int res, float x, float y, float size, float degrees) {
@@ -186,32 +178,30 @@ public final class OnboardingSceneView extends View {
             c.drawArc(-60, -60, 60, 60, from[i], size[i] * sweep, false, paint);
         }
         paint.setStyle(Paint.Style.FILL);
-        int[] icons = {R.drawable.ic_cat_food, R.drawable.ic_cat_transport, R.drawable.ic_cat_utilities};
+        art(c, R.drawable.art_money_bag, 0, wave(t, 0) / 2, 82 * pop(t, 0.3f), 0);
+        int[] items = {R.drawable.art_hamburger, R.drawable.art_bus, R.drawable.art_light_bulb};
         for (int i = 0; i < 3; i++) {
             double a = t * 0.5 + i * Math.PI * 2 / 3;
-            float x = (float) (108 * Math.cos(a));
-            float y = (float) (108 * Math.sin(a));
-            float s = pop(t, 0.4f + i * 0.15f);
-            circle(c, x, y, 27 * s, R.color.curve_bar);
-            icon(c, icons[i], x, y, 14 * s, R.color.curve_bubble);
+            art(c, items[i], (float) (108 * Math.cos(a)), (float) (108 * Math.sin(a)),
+                    70 * pop(t, 0.4f + i * 0.15f), wave(t, i));
         }
     }
 
-    /** Bars climb to a goal, then confetti bursts. */
+    /** Coins rain into a trophy, with the things being saved for around it. */
     private void goals(Canvas c, float t) {
         for (int i = 0; i < 3; i++) {
-            float h = (45 + i * 35) * pop(t, 0.2f + i * 0.2f);
-            box(c, -72 + i * 52, 72 - h, -32 + i * 52, 72, 14, R.color.curve_bar);
+            float p = (t * 0.55f + i / 3f) % 1f;
+            art(c, R.drawable.art_coin, (i - 1) * 34 * (1 - p), -125 + 110 * p * p,
+                    48 * Math.min(1f, p * 5), p * 360);
         }
-        float s = pop(t, 0.9f);
-        float bob = (float) Math.sin(t * 3) * 5;
-        circle(c, 52, -74 + bob, 27 * s, R.color.curve_bubble);
-        icon(c, R.drawable.ic_check, 52, -74 + bob, 16 * s, R.color.curve_bar);
+        art(c, R.drawable.art_trophy, 0, 30, 165 * pop(t, 0.2f), wave(t, 0) / 2);
+        art(c, R.drawable.art_house, -102, 40 + wave(t, 2), 80 * pop(t, 0.6f), wave(t, 1));
+        art(c, R.drawable.art_airplane, 100, -40 + wave(t, 4), 80 * pop(t, 0.8f), wave(t, 3));
         if (t > 1.1f) {
             for (int i = 0; i < 10; i++) {
                 float p = (t * 0.5f + i * 0.13f) % 1f;
                 double a = i * Math.PI / 5;
-                circle(c, 52 + (float) Math.cos(a) * 80 * p, -74 + (float) Math.sin(a) * 80 * p,
+                circle(c, (float) Math.cos(a) * 125 * p, (float) Math.sin(a) * 125 * p,
                         6 * (1 - p), i % 2 == 0 ? R.color.chart_expense : R.color.chart_income);
             }
         }
