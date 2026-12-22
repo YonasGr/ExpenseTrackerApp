@@ -179,6 +179,9 @@ public abstract class BaseActivity extends AppCompatActivity {
         ExpensetrackerApp app = ExpensetrackerApp.from(this);
         if (selectedNavId != 0 && app.getSessionManager().isSignedIn()) {
             app.postDueEntries();
+            long userId = app.getSessionManager().getUserId();
+            app.getIoExecutor().execute(() -> com.expensetracker.sms.SmsImporter.catchUp(
+                    getApplicationContext(), app.getRepository(), userId));
         }
     }
 

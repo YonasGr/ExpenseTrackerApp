@@ -33,6 +33,7 @@ public final class CurvedNavView extends FrameLayout {
     private final Paint bubble = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Path path = new Path();
     private final ImageView[] tabs;
+    private final android.widget.TextView[] labels;
     private final float dp = getResources().getDisplayMetrics().density;
     private float position;
     private int bottomInset;
@@ -47,6 +48,7 @@ public final class CurvedNavView extends FrameLayout {
         bar.setShadowLayer(8 * dp, 0, -dp, 0x40000000);
         bubble.setColor(ContextCompat.getColor(context, R.color.curve_bubble));
         tabs = new ImageView[menu.size()];
+        labels = new android.widget.TextView[menu.size()];
         for (int i = 0; i < tabs.length; i++) {
             MenuItem item = menu.getItem(i);
             ImageView tab = new ImageView(context);
@@ -63,7 +65,15 @@ public final class CurvedNavView extends FrameLayout {
                 }
             });
             tabs[i] = tab;
-            addView(tab, new LayoutParams(px(48), px(48)));
+            addView(tab, new LayoutParams(px(40), px(40)));
+            android.widget.TextView label = new android.widget.TextView(context);
+            label.setText(item.getTitle());
+            label.setTextSize(10.5f);
+            label.setGravity(android.view.Gravity.CENTER);
+            label.setSingleLine(true);
+            label.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
+            labels[i] = label;
+            addView(label, new LayoutParams(px(72), px(18)));
         }
         ViewCompat.setOnApplyWindowInsetsListener(this, (v, insets) -> {
             bottomInset = insets.getInsets(WindowInsetsCompat.Type.systemBars()).bottom;
@@ -110,8 +120,9 @@ public final class CurvedNavView extends FrameLayout {
         int on = ContextCompat.getColor(getContext(), R.color.curve_icon_selected);
         for (int i = 0; i < tabs.length; i++) {
             float near = Math.max(0f, 1f - Math.abs(value - i));
-            tabs[i].setTranslationY(-10 * dp * near); // lifts from bar centre into the bubble
             tabs[i].setColorFilter(ColorUtils.blendARGB(off, on, near));
+            labels[i].setTextColor(ColorUtils.blendARGB(off,
+                    ContextCompat.getColor(getContext(), R.color.curve_bubble), near));
         }
         invalidate();
     }
@@ -119,14 +130,15 @@ public final class CurvedNavView extends FrameLayout {
     @Override
     protected void onMeasure(int widthSpec, int heightSpec) {
         super.onMeasure(widthSpec,
-                MeasureSpec.makeMeasureSpec(px(64) + bottomInset, MeasureSpec.EXACTLY));
+                MeasureSpec.makeMeasureSpec(px(72) + bottomInset, MeasureSpec.EXACTLY));
     }
 
     @Override
     protected void onLayout(boolean changed, int l, int t, int r, int b) {
         for (int i = 0; i < tabs.length; i++) {
-            int x = Math.round(centerX(i)) - px(24);
-            tabs[i].layout(x, px(8), x + px(48), px(56));
+            int x = Math.round(centerX(i));
+            tabs[i].layout(x - px(20), px(2), x + px(20), px(42)); // centre matches the bubble
+            labels[i].layout(x - px(36), px(48), x + px(36), px(66));
         }
     }
 

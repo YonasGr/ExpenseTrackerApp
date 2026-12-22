@@ -26,7 +26,7 @@ import com.expensetracker.data.entity.User;
 @Database(
         entities = {User.class, Category.class, Transaction.class, Budget.class,
                 RecurringRule.class, Goal.class},
-        version = 2,
+        version = 3,
         exportSchema = true)
 public abstract class AppDatabase extends RoomDatabase {
 
@@ -52,7 +52,7 @@ public abstract class AppDatabase extends RoomDatabase {
                 if (instance == null) {
                     instance = Room.databaseBuilder(
                             context.getApplicationContext(), AppDatabase.class, NAME)
-                            .addMigrations(Migrations.FROM_1_TO_2)
+                            .addMigrations(Migrations.FROM_1_TO_2, Migrations.FROM_2_TO_3)
                             .build();
                 }
             }

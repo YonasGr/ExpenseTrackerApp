@@ -268,6 +268,55 @@ public class Repository {
         }
     }
 
+    /**
+     * Adds an entry read from a bank text, creating the "Other" category when the person has none.
+     * Safe to call twice with the same message.
+     */
+    /** Why the last SMS entry failed, for the diagnostics screen. */
+    public static volatile String lastSmsError = "";
+
+    public static final int SMS_ADDED = 0;
+    public static final int SMS_DUPLICATE = 1;
+    public static final int SMS_FAILED = 2;
+
+    public int importSms(long userId, com.expensetracker.sms.SmsParser.Parsed sms, long receivedAt) {
+        try {
+            return importSmsUnchecked(userId, sms, receivedAt);
+        } catch (RuntimeException e) {
+            lastSmsError = e.toString();
+            return SMS_FAILED;
+        }
+    }
+
+    private int importSmsUnchecked(long userId, com.expensetracker.sms.SmsParser.Parsed sms, long receivedAt) {
+        long when = sms.occurredAt != 0 ? sms.occurredAt : receivedAt;
+        String key = sms.source + ":" + (sms.reference != null ? sms.reference
+                : sms.amount + ":" + when);
+        if (db.transactionDao().countBySmsRef(userId, key) > 0) {
+            return SMS_DUPLICATE;
+        }
+        String type = sms.income ? EntryType.INCOME : EntryType.EXPENSE;
+        Category other = db.categoryDao().findByName(userId, type, "Other");
+        if (other == null) {
+            db.categoryDao().insertCategory(Category.create(userId, "Other", type, "#757575", "other", true));
+            other = db.categoryDao().findByName(userId, type, "Other");
+        }
+        if (other == null) {
+            lastSmsError = "No category named Other for this account";
+            return SMS_FAILED;
+        }
+        Transaction t = new Transaction();
+        t.userId = userId;
+        t.categoryId = other.id;
+        t.type = type;
+        t.amount = sms.amount;
+        t.date = when;
+        t.note = sms.source + (sms.counterparty != null ? " · " + sms.counterparty : "");
+        t.smsRef = key;
+        saveTransaction(t);
+        return SMS_ADDED;
+    }
+
     static void requireMatchingCategory(AppDatabase db, Transaction transaction) {
         Category category = db.categoryDao().findById(transaction.categoryId);
         if (category == null || category.userId != transaction.userId

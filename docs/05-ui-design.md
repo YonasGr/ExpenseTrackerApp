@@ -218,6 +218,7 @@ or gray.
 - Sign-in and register buttons become a loading indicator (`LoadingButton`), then the screen fades.
 - Sign-in and register forms sit in a card with a primary-container header; the account link stays outside.
 - Launch plays `SplashView`: the brand emblem lands as the "E", the name writes out, then the slogan (tap to skip).
+- Profile, Bank message sync: opt-in. A receiver reads telebirr and CBE texts on the phone only, adds them under Other, and skips repeats using the message reference (`transactions.smsRef`, schema version 3). Unknown messages are ignored. Distribution is by APK, not Google Play, whose SMS policy would need a separate approval.
 - Motion is skipped when system animations are off.
 
 ## 7. Localization and Formatting

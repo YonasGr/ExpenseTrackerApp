@@ -7,6 +7,16 @@ import androidx.sqlite.db.SupportSQLiteDatabase;
 /** Schema upgrades. Each one keeps every existing row (data model, section 6). */
 public final class Migrations {
 
+    /** Adds the key that links an entry to the bank text it came from. */
+    public static final Migration FROM_2_TO_3 = new Migration(2, 3) {
+        @Override
+        public void migrate(@NonNull SupportSQLiteDatabase db) {
+            db.execSQL("ALTER TABLE `transactions` ADD COLUMN `smsRef` TEXT");
+            db.execSQL("CREATE INDEX IF NOT EXISTS `index_transactions_userId_smsRef` "
+                    + "ON `transactions` (`userId`, `smsRef`)");
+        }
+    };
+
     /** Adds category icons, recurring rules and savings goals. */
     public static final Migration FROM_1_TO_2 = new Migration(1, 2) {
         @Override

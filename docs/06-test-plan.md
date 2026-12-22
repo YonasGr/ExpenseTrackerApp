@@ -207,3 +207,8 @@ oldest supported version (API 24) yet.
 
 Chart rendering is checked by the spoken summary and by eye, not by pixel comparison, as the
 strategy above states.
+
+
+## Bank message sync
+
+Unit: `SmsParserTest`. Manual: see section "Tests" in `11-sms-sync.md`.

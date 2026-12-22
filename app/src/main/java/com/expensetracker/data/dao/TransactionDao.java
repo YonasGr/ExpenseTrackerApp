@@ -108,4 +108,7 @@ public interface TransactionDao {
     /** Moves every transaction of one category to another (used when a category is deleted). */
     @Query("UPDATE transactions SET categoryId = :toCategoryId WHERE categoryId = :fromCategoryId")
     int reassignCategory(long fromCategoryId, long toCategoryId);
+
+    @Query("SELECT COUNT(*) FROM transactions WHERE userId = :userId AND smsRef = :ref")
+    int countBySmsRef(long userId, String ref);
 }

@@ -314,4 +314,17 @@
     <string name="building_income">Monthly income: %1$s</string>
     <string name="building_limit">%1$s: %2$s</string>
     <string name="splash_slogan">Track. Control. Grow.</string>
+    <string name="profile_sms_sync">Bank message sync</string>
+    <string name="sms_sync_title">Bank message sync</string>
+    <string name="sms_sync_headline">Add transactions from your bank texts</string>
+    <string name="sms_sync_explain">ExTrack reads telebirr and CBE transaction texts on this phone and adds them as entries. Messages are read and understood on the phone only and are never uploaded. Entries go to the Other category; change them any time.</string>
+    <string name="sms_sync_switch">Read bank messages</string>
+    <string name="sms_sync_on">On. New transactions are added automatically.</string>
+    <string name="sms_sync_off">Off.</string>
+    <string name="sms_sync_import">Import the last 12 months</string>
+    <string name="sms_sync_denied">Permission was not granted, so sync stays off.</string>
+    <string name="sms_sync_done">Added %1$d, already added %2$d. Details are shown on this screen.</string>
+    <string name="sms_sync_failed">Added %1$d, already added %2$d, could not add %3$d</string>
+    <string name="sms_sync_no_report">Nothing has been read yet.</string>
+    <string name="sms_sync_restricted">If the permission is greyed out: Settings, Apps, ExTrack, three-dot menu, Allow restricted settings. Android blocks it for apps installed outside Google Play until you do this.</string>
 </resources>

@@ -181,6 +181,10 @@
                     layout="@layout/view_profile_row"
                     android:tag="recurring" />
                 <include
+                    android:id="@+id/row_sms_sync"
+                    layout="@layout/view_profile_row"
+                    android:tag="sms_sync" />
+                <include
                     android:id="@+id/row_setup"
                     layout="@layout/view_profile_row"
                     android:tag="setup" />

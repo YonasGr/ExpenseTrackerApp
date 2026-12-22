@@ -25,7 +25,8 @@ import com.expensetracker.data.model.EntryType;
                         onDelete = ForeignKey.RESTRICT)},
         indices = {
                 @Index(value = {"userId", "date"}),
-                @Index(value = {"categoryId"})})
+                @Index(value = {"categoryId"}),
+                @Index(value = {"userId", "smsRef"})})
 public class Transaction {
 
     @PrimaryKey(autoGenerate = true)
@@ -50,4 +51,8 @@ public class Transaction {
 
     /** Epoch millis. */
     public long createdAt;
+
+    /** Key of the bank text this entry came from; stops the same message being added twice. */
+    @Nullable
+    public String smsRef;
 }

@@ -60,6 +60,8 @@ public class ProfileActivity extends BaseActivity {
                 () -> startActivity(new Intent(this, GoalsActivity.class)));
         setRow(R.id.row_recurring, R.drawable.ic_repeat, R.string.recurring_title,
                 () -> startActivity(new Intent(this, RecurringActivity.class)));
+        setRow(R.id.row_sms_sync, R.drawable.ic_repeat, R.string.profile_sms_sync,
+                () -> startActivity(new Intent(this, com.expensetracker.sms.SmsSyncActivity.class)));
         setRow(R.id.row_setup, R.drawable.ic_extrack_settings, R.string.profile_redo_setup,
                 () -> startActivity(new Intent(this, SetupActivity.class)
                         .putExtra(SetupActivity.EXTRA_FROM_PROFILE, true)));

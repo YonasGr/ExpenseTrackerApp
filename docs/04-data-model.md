@@ -262,3 +262,8 @@ category in each type cannot be deleted because it is the reassignment target.
 
 The database is private to the app sandbox on the device. No table is exported, no backup rule
 uploads it, and no network permission is declared (NFR-1, NFR-3).
+
+
+## Update: bank message sync (schema version 3)
+
+`transactions` gains a nullable `smsRef TEXT` (the key of the bank text an entry came from) and an index on `(userId, smsRef)`. Migration `FROM_2_TO_3` adds both without touching existing rows. See `11-sms-sync.md`.
