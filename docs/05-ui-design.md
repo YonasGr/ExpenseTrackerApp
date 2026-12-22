@@ -1,5 +1,11 @@
 # 05 — UI Design
 
+> **Design status:** this file records the earlier screen specification and parts of the current
+> implementation. Its in-scope screen concepts and visual direction are superseded by
+> [`12-product-ux-redesign.md`](12-product-ux-redesign.md). Use that document for future screen
+> work. The redesign leaves login, onboarding, budget setup, splash, and the bottom-navigation
+> tabs outside its scope.
+
 ## 1. Design Principles
 
 - **One primary action per screen**, placed in the bottom-right reach zone.

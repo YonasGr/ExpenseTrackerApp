@@ -197,6 +197,7 @@ straight to what you need:
 | [`09-stitch-redesign.md`](docs/09-stitch-redesign.md) | How does the Stitch design map onto the screens? | You are restyling or adding a screen |
 | [`08-release-checklist.md`](docs/08-release-checklist.md) | What must I run and check before submitting? | You are preparing a build for hand-in or a demo |
 | [`11-sms-sync.md`](docs/11-sms-sync.md) | How do bank texts become entries, and what is supported? | You work on SMS sync or add a bank |
+| [`12-product-ux-redesign.md`](docs/12-product-ux-redesign.md) | What should each signed-in screen help a person do? | You redesign a core screen or money-entry flow |
 
 **Traceability chain:** charter scope → `FR-*` / `NFR-*` requirements → use cases `UC-1`–`UC-12`
 → design decisions `AD-1`–`AD-13` → screens `S1`–`S13` → 67 test cases numbered `T-01`–`T-86`
