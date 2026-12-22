@@ -170,6 +170,8 @@ public class TransactionListActivity extends BaseActivity {
                 R.id.btn_add_transaction}) {
             findViewById(id).setVisibility(View.GONE);
         }
+        monthSelector.setVisibility(View.GONE);
+        getSupportActionBar().setDisplayShowTitleEnabled(true);
         viewModel.showOnlyCategory(intent.getStringExtra(EXTRA_CATEGORY_TYPE),
                 intent.getLongExtra(EXTRA_CATEGORY_ID, 0));
     }
@@ -322,7 +324,7 @@ public class TransactionListActivity extends BaseActivity {
         ((MaterialButton) clearSearchButton).setText(searching
                 ? R.string.action_clear_search : R.string.action_clear_filters);
         // A search looks at every month, so the month control would be misleading.
-        boolean showMonth = !viewModel.coversEveryMonth();
+        boolean showMonth = !singleCategory && !viewModel.coversEveryMonth();
         monthSelector.setVisibility(showMonth ? View.VISIBLE : View.GONE);
         double in = 0;
         double out = 0;

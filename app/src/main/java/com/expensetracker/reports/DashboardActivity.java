@@ -79,7 +79,6 @@ public class DashboardActivity extends BaseActivity {
         TextView comparison = findViewById(R.id.tv_comparison);
         summary.getComparison().observe(this, value ->
                 ComparisonText.show(comparison, value, summary.getMonth().getValue()));
-        summary.getRecent().observe(this, this::showRecent);
         new ViewModelProvider(this).get(PlanningViewModel.class).getRecurring()
                 .observe(this, list -> {
                     recurring = list;
@@ -89,8 +88,6 @@ public class DashboardActivity extends BaseActivity {
 
         findViewById(R.id.btn_set_limits).setOnClickListener(v -> open(BudgetActivity.class));
         findViewById(R.id.btn_plans).setOnClickListener(v -> open(RecurringActivity.class));
-        findViewById(R.id.btn_all_activity)
-                .setOnClickListener(v -> open(TransactionListActivity.class));
     }
 
     @Override
@@ -238,27 +235,6 @@ public class DashboardActivity extends BaseActivity {
 
     private static void text(View root, int id, CharSequence value) {
         ((TextView) root.findViewById(id)).setText(value);
-    }
-
-    private void showRecent(List<TransactionWithCategory> items) {
-        LinearLayout list = findViewById(R.id.list_recent);
-        list.removeAllViews();
-        if (items.isEmpty()) {
-            return;
-        }
-        Rows.section(list, getString(R.string.ledger_latest));
-        for (TransactionWithCategory item : items.subList(0, Math.min(ROWS, items.size()))) {
-            boolean income = EntryType.INCOME.equals(item.transaction.type);
-            View row = Rows.add(list, item.categoryName, Dates.format(item.transaction.date),
-                    (income ? "+" : "-") + MoneyFormatter.format(item.transaction.amount),
-                    () -> startActivity(new Intent(this, TransactionFormActivity.class)
-                            .putExtra(TransactionFormActivity.EXTRA_ID, item.transaction.id)));
-            Rows.icon(row, item.categoryIcon, income);
-            if (income) {
-                Rows.color(row, R.id.tv_value, R.color.income);
-            }
-        }
-        Rows.seal(list);
     }
 
     private void open(Class<?> screen) {

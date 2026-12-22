@@ -327,4 +327,12 @@
     <string name="sms_sync_failed">Added %1$d, already added %2$d, could not add %3$d</string>
     <string name="sms_sync_no_report">Nothing has been read yet.</string>
     <string name="sms_sync_restricted">If the permission is greyed out: Settings, Apps, ExTrack, three-dot menu, Allow restricted settings. Android blocks it for apps installed outside Google Play until you do this.</string>
+    <string name="insight_average">Daily average</string>
+    <string name="insight_peak">Biggest day</string>
+    <string name="insight_quiet">No-spend days</string>
+    <string name="insight_flow">Money in vs out</string>
+    <string name="insight_weeks">Spending by week</string>
+    <string name="insight_in">In</string>
+    <string name="insight_out">Out</string>
+    <string name="insight_other">Other</string>
 </resources>

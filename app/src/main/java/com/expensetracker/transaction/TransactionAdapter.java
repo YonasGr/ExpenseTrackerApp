@@ -102,11 +102,13 @@ public class TransactionAdapter
             long day = items.get(i).transaction.date;
             if (byDay && (i == 0 || items.get(i - 1).transaction.date != day)) {
                 double net = 0;
+                int count = 0;
                 for (int j = i; j < items.size() && items.get(j).transaction.date == day; j++) {
                     Transaction t = items.get(j).transaction;
                     net += EntryType.INCOME.equals(t.type) ? t.amount : -t.amount;
+                    count++;
                 }
-                lines.add(new Line(day, net, null, false));
+                lines.add(new Line(day, count > 1 ? net : Double.NaN, null, false));
             }
             lines.add(new Line(day, 0, items.get(i), !byDay));
         }
@@ -148,7 +150,8 @@ public class TransactionAdapter
                     : Dates.format(line.day);
             ((TextView) view.findViewById(R.id.tv_day)).setText(day);
             ((TextView) view.findViewById(R.id.tv_day_total)).setText(
-                    (line.net > 0 ? "+" : "") + MoneyFormatter.format(line.net));
+                    Double.isNaN(line.net) ? ""
+                    : (line.net > 0 ? "+" : "") + MoneyFormatter.format(line.net));
             androidx.core.view.ViewCompat.setAccessibilityHeading(view, true);
             return;
         }

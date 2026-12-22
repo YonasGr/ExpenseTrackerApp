@@ -70,6 +70,10 @@ public abstract class BaseActivity extends AppCompatActivity {
         MaterialToolbar toolbar = findViewById(R.id.toolbar);
         setSupportActionBar(toolbar);
         setTitle(title);
+        // The month picker takes the title's place; the bottom bar already names the screen.
+        if (findViewById(R.id.month_selector) != null && getSupportActionBar() != null) {
+            getSupportActionBar().setDisplayShowTitleEnabled(false);
+        }
         if (showUp && getSupportActionBar() != null) {
             getSupportActionBar().setDisplayHomeAsUpEnabled(true);
         }
