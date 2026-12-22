@@ -72,6 +72,13 @@ public class ReportsActivity extends BaseActivity {
         }
         setUpToolbar(R.string.reports_title, false);
         setUpBottomNav(R.id.nav_reports);
+        findViewById(R.id.btn_where).setOnClickListener(v -> {
+            View list = findViewById(R.id.list_categories);
+            boolean open = list.getVisibility() != View.VISIBLE;
+            list.setVisibility(open ? View.VISIBLE : View.GONE);
+            ((com.google.android.material.button.MaterialButton) v).setIconResource(
+                    open ? R.drawable.ic_expand_less : R.drawable.ic_expand_more);
+        });
         findViewById(R.id.btn_export).setOnClickListener(v -> chooseExport());
         viewModel = new ViewModelProvider(this).get(SummaryViewModel.class);
 
@@ -224,7 +231,6 @@ public class ReportsActivity extends BaseActivity {
         for (CategoryTotal category : previousCategories) {
             before.put(category.categoryId, category.total);
         }
-        Rows.section(list, getString(R.string.ledger_where));
         double largest = categories.get(0).total;
         for (CategoryTotal category : categories) {
             if (category.total <= 0) {

@@ -34,19 +34,17 @@ public final class BudgetTiles {
         boolean over = limited
                 && Pace.status(budget.spent, budget.limitAmount, today, days) == Pace.Status.OVER;
 
-        View card;
+        int columns = context.getResources().getConfiguration().screenWidthDp >= 600 ? 2 : 1;
+        LinearLayout pair = pair(parent, columns);
+        View card = inflater.inflate(R.layout.item_budget_tile, pair, false);
+        LinearLayout.LayoutParams params = (LinearLayout.LayoutParams) card.getLayoutParams();
+        params.width = 0;
+        params.weight = 1;
+        params.setMarginStart(pair.getChildCount() == 0 ? 0 : context.getResources()
+                .getDimensionPixelSize(R.dimen.space_sm));
+        pair.addView(card, params);
         if (over) {
-            card = inflater.inflate(R.layout.item_budget_over, parent, false);
-            parent.addView(card);
-        } else {
-            LinearLayout pair = pair(parent);
-            card = inflater.inflate(R.layout.item_budget_tile, pair, false);
-            LinearLayout.LayoutParams params = (LinearLayout.LayoutParams) card.getLayoutParams();
-            params.width = 0;
-            params.weight = 1;
-            params.setMarginStart(pair.getChildCount() == 0 ? 0 : context.getResources()
-                    .getDimensionPixelSize(R.dimen.space_sm));
-            pair.addView(card, params);
+            card.setBackgroundResource(R.drawable.lg_budget_over);
         }
 
         RingView ring = card.findViewById(R.id.ring);
@@ -72,16 +70,16 @@ public final class BudgetTiles {
     }
 
     /** The last row if it still has room, otherwise a new one. */
-    private static LinearLayout pair(LinearLayout parent) {
+    private static LinearLayout pair(LinearLayout parent, int columns) {
         View last = parent.getChildCount() == 0
                 ? null : parent.getChildAt(parent.getChildCount() - 1);
         if (last != null && PAIR.equals(last.getTag())
-                && ((LinearLayout) last).getChildCount() < 2) {
+                && ((LinearLayout) last).getChildCount() < columns) {
             return (LinearLayout) last;
         }
         LinearLayout pair = new LinearLayout(parent.getContext());
         pair.setTag(PAIR);
-        pair.setWeightSum(2);
+        pair.setWeightSum(columns);
         pair.setBaselineAligned(false);
         parent.addView(pair, new LinearLayout.LayoutParams(
                 LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT));

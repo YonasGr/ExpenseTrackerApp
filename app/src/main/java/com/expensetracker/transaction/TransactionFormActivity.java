@@ -165,47 +165,19 @@ public class TransactionFormActivity extends BaseActivity {
         saveButton = findViewById(R.id.btn_save);
         setUpRepeat();
         dateButton.setOnClickListener(v -> pickDate());
-        setUpKeypad();
+        setUpAmount();
         saveButton.setOnClickListener(v -> attemptSave());
     }
 
-    /**
-     * Amounts are typed on the screen's own keys, so the figure, category and Save stay in view.
-     * The keys step aside while the note has the system keyboard.
-     */
-    private void setUpKeypad() {
-        ViewGroup keypad = findViewById(R.id.keypad);
-        etAmount.setShowSoftInputOnFocus(false);
-        for (int i = 0; i < keypad.getChildCount(); i++) {
-            keypad.getChildAt(i).setOnClickListener(v -> type((String) v.getTag()));
-        }
-        etNote.setOnFocusChangeListener((v, focused) ->
-                keypad.setVisibility(focused ? View.GONE : View.VISIBLE));
-        etAmount.setOnFocusChangeListener((v, focused) -> {
-            if (focused) {
-                InputMethodManager keyboard = getSystemService(InputMethodManager.class);
-                keyboard.hideSoftInputFromWindow(v.getWindowToken(), 0);
+    /** The phone's number keyboard types the amount; typing clears any earlier error. */
+    private void setUpAmount() {
+        etAmount.addTextChangedListener(new com.expensetracker.ui.SimpleTextWatcher() {
+            @Override
+            public void afterTextChanged(Editable text) {
+                tilAmount.setError(null);
             }
         });
-        etAmount.setOnClickListener(v -> keypad.setVisibility(View.VISIBLE));
         etAmount.requestFocus();
-    }
-
-    private void type(String key) {
-        etNote.clearFocus();
-        etAmount.requestFocus();
-        Editable text = etAmount.getText();
-        int start = Math.max(0, etAmount.getSelectionStart());
-        int end = Math.max(start, etAmount.getSelectionEnd());
-        if ("del".equals(key)) {
-            if (start == end && start > 0) {
-                start--;
-            }
-            text.delete(start, end);
-        } else if (!".".equals(key) || text.toString().indexOf('.') < 0) {
-            text.replace(start, end, key);
-        }
-        tilAmount.setError(null);
     }
 
     /** Only new entries can start repeating; existing ones are managed on the Repeating screen. */

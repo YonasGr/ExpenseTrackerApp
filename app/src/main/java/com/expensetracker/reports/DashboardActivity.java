@@ -87,8 +87,6 @@ public class DashboardActivity extends BaseActivity {
                     showLimits();
                 });
 
-        findViewById(R.id.btn_add).setOnClickListener(v ->
-                startActivity(new Intent(this, TransactionFormActivity.class)));
         findViewById(R.id.btn_set_limits).setOnClickListener(v -> open(BudgetActivity.class));
         findViewById(R.id.btn_plans).setOnClickListener(v -> open(RecurringActivity.class));
         findViewById(R.id.btn_all_activity)

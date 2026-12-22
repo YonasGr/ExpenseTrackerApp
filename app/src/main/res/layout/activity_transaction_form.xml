@@ -104,10 +104,6 @@
             </LinearLayout>
         </LinearLayout>
     </ScrollView>
-    <GridLayout android:id="@+id/keypad" android:layout_width="match_parent" android:layout_height="wrap_content"
-        android:columnCount="3" android:layoutDirection="ltr" android:paddingStart="@dimen/screen_padding" android:paddingEnd="@dimen/screen_padding">
-        <com.google.android.material.button.MaterialButton style="@style/Ledger.Key" android:tag="1" android:text="1" /><com.google.android.material.button.MaterialButton style="@style/Ledger.Key" android:tag="2" android:text="2" /><com.google.android.material.button.MaterialButton style="@style/Ledger.Key" android:tag="3" android:text="3" /><com.google.android.material.button.MaterialButton style="@style/Ledger.Key" android:tag="4" android:text="4" /><com.google.android.material.button.MaterialButton style="@style/Ledger.Key" android:tag="5" android:text="5" /><com.google.android.material.button.MaterialButton style="@style/Ledger.Key" android:tag="6" android:text="6" /><com.google.android.material.button.MaterialButton style="@style/Ledger.Key" android:tag="7" android:text="7" /><com.google.android.material.button.MaterialButton style="@style/Ledger.Key" android:tag="8" android:text="8" /><com.google.android.material.button.MaterialButton style="@style/Ledger.Key" android:tag="9" android:text="9" /><com.google.android.material.button.MaterialButton style="@style/Ledger.Key" android:tag="." android:text="." /><com.google.android.material.button.MaterialButton style="@style/Ledger.Key" android:tag="0" android:text="0" /><com.google.android.material.button.MaterialButton style="@style/Ledger.Key" android:tag="del" android:text="⌫" app:backgroundTint="@color/primary_container" android:textColor="@color/on_primary_container" android:contentDescription="@string/ledger_delete_digit"/>
-    </GridLayout>
     <com.google.android.material.button.MaterialButton android:id="@+id/btn_save" android:layout_width="match_parent"
         android:layout_height="wrap_content" android:layout_margin="@dimen/screen_padding" android:text="@string/action_save" />
 </LinearLayout>

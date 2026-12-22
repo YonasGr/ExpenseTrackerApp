@@ -135,15 +135,7 @@ public class TransactionListActivity extends BaseActivity {
         }
         viewModel.getTransactions().observe(this, this::showTransactions);
         if (savedInstanceState == null && getIntent().getBooleanExtra(EXTRA_SEARCH, false)) {
-            viewModel.setSearchOpen(true);
-            searchField.requestFocus();
-            searchField.post(() -> {
-                InputMethodManager keyboard =
-                        ContextCompat.getSystemService(this, InputMethodManager.class);
-                if (keyboard != null) {
-                    keyboard.showSoftInput(searchField, 0);
-                }
-            });
+            showSearch(true);
         }
     }
 
@@ -160,6 +152,10 @@ public class TransactionListActivity extends BaseActivity {
 
     @Override
     public boolean onOptionsItemSelected(MenuItem item) {
+        if (item.getItemId() == R.id.action_search) {
+            showSearch(!viewModel.isSearchOpen());
+            return true;
+        }
         if (item.getItemId() == R.id.action_sort) {
             chooseSort();
             return true;
@@ -213,14 +209,30 @@ public class TransactionListActivity extends BaseActivity {
     private void setUpSearch() {
         searchRow = findViewById(R.id.til_search);
         searchField = findViewById(R.id.et_search);
-        searchRow.setVisibility(View.VISIBLE);
-        viewModel.setSearchOpen(true);
+        searchRow.setVisibility(viewModel.isSearchOpen() ? View.VISIBLE : View.GONE);
         searchField.addTextChangedListener(new SimpleTextWatcher() {
             @Override
             public void afterTextChanged(Editable text) {
                 viewModel.setQuery(text.toString());
             }
         });
+    }
+
+    /** Expands or collapses the search field; collapsing also clears the search. */
+    private void showSearch(boolean open) {
+        if (!open) {
+            searchField.setText("");
+        }
+        viewModel.setSearchOpen(open);
+        searchRow.setVisibility(open ? View.VISIBLE : View.GONE);
+        InputMethodManager keyboard =
+                ContextCompat.getSystemService(this, InputMethodManager.class);
+        if (open) {
+            searchField.requestFocus();
+            searchField.post(() -> keyboard.showSoftInput(searchField, 0));
+        } else {
+            keyboard.hideSoftInputFromWindow(searchField.getWindowToken(), 0);
+        }
     }
 
     private void chooseSort() {

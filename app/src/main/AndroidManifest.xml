@@ -94,7 +94,7 @@
             android:name=".transaction.TransactionFormActivity"
             android:theme="@style/Theme.ExpenseTracker.Ledger"
             android:exported="false"
-            android:windowSoftInputMode="adjustResize" />
+            android:windowSoftInputMode="stateVisible|adjustResize" />
         <activity
             android:name=".budget.BudgetActivity"
             android:theme="@style/Theme.ExpenseTracker.Ledger"
