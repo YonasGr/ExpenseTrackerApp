@@ -78,7 +78,7 @@
     <!-- Launch theme for SplashActivity only; switches to Theme.ExpenseTracker once the first frame is ready. -->
     <style name="Theme.ExpenseTracker.Splash" parent="Theme.SplashScreen">
         <item name="windowSplashScreenBackground">@color/splash_background</item>
-        <item name="windowSplashScreenAnimatedIcon">@drawable/splash_logo</item>
+        <item name="windowSplashScreenAnimatedIcon">@android:color/transparent</item>
         <item name="postSplashScreenTheme">@style/Theme.ExpenseTracker</item>
     </style>
 

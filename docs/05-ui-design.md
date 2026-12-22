@@ -217,6 +217,7 @@ or gray.
 - Onboarding and plan setup use `OnboardingSceneView` with Fluent Emoji art (MIT, `docs/fluent-emoji-LICENSE.txt`). Sign-in and register art is still.
 - Sign-in and register buttons become a loading indicator (`LoadingButton`), then the screen fades.
 - Sign-in and register forms sit in a card with a primary-container header; the account link stays outside.
+- Launch plays `SplashView`: the brand emblem lands as the "E", the name writes out, then the slogan (tap to skip).
 - Motion is skipped when system animations are off.
 
 ## 7. Localization and Formatting

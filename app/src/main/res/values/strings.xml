@@ -313,4 +313,5 @@
     <string name="onboard_line_3">Watch your savings climb.</string>
     <string name="building_income">Monthly income: %1$s</string>
     <string name="building_limit">%1$s: %2$s</string>
+    <string name="splash_slogan">Track. Control. Grow.</string>
 </resources>
