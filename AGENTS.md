@@ -49,6 +49,8 @@ comes from `colors.xml`. A new color needs a dark version under the same name in
 `values-night/colors.xml`; `ThemeColorsTest` fails otherwise, and also when text drops below 4.5:1
 contrast in either theme. See `docs/05-ui-design.md` §6.
 
+Signed-in screens follow `docs/13-ledger-design.md`, which overrides the palette guidance above.
+
 ## Testing Guidelines
 
 Use JUnit for unit tests (models, validation, total/balance calculations) and Espresso for UI

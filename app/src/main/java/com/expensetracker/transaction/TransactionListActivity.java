@@ -7,11 +7,9 @@ import android.text.Editable;
 import android.view.Menu;
 import android.view.MenuItem;
 import android.view.View;
-import android.view.ViewGroup;
 import android.view.inputmethod.InputMethodManager;
 import android.widget.EditText;
 import android.widget.ImageView;
-import android.widget.LinearLayout;
 import android.widget.TextView;
 
 import androidx.annotation.NonNull;
@@ -256,12 +254,23 @@ public class TransactionListActivity extends BaseActivity {
             }
 
             @Override
+            public int getSwipeDirs(@NonNull RecyclerView recyclerView,
+                    @NonNull RecyclerView.ViewHolder viewHolder) {
+                int position = viewHolder.getBindingAdapterPosition();
+                return position == RecyclerView.NO_POSITION || adapter.getItemAt(position) == null
+                        ? 0 : super.getSwipeDirs(recyclerView, viewHolder);
+            }
+
+            @Override
             public void onSwiped(@NonNull RecyclerView.ViewHolder viewHolder, int direction) {
                 int position = viewHolder.getBindingAdapterPosition();
                 if (position == RecyclerView.NO_POSITION) {
                     return;
                 }
                 TransactionWithCategory item = adapter.getItemAt(position);
+                if (item == null) {
+                    return;
+                }
                 adapter.notifyItemChanged(position); // slide the row back until confirmed
                 confirmDelete(item.transaction);
             }
@@ -275,7 +284,9 @@ public class TransactionListActivity extends BaseActivity {
         boolean reordered = shownSort != null && shownSort != viewModel.getSort();
         shownSort = viewModel.getSort();
         RecyclerView list = findViewById(R.id.rv_transactions);
-        adapter.submitList(items, reordered ? () -> list.scrollToPosition(0) : null);
+        boolean byDay = viewModel.getSort() == TransactionSort.NEWEST
+                || viewModel.getSort() == TransactionSort.OLDEST;
+        adapter.submitList(TransactionAdapter.lines(items, byDay), reordered ? () -> list.scrollToPosition(0) : null);
         emptyState.setVisibility(items.isEmpty() ? View.VISIBLE : View.GONE);
         boolean searching = !viewModel.getQuery().isEmpty();
         boolean hasFilters = searching || viewModel.getCategoryId() != 0
@@ -301,16 +312,18 @@ public class TransactionListActivity extends BaseActivity {
         // A search looks at every month, so the month control would be misleading.
         boolean showMonth = !viewModel.coversEveryMonth();
         monthSelector.setVisibility(showMonth ? View.VISIBLE : View.GONE);
-        LinearLayout.LayoutParams categoryParams =
-                (LinearLayout.LayoutParams) categoryFilterButton.getLayoutParams();
-        categoryParams.width = showMonth ? 0 : ViewGroup.LayoutParams.MATCH_PARENT;
-        categoryParams.weight = showMonth ? 1 : 0;
-        categoryFilterButton.setLayoutParams(categoryParams);
-
-        ListTotals totals = ListTotals.of(items);
+        double in = 0;
+        double out = 0;
+        for (TransactionWithCategory item : items) {
+            if (EntryType.INCOME.equals(item.transaction.type)) {
+                in += item.transaction.amount;
+            } else {
+                out += item.transaction.amount;
+            }
+        }
         totalsView.setVisibility(items.isEmpty() ? View.GONE : View.VISIBLE);
-        totalsView.setText(getResources().getQuantityString(R.plurals.entries_with_total,
-                totals.count, totals.count, MoneyFormatter.format(totals.net)));
+        totalsView.setText(getString(R.string.ledger_list_totals,
+                MoneyFormatter.format(out), MoneyFormatter.format(in)));
     }
 
     /** Rebuilds the category filter ("All" plus the type's categories), keeping the selection. */

@@ -44,6 +44,8 @@ public class SummaryViewModel extends BaseViewModel {
     private final LiveData<BudgetMath.Overall> overall;
     private final LiveData<List<TransactionWithCategory>> recent;
     private final LiveData<SpendingComparison> comparison;
+    private final LiveData<List<DayTotal>> previousTrend;
+    private final LiveData<List<CategoryTotal>> previousCategoryTotals;
     private final MutableLiveData<Event<Integer>> limitsCopied = new MutableLiveData<>();
     private final MutableLiveData<Event<Integer>> exported = new MutableLiveData<>();
 
@@ -61,6 +63,14 @@ public class SummaryViewModel extends BaseViewModel {
         recent = LiveDataUtil.switchMap(month, m ->
                 repository.observeRecent(userId(), m, RECENT_COUNT));
         comparison = LiveDataUtil.switchMap(month, this::compareWithPrevious);
+        previousTrend = LiveDataUtil.switchMap(month, m -> LiveDataUtil.map(
+                repository.observeDailyTotals(userId(), m.previous()),
+                rows -> TrendBuilder.build(rows, m.previous().daysInMonth())));
+        previousCategoryTotals = LiveDataUtil.switchMap(month, m -> {
+            MonthPeriod before = m.previous();
+            return repository.observeExpenseByCategory(userId(), before.startMillis(),
+                    before.endOfDay(comparedDay(m)));
+        });
     }
 
     /**
@@ -79,6 +89,20 @@ public class SummaryViewModel extends BaseViewModel {
                 repository.observeExpenseTotal(
                         userId(), before.startMillis(), before.endOfDay(day)),
                 SpendingComparison::of);
+    }
+
+    /** Last day compared: today in the running month, otherwise the whole month. */
+    static int comparedDay(MonthPeriod m) {
+        return m.equals(MonthPeriod.current())
+                ? Calendar.getInstance().get(Calendar.DAY_OF_MONTH) : 31;
+    }
+
+    public LiveData<List<DayTotal>> getPreviousTrend() {
+        return previousTrend;
+    }
+
+    public LiveData<List<CategoryTotal>> getPreviousCategoryTotals() {
+        return previousCategoryTotals;
     }
 
     public LiveData<MonthPeriod> getMonth() {

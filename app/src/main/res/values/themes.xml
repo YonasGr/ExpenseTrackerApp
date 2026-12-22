@@ -462,4 +462,46 @@
         <item name="android:padding">16dp</item>
         <item name="android:background">@drawable/bg_tile</item>
     </style>
+
+    <!-- Ledger: the signed-in screens. Login, onboarding and setup keep the base theme. -->
+    <style name="Theme.ExpenseTracker.Ledger">
+        <item name="colorSurface">@color/paper</item>
+        <item name="android:colorBackground">@color/paper</item>
+        <item name="android:windowBackground">@color/paper</item>
+        <item name="colorOutlineVariant">@color/rule</item>
+        <item name="toolbarStyle">@style/Ledger.Toolbar</item>
+    </style>
+    <style name="Ledger.Toolbar" parent="Widget.ExpenseTracker.Toolbar">
+        <item name="titleTextAppearance">@style/Ledger.ToolbarTitle</item>
+    </style>
+    <style name="Ledger.ToolbarTitle" parent="TextAppearance.ExpenseTracker.Toolbar">
+        <item name="android:textSize">@dimen/text_screen_title</item>
+        <item name="android:textColor">?attr/colorOnSurface</item>
+    </style>
+    <style name="Ledger.Hero" parent="Widget.ExpenseTracker.SummaryTotal">
+        <item name="android:textSize">44sp</item>
+        <item name="autoSizeMaxTextSize">44sp</item>
+        <item name="autoSizeMinTextSize">24sp</item>
+        <item name="android:minHeight">56dp</item>
+    </style>
+    <style name="Ledger.Amount" parent="Widget.ExpenseTracker.Body">
+        <item name="android:textStyle">bold</item>
+        <item name="android:fontFeatureSettings">tnum</item>
+    </style>
+    <style name="Ledger.Headline" parent="Widget.ExpenseTracker.Body">
+        <item name="android:textSize">22sp</item>
+        <item name="android:lineSpacingExtra">4sp</item>
+    </style>
+    <style name="Ledger.Key" parent="Widget.Material3.Button">
+        <item name="backgroundTint">@color/card</item>
+        <item name="cornerRadius">26dp</item>
+        <item name="android:layout_margin">3dp</item>
+        <item name="android:insetTop">0dp</item>
+        <item name="android:insetBottom">0dp</item>
+        <item name="android:layout_width">0dp</item>
+        <item name="android:layout_height">52dp</item>
+        <item name="android:layout_columnWeight">1</item>
+        <item name="android:textSize">22sp</item>
+        <item name="android:textColor">?attr/colorOnSurface</item>
+    </style>
 </resources>

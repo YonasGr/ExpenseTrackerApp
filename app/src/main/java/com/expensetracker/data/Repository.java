@@ -377,6 +377,12 @@ public class Repository {
                 userId, month.startMillis(), month.endMillis());
     }
 
+    /** Spending per category between two instants, for like-for-like comparisons. */
+    public LiveData<List<CategoryTotal>> observeExpenseByCategory(long userId, long start,
+            long end) {
+        return db.transactionDao().observeExpenseByCategory(userId, start, end);
+    }
+
     public LiveData<List<DayTypeTotal>> observeDailyTotals(long userId, MonthPeriod month) {
         return db.transactionDao().observeDaily(userId, month.startMillis(), month.endMillis());
     }

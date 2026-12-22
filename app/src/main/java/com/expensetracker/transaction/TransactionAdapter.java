@@ -8,6 +8,7 @@ import android.widget.ImageView;
 import android.widget.TextView;
 
 import androidx.annotation.NonNull;
+import androidx.annotation.Nullable;
 import androidx.core.content.ContextCompat;
 import androidx.recyclerview.widget.DiffUtil;
 import androidx.recyclerview.widget.ListAdapter;
@@ -20,39 +21,72 @@ import com.expensetracker.data.model.TransactionWithCategory;
 import com.expensetracker.ui.CategoryIcons;
 import com.expensetracker.ui.Dates;
 import com.expensetracker.ui.MoneyFormatter;
+import com.expensetracker.ui.Rows;
 
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Objects;
 
-/** Rows of transactions: category icon and name, date and note, signed amount. */
+/**
+ * The ledger: entries under a header per day with that day's net. Sorted by amount there are no
+ * headers, so each row carries its own date.
+ */
 public class TransactionAdapter
-        extends ListAdapter<TransactionWithCategory, TransactionAdapter.Holder> {
+        extends ListAdapter<TransactionAdapter.Line, TransactionAdapter.Holder> {
 
     public interface OnItemClick {
         void onItemClick(TransactionWithCategory item);
     }
 
-    private static final DiffUtil.ItemCallback<TransactionWithCategory> DIFF =
-            new DiffUtil.ItemCallback<TransactionWithCategory>() {
-                @Override
-                public boolean areItemsTheSame(@NonNull TransactionWithCategory a,
-                        @NonNull TransactionWithCategory b) {
-                    return a.transaction.id == b.transaction.id;
-                }
+    /** A day header when {@code item} is null, otherwise one entry. */
+    public static final class Line {
+        final long day;
+        final double net;
+        @Nullable
+        final TransactionWithCategory item;
+        final boolean dated;
+        /** Which corners this row rounds within its day. */
+        int shape;
 
-                @Override
-                public boolean areContentsTheSame(@NonNull TransactionWithCategory a,
-                        @NonNull TransactionWithCategory b) {
-                    Transaction x = a.transaction;
-                    Transaction y = b.transaction;
-                    return Double.compare(x.amount, y.amount) == 0
-                            && x.date == y.date
-                            && x.categoryId == y.categoryId
-                            && x.type.equals(y.type)
-                            && Objects.equals(x.note, y.note)
-                            && Objects.equals(a.categoryName, b.categoryName)
-                            && Objects.equals(a.categoryIcon, b.categoryIcon);
-                }
-            };
+        private Line(long day, double net, @Nullable TransactionWithCategory item,
+                boolean dated) {
+            this.day = day;
+            this.net = net;
+            this.item = item;
+            this.dated = dated;
+        }
+    }
+
+    private static final int HEADER = 0;
+    private static final int ENTRY = 1;
+
+    private static final DiffUtil.ItemCallback<Line> DIFF = new DiffUtil.ItemCallback<Line>() {
+        @Override
+        public boolean areItemsTheSame(@NonNull Line a, @NonNull Line b) {
+            if (a.item == null || b.item == null) {
+                return a.item == b.item && a.day == b.day;
+            }
+            return a.item.transaction.id == b.item.transaction.id;
+        }
+
+        @Override
+        public boolean areContentsTheSame(@NonNull Line a, @NonNull Line b) {
+            if (a.item == null || b.item == null) {
+                return Double.compare(a.net, b.net) == 0;
+            }
+            Transaction x = a.item.transaction;
+            Transaction y = b.item.transaction;
+            return a.dated == b.dated
+                    && a.shape == b.shape
+                    && Double.compare(x.amount, y.amount) == 0
+                    && x.date == y.date
+                    && x.categoryId == y.categoryId
+                    && x.type.equals(y.type)
+                    && Objects.equals(x.note, y.note)
+                    && Objects.equals(a.item.categoryName, b.item.categoryName)
+                    && Objects.equals(a.item.categoryIcon, b.item.categoryIcon);
+        }
+    };
 
     private final OnItemClick listener;
 
@@ -61,47 +95,98 @@ public class TransactionAdapter
         this.listener = listener;
     }
 
+    /** @param byDay true when {@code items} are in date order */
+    public static List<Line> lines(List<TransactionWithCategory> items, boolean byDay) {
+        List<Line> lines = new ArrayList<>();
+        for (int i = 0; i < items.size(); i++) {
+            long day = items.get(i).transaction.date;
+            if (byDay && (i == 0 || items.get(i - 1).transaction.date != day)) {
+                double net = 0;
+                for (int j = i; j < items.size() && items.get(j).transaction.date == day; j++) {
+                    Transaction t = items.get(j).transaction;
+                    net += EntryType.INCOME.equals(t.type) ? t.amount : -t.amount;
+                }
+                lines.add(new Line(day, net, null, false));
+            }
+            lines.add(new Line(day, 0, items.get(i), !byDay));
+        }
+        for (int i = 0; i < lines.size(); i++) {
+            if (lines.get(i).item != null) {
+                lines.get(i).shape = Rows.segment(i == 0 || lines.get(i - 1).item == null,
+                        i == lines.size() - 1 || lines.get(i + 1).item == null);
+            }
+        }
+        return lines;
+    }
+
+    /** The entry at {@code position}, or null for a day header. */
+    @Nullable
     public TransactionWithCategory getItemAt(int position) {
-        return getItem(position);
+        return getItem(position).item;
+    }
+
+    @Override
+    public int getItemViewType(int position) {
+        return getItem(position).item == null ? HEADER : ENTRY;
     }
 
     @NonNull
     @Override
     public Holder onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
-        View view = LayoutInflater.from(parent.getContext())
-                .inflate(R.layout.item_transaction, parent, false);
-        return new Holder(view);
+        return new Holder(LayoutInflater.from(parent.getContext()).inflate(viewType == HEADER
+                ? R.layout.item_day_header : R.layout.item_transaction, parent, false));
     }
 
     @Override
     public void onBindViewHolder(@NonNull Holder holder, int position) {
-        TransactionWithCategory item = getItem(position);
-        Transaction t = item.transaction;
-        Context context = holder.itemView.getContext();
+        Line line = getItem(position);
+        View view = holder.itemView;
+        Context context = view.getContext();
+        if (line.item == null) {
+            String day = line.day == Dates.today() ? context.getString(R.string.ledger_today)
+                    : line.day == yesterday() ? context.getString(R.string.ledger_yesterday)
+                    : Dates.format(line.day);
+            ((TextView) view.findViewById(R.id.tv_day)).setText(day);
+            ((TextView) view.findViewById(R.id.tv_day_total)).setText(
+                    (line.net > 0 ? "+" : "") + MoneyFormatter.format(line.net));
+            androidx.core.view.ViewCompat.setAccessibilityHeading(view, true);
+            return;
+        }
+        Transaction t = line.item.transaction;
         boolean income = EntryType.INCOME.equals(t.type);
-
-        holder.category.setText(item.categoryName);
-        String note = t.note == null || t.note.isEmpty() ? "" : " · " + t.note;
-        holder.details.setText(Dates.format(t.date) + note);
-        holder.amount.setText((income ? "+" : "-") + MoneyFormatter.format(t.amount));
-        holder.amount.setTextColor(
+        boolean noted = t.note != null && !t.note.isEmpty();
+        // What the person wrote identifies an entry better than its category does.
+        ((TextView) view.findViewById(R.id.tv_category))
+                .setText(noted ? t.note : line.item.categoryName);
+        String detail = noted ? line.item.categoryName : "";
+        if (line.dated) {
+            detail = detail.isEmpty() ? Dates.format(t.date)
+                    : detail + ", " + Dates.format(t.date);
+        }
+        TextView details = view.findViewById(R.id.tv_details);
+        details.setText(detail);
+        details.setVisibility(detail.isEmpty() ? View.GONE : View.VISIBLE);
+        TextView amount = view.findViewById(R.id.tv_amount);
+        amount.setText((income ? "+" : "-") + MoneyFormatter.format(t.amount));
+        amount.setTextColor(
                 ContextCompat.getColor(context, income ? R.color.income : R.color.on_surface));
-        CategoryIcons.show(holder.icon, item.categoryIcon);
-        holder.itemView.setOnClickListener(v -> listener.onItemClick(item));
+        view.setBackgroundResource(line.shape);
+        ImageView icon = view.findViewById(R.id.iv_icon);
+        icon.setBackgroundResource(income ? R.drawable.lg_circle : R.drawable.lg_squircle);
+        CategoryIcons.show(icon, line.item.categoryIcon);
+        view.setOnClickListener(v -> listener.onItemClick(line.item));
+    }
+
+    private static long yesterday() {
+        java.util.Calendar c = java.util.Calendar.getInstance();
+        c.setTimeInMillis(Dates.today());
+        c.add(java.util.Calendar.DAY_OF_MONTH, -1);
+        return c.getTimeInMillis();
     }
 
     static final class Holder extends RecyclerView.ViewHolder {
-        final ImageView icon;
-        final TextView category;
-        final TextView details;
-        final TextView amount;
-
         Holder(@NonNull View itemView) {
             super(itemView);
-            icon = itemView.findViewById(R.id.iv_icon);
-            category = itemView.findViewById(R.id.tv_category);
-            details = itemView.findViewById(R.id.tv_details);
-            amount = itemView.findViewById(R.id.tv_amount);
         }
     }
 }

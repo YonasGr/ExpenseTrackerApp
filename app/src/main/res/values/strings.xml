@@ -88,7 +88,7 @@
     <string name="transactions_empty">No transactions match this filter.</string>
     <string name="filter_all_categories">All categories</string>
     <string name="filter_category_all_button">Category · All</string>
-    <string name="filter_category_button">Category · %1$s</string>
+    <string name="filter_category_button">%1$s</string>
     <string name="filter_income_category">%1$s (income)</string>
     <string name="action_search">Search</string>
     <string name="action_sort">Sort by</string>

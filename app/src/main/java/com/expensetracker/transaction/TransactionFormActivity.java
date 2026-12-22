@@ -3,6 +3,9 @@ package com.expensetracker.transaction;
 import android.app.DatePickerDialog;
 import android.content.Intent;
 import android.os.Bundle;
+import android.text.Editable;
+import android.view.ViewGroup;
+import android.view.inputmethod.InputMethodManager;
 import android.view.Menu;
 import android.view.MenuItem;
 import android.view.View;
@@ -74,7 +77,7 @@ public class TransactionFormActivity extends BaseActivity {
     private MaterialButtonToggleGroup typeToggle;
     private TextInputLayout tilAmount;
     private TextInputEditText etAmount;
-    private TextInputEditText etDate;
+    private Button dateButton;
     private TextInputEditText etNote;
     private Spinner categorySpinner;
     private Spinner repeatSpinner;
@@ -83,6 +86,9 @@ public class TransactionFormActivity extends BaseActivity {
     private View repeatGroup;
     private Button saveButton;
 
+    private static final int SHORT_LIST = 6;
+
+    private boolean allCategories;
     private long transactionId;
     private boolean editing;
     private boolean existingShown;
@@ -153,13 +159,53 @@ public class TransactionFormActivity extends BaseActivity {
         typeToggle = findViewById(R.id.toggle_type);
         tilAmount = findViewById(R.id.til_amount);
         etAmount = findViewById(R.id.et_amount);
-        etDate = findViewById(R.id.et_date);
+        dateButton = findViewById(R.id.btn_date);
         etNote = findViewById(R.id.et_note);
         categorySpinner = findViewById(R.id.sp_category);
         saveButton = findViewById(R.id.btn_save);
         setUpRepeat();
-        etDate.setOnClickListener(v -> pickDate());
+        dateButton.setOnClickListener(v -> pickDate());
+        setUpKeypad();
         saveButton.setOnClickListener(v -> attemptSave());
+    }
+
+    /**
+     * Amounts are typed on the screen's own keys, so the figure, category and Save stay in view.
+     * The keys step aside while the note has the system keyboard.
+     */
+    private void setUpKeypad() {
+        ViewGroup keypad = findViewById(R.id.keypad);
+        etAmount.setShowSoftInputOnFocus(false);
+        for (int i = 0; i < keypad.getChildCount(); i++) {
+            keypad.getChildAt(i).setOnClickListener(v -> type((String) v.getTag()));
+        }
+        etNote.setOnFocusChangeListener((v, focused) ->
+                keypad.setVisibility(focused ? View.GONE : View.VISIBLE));
+        etAmount.setOnFocusChangeListener((v, focused) -> {
+            if (focused) {
+                InputMethodManager keyboard = getSystemService(InputMethodManager.class);
+                keyboard.hideSoftInputFromWindow(v.getWindowToken(), 0);
+            }
+        });
+        etAmount.setOnClickListener(v -> keypad.setVisibility(View.VISIBLE));
+        etAmount.requestFocus();
+    }
+
+    private void type(String key) {
+        etNote.clearFocus();
+        etAmount.requestFocus();
+        Editable text = etAmount.getText();
+        int start = Math.max(0, etAmount.getSelectionStart());
+        int end = Math.max(start, etAmount.getSelectionEnd());
+        if ("del".equals(key)) {
+            if (start == end && start > 0) {
+                start--;
+            }
+            text.delete(start, end);
+        } else if (!".".equals(key) || text.toString().indexOf('.') < 0) {
+            text.replace(start, end, key);
+        }
+        tilAmount.setError(null);
     }
 
     /** Only new entries can start repeating; existing ones are managed on the Repeating screen. */
@@ -302,7 +348,11 @@ public class TransactionFormActivity extends BaseActivity {
         ChipGroup group = findViewById(R.id.chips_category);
         group.setOnCheckedStateChangeListener(null);
         group.removeAllViews();
+        int visible = allCategories ? categories.size() : Math.min(SHORT_LIST, categories.size());
         for (int i = 0; i < categories.size(); i++) {
+            if (i >= visible && i != selection) {
+                continue;
+            }
             Chip chip = (Chip) getLayoutInflater().inflate(R.layout.item_category_chip, group, false);
             chip.setId(View.generateViewId());
             chip.setText(categories.get(i).name);
@@ -312,6 +362,17 @@ public class TransactionFormActivity extends BaseActivity {
             if (i == selection) {
                 group.check(chip.getId());
             }
+        }
+        if (visible < categories.size()) {
+            Chip more = (Chip) getLayoutInflater().inflate(R.layout.item_category_chip, group, false);
+            more.setId(View.generateViewId());
+            more.setText(R.string.ledger_all_categories_chip);
+            more.setCheckable(false);
+            more.setOnClickListener(v -> {
+                allCategories = true;
+                showCategoryChips(categorySpinner.getSelectedItemPosition());
+            });
+            group.addView(more);
         }
         group.setOnCheckedStateChangeListener((g, ids) -> {
             if (!ids.isEmpty()) {
@@ -327,7 +388,8 @@ public class TransactionFormActivity extends BaseActivity {
     }
 
     private void showDate() {
-        etDate.setText(Dates.format(dateMillis));
+        dateButton.setText(dateMillis == Dates.today()
+                ? getString(R.string.ledger_today) : Dates.format(dateMillis));
         showRepeatHint();
     }
 

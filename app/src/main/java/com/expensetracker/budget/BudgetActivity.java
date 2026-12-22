@@ -1,18 +1,14 @@
 package com.expensetracker.budget;
 
 import android.content.Intent;
-import android.content.res.ColorStateList;
 import android.os.Bundle;
 import android.view.Menu;
-import android.view.View;
-import android.widget.Button;
-import android.widget.ProgressBar;
+import android.widget.LinearLayout;
 import android.widget.TextView;
+import android.widget.Toast;
 
 import androidx.annotation.Nullable;
-import androidx.core.widget.NestedScrollView;
 import androidx.lifecycle.ViewModelProvider;
-import androidx.recyclerview.widget.RecyclerView;
 
 import com.expensetracker.R;
 import com.expensetracker.data.model.BudgetWithSpent;
@@ -20,19 +16,28 @@ import com.expensetracker.reports.SummaryViewModel;
 import com.expensetracker.ui.AmountMessages;
 import com.expensetracker.ui.AmountParser;
 import com.expensetracker.ui.BaseActivity;
-import com.expensetracker.ui.Colors;
 import com.expensetracker.ui.InputDialog;
 import com.expensetracker.ui.MoneyFormatter;
+import com.expensetracker.ui.MonthPeriod;
 import com.expensetracker.ui.MonthSelectorView;
+import com.expensetracker.ui.RingView;
+import com.expensetracker.ui.Rows;
 
-/** S7: monthly limits per expense category, with usage and an overall budget (FR-4.4 to FR-4.7). */
+import java.util.ArrayList;
+import java.util.Calendar;
+import java.util.List;
+
+/** S7: monthly limits grouped by how much attention they need (FR-4.4 to FR-4.7). */
 public class BudgetActivity extends BaseActivity {
 
+    /** Group order on screen; position says the status, so colour is only needed for "over". */
+    private static final Pace.Status[] ORDER = {
+            Pace.Status.OVER, Pace.Status.AHEAD, Pace.Status.USED_UP, Pace.Status.WITHIN};
+    private static final int[] HEADINGS = {R.string.ledger_group_over,
+            R.string.ledger_group_ahead, R.string.ledger_group_used,
+            R.string.ledger_group_within};
+
     private SummaryViewModel viewModel;
-    private TextView overallSummary;
-    private ProgressBar overallProgress;
-    private TextView summaryCaption;
-    private TextView summaryStatus;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -49,17 +54,16 @@ public class BudgetActivity extends BaseActivity {
         selector.setMonth(viewModel.getMonth().getValue());
         selector.setOnMonthChangeListener(viewModel::setMonth);
 
-        overallSummary = findViewById(R.id.tv_overall_summary);
-        overallProgress = findViewById(R.id.pb_overall);
-        summaryCaption = findViewById(R.id.tv_summary_caption);
-        summaryStatus = findViewById(R.id.tv_summary_status);
-
-        BudgetAdapter adapter = new BudgetAdapter(this::editLimit);
-        ((RecyclerView) findViewById(R.id.rv_budget)).setAdapter(adapter);
-        viewModel.getBudgets().observe(this, adapter::submitList);
-        viewModel.getOverall().observe(this, this::showOverall);
-        viewModel.getMonth().observe(this, month ->
-                summaryCaption.setText(getString(R.string.budget_summary_caption, month.label())));
+        viewModel.getBudgets().observe(this, this::show);
+        viewModel.getLimitsCopied().observe(this, event -> {
+            Integer count = event == null ? null : event.getContentIfNotHandled();
+            if (count != null) {
+                Toast.makeText(this, getResources().getQuantityString(
+                        R.plurals.budget_copied, count, count), Toast.LENGTH_SHORT).show();
+            }
+        });
+        findViewById(R.id.btn_copy_limits)
+                .setOnClickListener(v -> viewModel.copyPreviousLimits());
         findViewById(R.id.btn_manage_categories).setOnClickListener(
                 v -> startActivity(new Intent(this, CategoryActivity.class)));
         findViewById(R.id.btn_add_category).setOnClickListener(
@@ -74,24 +78,67 @@ public class BudgetActivity extends BaseActivity {
         return true;
     }
 
-    private void showOverall(BudgetMath.Overall overall) {
-        if (!overall.hasBudget()) {
-            overallSummary.setText(R.string.budget_overall_none_short);
-            summaryStatus.setText(R.string.budget_overall_none);
-            overallProgress.setVisibility(View.GONE);
-            return;
+    private void show(List<BudgetWithSpent> budgets) {
+        MonthPeriod month = viewModel.getMonth().getValue();
+        int days = month.daysInMonth();
+        int today = month.equals(MonthPeriod.current())
+                ? Calendar.getInstance().get(Calendar.DAY_OF_MONTH) : 0;
+        double marker = today > 0 ? (double) today / days : -1;
+
+        BudgetMath.Overall overall = BudgetMath.overall(budgets);
+        RingView ring = findViewById(R.id.ring_overall);
+        ring.set(overall.hasBudget() ? overall.spent / overall.limit : 0,
+                overall.hasBudget() ? marker : -1, overall.spent > overall.limit);
+        set(R.id.tv_percent, overall.hasBudget()
+                ? BudgetMath.percentUsed(overall.spent, overall.limit) + "%" : "0%");
+        if (overall.hasBudget()) {
+            double left = overall.limit - overall.spent;
+            set(R.id.tv_summary_caption, getString(left >= 0
+                    ? R.string.ledger_left : R.string.ledger_over, month.label()));
+            set(R.id.tv_overall_summary, MoneyFormatter.format(Math.abs(left)));
+            set(R.id.tv_summary_status, getString(R.string.ledger_of_limits,
+                    MoneyFormatter.format(overall.spent),
+                    MoneyFormatter.format(overall.limit)));
+        } else {
+            set(R.id.tv_summary_caption, getString(R.string.budget_summary_caption,
+                    month.label()));
+            set(R.id.tv_overall_summary, getString(R.string.budget_overall_none_short));
+            set(R.id.tv_summary_status, getString(R.string.budget_overall_none));
         }
-        overallSummary.setText(MoneyFormatter.format(overall.limit));
-        double remaining = overall.limit - overall.spent;
-        summaryStatus.setText(remaining >= 0
-                ? getString(R.string.budget_summary_left,
-                        MoneyFormatter.format(overall.spent), MoneyFormatter.format(remaining))
-                : getString(R.string.budget_summary_over,
-                        MoneyFormatter.format(overall.spent), MoneyFormatter.format(-remaining)));
-        overallProgress.setVisibility(View.VISIBLE);
-        overallProgress.setProgress(BudgetMath.progress(overall.spent, overall.limit));
-        overallProgress.setProgressTintList(ColorStateList.valueOf(
-                Colors.barForLevel(this, BudgetMath.level(overall.spent, overall.limit))));
+
+        LinearLayout list = findViewById(R.id.list_budget);
+        list.removeAllViews();
+        for (int i = 0; i < ORDER.length; i++) {
+            List<BudgetWithSpent> group = new ArrayList<>();
+            for (BudgetWithSpent budget : budgets) {
+                if (budget.limitAmount > 0 && Pace.status(budget.spent, budget.limitAmount,
+                        today, days) == ORDER[i]) {
+                    group.add(budget);
+                }
+            }
+            if (group.isEmpty()) {
+                continue;
+            }
+            Rows.section(list, getString(HEADINGS[i]));
+            for (BudgetWithSpent budget : group) {
+                BudgetTiles.add(list, budget, today, days, () -> editLimit(budget));
+            }
+        }
+        boolean headed = false;
+        for (BudgetWithSpent budget : budgets) {
+            if (budget.limitAmount > 0) {
+                continue;
+            }
+            if (!headed) {
+                Rows.section(list, getString(R.string.ledger_group_none));
+                headed = true;
+            }
+            BudgetTiles.add(list, budget, today, days, () -> editLimit(budget));
+        }
+    }
+
+    private void set(int id, CharSequence text) {
+        ((TextView) findViewById(id)).setText(text);
     }
 
     private void editLimit(BudgetWithSpent item) {

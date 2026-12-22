@@ -1,61 +1,55 @@
 package com.expensetracker.reports;
 
 import android.content.Intent;
-import android.content.res.ColorStateList;
 import android.os.Bundle;
 import android.view.Menu;
 import android.view.MenuItem;
 import android.view.View;
-import android.view.LayoutInflater;
 import android.widget.LinearLayout;
-import android.widget.ProgressBar;
 import android.widget.TextView;
 
 import androidx.core.content.ContextCompat;
 import androidx.lifecycle.ViewModelProvider;
 
 import com.expensetracker.R;
-import com.expensetracker.auth.ProfileActivity;
-import com.expensetracker.auth.ProfileViewModel;
-import com.expensetracker.budget.BudgetMath;
 import com.expensetracker.budget.BudgetActivity;
-import com.expensetracker.data.entity.Goal;
-import com.expensetracker.data.entity.User;
+import com.expensetracker.budget.BudgetMath;
+import com.expensetracker.budget.BudgetTiles;
+import com.expensetracker.budget.Pace;
 import com.expensetracker.data.model.BudgetWithSpent;
 import com.expensetracker.data.model.EntryType;
 import com.expensetracker.data.model.RecurringWithCategory;
-import com.expensetracker.planning.GoalMath;
+import com.expensetracker.data.model.TransactionWithCategory;
 import com.expensetracker.planning.PlanningViewModel;
-import com.expensetracker.ui.Dates;
-import java.util.ArrayList;
-import java.util.Collections;
-import java.util.Comparator;
-import java.util.List;
-import com.expensetracker.planning.GoalsActivity;
 import com.expensetracker.planning.RecurringActivity;
-import com.expensetracker.ui.BaseActivity;
-import com.expensetracker.ui.Colors;
-import com.expensetracker.ui.MoneyFormatter;
-import com.expensetracker.ui.MonthSelectorView;
-import com.expensetracker.ui.Motion;
+import com.expensetracker.planning.Upcoming;
+import com.expensetracker.transaction.TransactionFormActivity;
 import com.expensetracker.transaction.TransactionListActivity;
+import com.expensetracker.ui.BaseActivity;
+import com.expensetracker.ui.Dates;
+import com.expensetracker.ui.MoneyFormatter;
+import com.expensetracker.ui.MonthPeriod;
+import com.expensetracker.ui.MonthSelectorView;
+import com.expensetracker.ui.PaceBarView;
+import com.expensetracker.ui.Rows;
 
-/** S4: a calm overview of the month, budget context and upcoming plans. */
+import java.text.SimpleDateFormat;
+import java.util.ArrayList;
+import java.util.Date;
+import java.util.Locale;
+import java.util.Calendar;
+import java.util.Comparator;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Set;
+
+/** S4: what is left to spend, what needs a look, what is coming and what just happened. */
 public class DashboardActivity extends BaseActivity {
 
-    private TextView greetingView;
-    private TextView incomeView;
-    private TextView expenseView;
-    private TextView balanceView;
-    private View budgetCard;
-    private TextView budgetSummary;
-    private ProgressBar budgetProgress;
-    private View budgetAlert;
-    private TextView budgetUsedView;
-    private TextView balanceCaption;
-    private LinearLayout plansList;
-    private View plansHeading;
-    private List<Goal> goals = new ArrayList<>();
+    private static final int ROWS = 3;
+
+    private SummaryViewModel summary;
+    private List<BudgetWithSpent> budgets = new ArrayList<>();
     private List<RecurringWithCategory> recurring = new ArrayList<>();
 
     @Override
@@ -66,51 +60,39 @@ public class DashboardActivity extends BaseActivity {
         }
         setContentView(R.layout.activity_dashboard);
         setUpToolbar(R.string.nav_dashboard, false);
-        budgetAlert = findViewById(R.id.alert_budget);
-        budgetUsedView = findViewById(R.id.tv_budget_used);
-        balanceCaption = findViewById(R.id.tv_balance_caption);
-        plansList = findViewById(R.id.list_plans);
-        plansHeading = findViewById(R.id.tv_plans_heading);
         setUpBottomNav(R.id.nav_dashboard);
 
-        greetingView = findViewById(R.id.tv_greeting);
-        incomeView = findViewById(R.id.tv_income);
-        expenseView = findViewById(R.id.tv_expense);
-        balanceView = findViewById(R.id.tv_balance);
-        budgetCard = findViewById(R.id.card_budget);
-        budgetSummary = findViewById(R.id.tv_budget_summary);
-        budgetProgress = findViewById(R.id.pb_overall_budget);
-
-        SummaryViewModel summary = new ViewModelProvider(this).get(SummaryViewModel.class);
+        summary = new ViewModelProvider(this).get(SummaryViewModel.class);
         MonthSelectorView selector = findViewById(R.id.month_selector);
         selector.setMonth(summary.getMonth().getValue());
         selector.setOnMonthChangeListener(summary::setMonth);
 
-        summary.getMonth().observe(this, m ->
-                balanceCaption.setText(getString(R.string.dashboard_balance_caption, m.label())));
-        summary.getBudgets().observe(this, this::showBudgetAlert);
-        PlanningViewModel planning = new ViewModelProvider(this).get(PlanningViewModel.class);
-        planning.getGoals().observe(this, list -> {
-            goals = list;
-            showPlans();
+        summary.getBudgets().observe(this, list -> {
+            budgets = list;
+            showLimits();
         });
-        planning.getRecurring().observe(this, list -> {
-            recurring = list;
-            showPlans();
+        summary.getTotals().observe(this, totals -> {
+            set(R.id.tv_expense, MoneyFormatter.format(totals.expense));
+            set(R.id.tv_income, MoneyFormatter.format(totals.income));
+            showLimits();
         });
-        Motion.attachTactilePress(budgetAlert);
-        budgetAlert.setOnClickListener(v -> {
-            Motion.tapHaptic(v);
-            startActivity(new Intent(this, BudgetActivity.class));
-        });
-        summary.getTotals().observe(this, this::showTotals);
-        summary.getOverall().observe(this, this::showOverall);
-        TextView comparisonView = findViewById(R.id.tv_comparison);
-        summary.getComparison().observe(this, comparison ->
-                ComparisonText.show(comparisonView, comparison, summary.getMonth().getValue()));
+        TextView comparison = findViewById(R.id.tv_comparison);
+        summary.getComparison().observe(this, value ->
+                ComparisonText.show(comparison, value, summary.getMonth().getValue()));
+        summary.getRecent().observe(this, this::showRecent);
+        new ViewModelProvider(this).get(PlanningViewModel.class).getRecurring()
+                .observe(this, list -> {
+                    recurring = list;
+                    showUpcoming();
+                    showLimits();
+                });
 
-        new ViewModelProvider(this).get(ProfileViewModel.class)
-                .getUser().observe(this, this::showGreeting);
+        findViewById(R.id.btn_add).setOnClickListener(v ->
+                startActivity(new Intent(this, TransactionFormActivity.class)));
+        findViewById(R.id.btn_set_limits).setOnClickListener(v -> open(BudgetActivity.class));
+        findViewById(R.id.btn_plans).setOnClickListener(v -> open(RecurringActivity.class));
+        findViewById(R.id.btn_all_activity)
+                .setOnClickListener(v -> open(TransactionListActivity.class));
     }
 
     @Override
@@ -129,123 +111,163 @@ public class DashboardActivity extends BaseActivity {
         return super.onOptionsItemSelected(item);
     }
 
-    private void showGreeting(User user) {
-        if (user != null) {
-            greetingView.setText(getString(R.string.dashboard_greeting, user.fullName));
-        }
-    }
+    /** The headline figure: money left inside limits, or spending when there are none. */
+    private void showLimits() {
+        MonthPeriod month = summary.getMonth().getValue();
+        boolean running = month.equals(MonthPeriod.current());
+        int today = running ? Calendar.getInstance().get(Calendar.DAY_OF_MONTH) : 0;
+        int days = month.daysInMonth();
+        BudgetMath.Overall overall = BudgetMath.overall(budgets);
+        PaceBarView bar = findViewById(R.id.bar_overall);
+        LinearLayout attention = findViewById(R.id.list_attention);
+        attention.removeAllViews();
 
-    private void showTotals(PeriodTotals totals) {
-        incomeView.setText(MoneyFormatter.format(totals.income));
-        expenseView.setText(MoneyFormatter.format(totals.expense));
-        balanceView.setText(MoneyFormatter.format(totals.balance()));
-        incomeView.setTextColor(ContextCompat.getColor(this, R.color.income));
-        expenseView.setTextColor(ContextCompat.getColor(this, R.color.on_surface));
-        balanceView.setTextColor(ContextCompat.getColor(this,
-                totals.balance() >= 0 ? R.color.on_surface : R.color.negative));
-
-    }
-
-    /** The category under the most pressure this month, as a tappable alert (icon + text). */
-    private void showBudgetAlert(List<BudgetWithSpent> budgets) {
-        BudgetWithSpent worst = null;
-        BudgetMath.Level worstLevel = BudgetMath.Level.OK;
-        for (BudgetWithSpent budget : budgets) {
-            BudgetMath.Level level = BudgetMath.level(budget.spent, budget.limitAmount);
-            if (level == BudgetMath.Level.OVER
-                    || (level == BudgetMath.Level.WARNING && worstLevel != BudgetMath.Level.OVER)) {
-                if (worst == null || level.ordinal() > worstLevel.ordinal()
-                        || BudgetMath.percentUsed(budget.spent, budget.limitAmount)
-                        > BudgetMath.percentUsed(worst.spent, worst.limitAmount)) {
-                    worst = budget;
-                    worstLevel = level;
-                }
+        boolean has = overall.hasBudget();
+        bar.setVisibility(has ? View.VISIBLE : View.GONE);
+        findViewById(R.id.tv_pace).setVisibility(has && running ? View.VISIBLE : View.GONE);
+        findViewById(R.id.tv_chip_daily).setVisibility(View.GONE);
+        styleHero(has && overall.limit < overall.spent);
+        findViewById(R.id.btn_set_limits).setVisibility(has ? View.GONE : View.VISIBLE);
+        if (!has) {
+            double spent = 0;
+            for (BudgetWithSpent budget : budgets) {
+                spent += budget.spent;
             }
-        }
-        if (worst == null) {
-            budgetAlert.setVisibility(View.GONE);
+            set(R.id.tv_hero_label, getString(R.string.ledger_spent_in, month.monthName()));
+            set(R.id.tv_hero, MoneyFormatter.format(spent));
+            set(R.id.tv_hero_detail, getString(R.string.ledger_no_limits));
             return;
         }
-        boolean over = worstLevel == BudgetMath.Level.OVER;
-        budgetAlert.setBackgroundResource(over ? R.drawable.bg_alert_error : R.drawable.bg_alert_warning);
-        int text = ContextCompat.getColor(this,
-                over ? R.color.on_error_container : R.color.on_warning_container);
-        ((TextView) findViewById(R.id.tv_alert_title)).setTextColor(text);
-        ((TextView) findViewById(R.id.tv_alert_body)).setTextColor(text);
-        ((android.widget.ImageView) findViewById(R.id.iv_alert_icon)).setImageTintList(
-                ColorStateList.valueOf(text));
-        ((TextView) findViewById(R.id.tv_alert_title)).setText(over
-                ? getString(R.string.alert_over_budget, worst.categoryName,
-                        MoneyFormatter.format(worst.spent - worst.limitAmount))
-                : getString(R.string.alert_near_limit, worst.categoryName,
-                        BudgetMath.percentUsed(worst.spent, worst.limitAmount)));
-        ((TextView) findViewById(R.id.tv_alert_body)).setText(getString(R.string.alert_spent_of,
-                MoneyFormatter.format(worst.spent), MoneyFormatter.format(worst.limitAmount)));
-        budgetAlert.setVisibility(View.VISIBLE);
+
+        double left = overall.limit - overall.spent;
+        set(R.id.tv_hero_label, getString(left >= 0
+                ? R.string.ledger_left : R.string.ledger_over, month.label()));
+        set(R.id.tv_hero, MoneyFormatter.format(Math.abs(left)));
+
+        Set<Long> limited = new HashSet<>();
+        for (BudgetWithSpent budget : budgets) {
+            if (budget.limitAmount > 0) {
+                limited.add(budget.categoryId);
+            }
+        }
+        String detail = getString(R.string.ledger_of_limits,
+                MoneyFormatter.format(overall.spent), MoneyFormatter.format(overall.limit));
+        if (running && left > 0) {
+            double reserved = Upcoming.expenses(recurring, limited, month.endMillis());
+            double daily = Pace.perDay(overall.limit, overall.spent, reserved, today, days);
+            set(R.id.tv_chip_daily, getString(R.string.ledger_chip_daily,
+                    MoneyFormatter.format(daily), days - today + 1));
+            findViewById(R.id.tv_chip_daily).setVisibility(View.VISIBLE);
+            if (reserved > 0) {
+                detail = getString(R.string.ledger_reserved, detail,
+                        MoneyFormatter.format(reserved));
+            }
+        }
+        set(R.id.tv_hero_detail, detail);
+        bar.set(overall.spent / overall.limit, running ? (double) today / days : -1, left < 0);
+        if (running) {
+            double gap = overall.spent - Pace.evenPace(overall.limit, today, days);
+            set(R.id.tv_pace, getString(gap > 0
+                    ? R.string.ledger_chip_over : R.string.ledger_chip_under,
+                    MoneyFormatter.format(Math.abs(gap))));
+        }
+        showAttention(attention, today, days);
     }
 
-    /** Up to two goals and the next two repeating entries, in one grouped card. */
-    private void showPlans() {
-        plansList.removeAllViews();
-        LayoutInflater inflater = LayoutInflater.from(this);
-        int shown = 0;
-        for (Goal goal : goals) {
-            if (shown >= 2) {
-                break;
+    /** Only categories that are over, or running ahead of the calendar. */
+    private void showAttention(LinearLayout list, int today, int days) {
+        List<BudgetWithSpent> flagged = new ArrayList<>();
+        for (BudgetWithSpent budget : budgets) {
+            if (budget.limitAmount <= 0) {
+                continue;
             }
-            View row = inflater.inflate(R.layout.item_home_goal, plansList, false);
-            ((TextView) row.findViewById(R.id.tv_goal_name)).setText(goal.name);
-            int percent = GoalMath.percent(goal.savedAmount, goal.targetAmount);
-            ((TextView) row.findViewById(R.id.tv_goal_amounts)).setText(getString(
-                    R.string.dashboard_goal_amounts,
-                    MoneyFormatter.formatCompact(goal.savedAmount),
-                    MoneyFormatter.formatCompact(goal.targetAmount), percent));
-            ProgressBar bar = row.findViewById(R.id.pb_goal);
-            bar.setProgress(percent);
-            bar.setProgressTintList(ColorStateList.valueOf(
-                    ContextCompat.getColor(this, R.color.primary)));
-            row.setOnClickListener(v -> startActivity(new Intent(this, GoalsActivity.class)));
-            plansList.addView(row);
-            shown++;
+            Pace.Status status = Pace.status(budget.spent, budget.limitAmount, today, days);
+            if (status == Pace.Status.OVER || status == Pace.Status.AHEAD) {
+                flagged.add(budget);
+            }
         }
-        List<RecurringWithCategory> upcoming = new ArrayList<>();
+        flagged.sort(Comparator.comparingDouble(
+                (BudgetWithSpent b) -> b.spent / b.limitAmount).reversed());
+        if (flagged.isEmpty()) {
+            return;
+        }
+        Rows.section(list, getString(R.string.ledger_attention));
+        for (BudgetWithSpent budget : flagged.subList(0, Math.min(ROWS + 1, flagged.size()))) {
+            BudgetTiles.add(list, budget, today, days, () -> open(BudgetActivity.class));
+        }
+    }
+
+    /** A filled card; it turns to the error container when the limits are passed. */
+    private void styleHero(boolean over) {
+        findViewById(R.id.card_hero).setBackgroundResource(
+                over ? R.drawable.lg_hero_over : R.drawable.lg_hero);
+        int color = ContextCompat.getColor(this,
+                over ? R.color.on_error_container : R.color.on_hero);
+        for (int id : new int[] {R.id.tv_hero_label, R.id.tv_hero, R.id.tv_hero_detail,
+                R.id.tv_chip_daily, R.id.tv_pace}) {
+            ((TextView) findViewById(id)).setTextColor(color);
+        }
+        ((PaceBarView) findViewById(R.id.bar_overall)).onHero(over);
+    }
+
+    private void showUpcoming() {
+        LinearLayout list = findViewById(R.id.list_upcoming);
+        list.removeAllViews();
+        List<RecurringWithCategory> active = new ArrayList<>();
         for (RecurringWithCategory item : recurring) {
             if (item.rule.active) {
-                upcoming.add(item);
+                active.add(item);
             }
         }
-        Collections.sort(upcoming, Comparator.comparingLong(item -> item.rule.nextDate));
-        for (int i = 0; i < Math.min(2, upcoming.size()); i++) {
-            RecurringWithCategory item = upcoming.get(i);
+        findViewById(R.id.tv_coming).setVisibility(active.isEmpty() ? View.GONE : View.VISIBLE);
+        active.sort(Comparator.comparingLong(item -> item.rule.nextDate));
+        for (RecurringWithCategory item : active.subList(0, Math.min(6, active.size()))) {
             boolean income = EntryType.INCOME.equals(item.rule.type);
-            View row = inflater.inflate(R.layout.item_home_upcoming, plansList, false);
-            ((TextView) row.findViewById(R.id.tv_upcoming_title)).setText(item.categoryName);
-            ((TextView) row.findViewById(R.id.tv_upcoming_detail)).setText(getString(
-                    R.string.dashboard_next_due, Dates.format(item.rule.nextDate)));
-            TextView amount = row.findViewById(R.id.tv_upcoming_amount);
-            amount.setText((income ? "+" : "-") + MoneyFormatter.format(item.rule.amount));
-            amount.setTextColor(ContextCompat.getColor(this,
-                    income ? R.color.income : R.color.on_surface));
-            row.setOnClickListener(v -> startActivity(new Intent(this, RecurringActivity.class)));
-            plansList.addView(row);
+            View card = getLayoutInflater().inflate(R.layout.item_upcoming, list, false);
+            Date date = new Date(item.rule.nextDate);
+            text(card, R.id.tv_day, new SimpleDateFormat("d", Locale.US).format(date));
+            text(card, R.id.tv_month, new SimpleDateFormat("MMM", Locale.US).format(date));
+            text(card, R.id.tv_title, item.categoryName);
+            text(card, R.id.tv_value,
+                    (income ? "+" : "-") + MoneyFormatter.format(item.rule.amount));
+            card.setContentDescription(item.categoryName + ", "
+                    + getString(R.string.dashboard_next_due, Dates.format(item.rule.nextDate))
+                    + ", " + MoneyFormatter.format(item.rule.amount));
+            card.setOnClickListener(v -> open(RecurringActivity.class));
+            list.addView(card);
         }
-        boolean any = plansList.getChildCount() > 0;
-        plansList.setVisibility(any ? View.VISIBLE : View.GONE);
-        plansHeading.setVisibility(any ? View.VISIBLE : View.GONE);
     }
 
-    private void showOverall(BudgetMath.Overall overall) {
-        budgetCard.setVisibility(overall.hasBudget() ? View.VISIBLE : View.GONE);
-        budgetUsedView.setVisibility(overall.hasBudget() ? View.VISIBLE : View.GONE);
-        if (!overall.hasBudget()) {
+    private static void text(View root, int id, CharSequence value) {
+        ((TextView) root.findViewById(id)).setText(value);
+    }
+
+    private void showRecent(List<TransactionWithCategory> items) {
+        LinearLayout list = findViewById(R.id.list_recent);
+        list.removeAllViews();
+        if (items.isEmpty()) {
             return;
         }
-        budgetUsedView.setText(getString(R.string.dashboard_budget_used,
-                BudgetMath.percentUsed(overall.spent, overall.limit)));
-        budgetSummary.setText(getString(R.string.dashboard_budget_summary,
-                MoneyFormatter.format(overall.spent), MoneyFormatter.format(overall.limit)));
-        budgetProgress.setProgress(BudgetMath.progress(overall.spent, overall.limit));
-        budgetProgress.setProgressTintList(ColorStateList.valueOf(
-                Colors.barForLevel(this, BudgetMath.level(overall.spent, overall.limit))));
+        Rows.section(list, getString(R.string.ledger_latest));
+        for (TransactionWithCategory item : items.subList(0, Math.min(ROWS, items.size()))) {
+            boolean income = EntryType.INCOME.equals(item.transaction.type);
+            View row = Rows.add(list, item.categoryName, Dates.format(item.transaction.date),
+                    (income ? "+" : "-") + MoneyFormatter.format(item.transaction.amount),
+                    () -> startActivity(new Intent(this, TransactionFormActivity.class)
+                            .putExtra(TransactionFormActivity.EXTRA_ID, item.transaction.id)));
+            Rows.icon(row, item.categoryIcon, income);
+            if (income) {
+                Rows.color(row, R.id.tv_value, R.color.income);
+            }
+        }
+        Rows.seal(list);
+    }
+
+    private void open(Class<?> screen) {
+        startActivity(new Intent(this, screen));
+    }
+
+    private void set(int id, CharSequence text) {
+        ((TextView) findViewById(id)).setText(text);
     }
 }

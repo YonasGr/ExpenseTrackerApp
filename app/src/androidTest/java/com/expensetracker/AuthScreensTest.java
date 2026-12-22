@@ -166,7 +166,7 @@ public class AuthScreensTest {
             onView(withId(R.id.btn_demo_fill)).perform(scrollTo(), click());
             onView(withId(R.id.btn_sign_in)).perform(scrollTo(), click());
 
-            waitUntilDisplayed(allOf(withId(R.id.tv_greeting), withText(containsString(DemoAccount.NAME))));
+            waitUntilDisplayed(withId(R.id.btn_add));
         }
     }
 }

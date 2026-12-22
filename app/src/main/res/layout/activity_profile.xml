@@ -38,11 +38,11 @@
                 android:clickable="true"
                 android:focusable="true"
                 android:foreground="?attr/selectableItemBackground"
-                app:cardBackgroundColor="@color/glass"
+                app:cardBackgroundColor="@color/card"
                 app:cardCornerRadius="@dimen/corner_card"
                 app:cardElevation="0dp"
                 app:strokeColor="@color/outline_variant"
-                app:strokeWidth="1dp">
+                app:strokeWidth="0dp">
 
                 <LinearLayout
                     android:layout_width="match_parent"
@@ -131,7 +131,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="@dimen/item_spacing"
-                android:background="@drawable/bg_tile"
+                android:background="@drawable/bg_group"
                 android:divider="@drawable/divider_hairline"
                 android:orientation="vertical"
                 android:showDividers="middle">
@@ -163,7 +163,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="@dimen/item_spacing"
-                android:background="@drawable/bg_tile"
+                android:background="@drawable/bg_group"
                 android:divider="@drawable/divider_hairline"
                 android:orientation="vertical"
                 android:showDividers="middle">

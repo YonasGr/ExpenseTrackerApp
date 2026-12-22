@@ -8,6 +8,8 @@ import androidx.lifecycle.LiveData;
 import androidx.lifecycle.MutableLiveData;
 
 import com.expensetracker.data.entity.Category;
+import com.expensetracker.data.model.CategoryUsage;
+import java.util.ArrayList;
 import com.expensetracker.data.entity.Transaction;
 import com.expensetracker.data.model.BudgetWarning;
 import com.expensetracker.data.model.EntryType;
@@ -39,7 +41,17 @@ public class TransactionFormViewModel extends BaseViewModel {
 
     public TransactionFormViewModel(@NonNull Application application) {
         super(application);
-        categories = LiveDataUtil.switchMap(type, t -> repository.observeCategories(userId(), t));
+        // Most used first, so the usual category is one tap or none.
+        categories = LiveDataUtil.switchMap(type, t -> LiveDataUtil.map(
+                repository.observeCategoryUsage(userId(), t), usage -> {
+                    List<CategoryUsage> ranked = new ArrayList<>(usage);
+                    ranked.sort((a, b) -> Integer.compare(b.entryCount, a.entryCount));
+                    List<Category> result = new ArrayList<>(ranked.size());
+                    for (CategoryUsage item : ranked) {
+                        result.add(item.category);
+                    }
+                    return result;
+                }));
     }
 
     public LiveData<String> getType() {

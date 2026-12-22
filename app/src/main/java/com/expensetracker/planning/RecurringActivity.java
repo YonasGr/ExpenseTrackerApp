@@ -15,6 +15,9 @@ import com.expensetracker.ui.AmountParser;
 import com.expensetracker.ui.BaseActivity;
 import com.expensetracker.ui.InputDialog;
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
+import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.List;
 
 /** S12: entries that repeat; pause them, change their amount or stop them (FR-6.1 to FR-6.3). */
 public class RecurringActivity extends BaseActivity {
@@ -36,7 +39,10 @@ public class RecurringActivity extends BaseActivity {
         RecurringAdapter adapter = new RecurringAdapter(this::showActions);
         ((RecyclerView) findViewById(R.id.rv_recurring)).setAdapter(adapter);
         viewModel.getRecurring().observe(this, list -> {
-            adapter.submitList(list);
+            List<RecurringWithCategory> ordered = new ArrayList<>(list);
+            ordered.sort(Comparator.comparing((RecurringWithCategory r) -> !r.rule.active)
+                    .thenComparingLong(r -> r.rule.nextDate));
+            adapter.submitList(ordered);
             empty.setVisibility(list.isEmpty() ? View.VISIBLE : View.GONE);
             add.setVisibility(list.isEmpty() ? View.GONE : View.VISIBLE);
         });

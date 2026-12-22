@@ -1,16 +1,12 @@
 package com.expensetracker.planning;
 
 import android.content.Context;
-import android.content.res.ColorStateList;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
-import android.widget.ImageView;
-import android.widget.ProgressBar;
 import android.widget.TextView;
 
 import androidx.annotation.NonNull;
-import androidx.core.content.ContextCompat;
 import androidx.recyclerview.widget.DiffUtil;
 import androidx.recyclerview.widget.ListAdapter;
 import androidx.recyclerview.widget.RecyclerView;
@@ -18,8 +14,9 @@ import androidx.recyclerview.widget.RecyclerView;
 import com.expensetracker.R;
 import com.expensetracker.data.entity.Goal;
 import com.expensetracker.ui.MoneyFormatter;
+import com.expensetracker.ui.RingView;
 
-/** One card per savings goal; it shares the budget card's layout. */
+/** One card per savings goal; leading with what is still needed. */
 public class GoalAdapter extends ListAdapter<Goal, GoalAdapter.Holder> {
 
     public interface OnItemClick {
@@ -61,19 +58,17 @@ public class GoalAdapter extends ListAdapter<Goal, GoalAdapter.Holder> {
         boolean reached = GoalMath.isReached(goal.savedAmount, goal.targetAmount);
 
         holder.name.setText(goal.name);
-        holder.amounts.setText(context.getString(R.string.budget_amounts,
-                MoneyFormatter.format(goal.savedAmount), MoneyFormatter.format(goal.targetAmount)));
-        holder.status.setText(reached
-                ? context.getString(R.string.goal_reached)
-                : context.getString(R.string.goal_percent,
-                        GoalMath.percent(goal.savedAmount, goal.targetAmount)));
-        holder.status.setTextColor(ContextCompat.getColor(context,
-                reached ? R.color.income : R.color.on_surface_variant));
-        holder.icon.setImageResource(reached
-                ? R.drawable.il_extrack_savings_milestone : R.drawable.ic_goal);
-        holder.progress.setProgress(GoalMath.percent(goal.savedAmount, goal.targetAmount));
-        holder.progress.setProgressTintList(
-                ColorStateList.valueOf(ContextCompat.getColor(context, R.color.bar_ok)));
+        // What is still needed is the actionable figure, so it leads.
+        holder.status.setText(reached ? context.getString(R.string.goal_reached)
+                : context.getString(R.string.ledger_to_go, MoneyFormatter.format(
+                        GoalMath.remaining(goal.savedAmount, goal.targetAmount))));
+        holder.amounts.setText(context.getString(R.string.ledger_saved_of,
+                MoneyFormatter.format(goal.savedAmount),
+                MoneyFormatter.format(goal.targetAmount)));
+        holder.progress.set(GoalMath.percent(goal.savedAmount, goal.targetAmount) / 100.0,
+                -1, false);
+        holder.percent.setText(context.getString(R.string.ledger_percent,
+                GoalMath.percent(goal.savedAmount, goal.targetAmount)));
         holder.itemView.setOnClickListener(v -> listener.onItemClick(goal));
         holder.more.setOnClickListener(v -> listener.onItemClick(goal));
     }
@@ -82,17 +77,17 @@ public class GoalAdapter extends ListAdapter<Goal, GoalAdapter.Holder> {
         final TextView name;
         final TextView amounts;
         final TextView status;
-        final ProgressBar progress;
-        final ImageView icon;
+        final RingView progress;
+        final TextView percent;
         final View more;
 
         Holder(@NonNull View itemView) {
             super(itemView);
-            icon = itemView.findViewById(R.id.iv_icon);
             name = itemView.findViewById(R.id.tv_name);
             amounts = itemView.findViewById(R.id.tv_amounts);
             status = itemView.findViewById(R.id.tv_status);
-            progress = itemView.findViewById(R.id.pb_usage);
+            progress = itemView.findViewById(R.id.ring);
+            percent = itemView.findViewById(R.id.tv_percent);
             more = itemView.findViewById(R.id.btn_more);
         }
     }

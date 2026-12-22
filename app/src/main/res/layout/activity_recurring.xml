@@ -23,7 +23,7 @@
             android:layout_marginStart="@dimen/screen_padding"
             android:layout_marginTop="@dimen/screen_padding"
             android:layout_marginEnd="@dimen/screen_padding"
-            android:background="@drawable/bg_tile"
+            android:background="@drawable/bg_group"
             android:gravity="center"
             android:orientation="vertical"
             android:padding="@dimen/section_spacing"

@@ -16,9 +16,13 @@ import androidx.core.content.ContextCompat;
 import androidx.lifecycle.ViewModelProvider;
 
 import com.expensetracker.R;
-import com.expensetracker.budget.BudgetMath;
+import com.expensetracker.data.entity.Category;
 import com.expensetracker.data.model.BudgetWithSpent;
 import com.expensetracker.data.model.CategoryTotal;
+import com.expensetracker.data.model.EntryType;
+import com.expensetracker.transaction.TransactionListActivity;
+import com.expensetracker.ui.Rows;
+import android.widget.LinearLayout;
 import com.expensetracker.ui.BaseActivity;
 import com.expensetracker.ui.Event;
 import com.expensetracker.ui.Feedback;
@@ -28,8 +32,8 @@ import com.expensetracker.ui.MonthSelectorView;
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 
 import java.util.ArrayList;
-import java.util.Collections;
-import java.util.Comparator;
+import java.util.HashMap;
+import java.util.Map;
 import java.util.List;
 
 /** S10: totals, charts, top category and budget usage for a month, and CSV export (FR-5.x). */
@@ -40,14 +44,15 @@ public class ReportsActivity extends BaseActivity {
     private TextView incomeView;
     private TextView expenseView;
     private TextView balanceView;
-    private TextView highestView;
     private View emptyState;
     private View contentGroup;
-    private CategoryBarChartView categoryChart;
-    private TrendChartView trendChart;
-    private List<BudgetWithSpent> budgetDetails = new ArrayList<>();
 
     private SummaryViewModel viewModel;
+    private final Map<Long, String> icons = new HashMap<>();
+    private List<CategoryTotal> categories = new ArrayList<>();
+    private List<CategoryTotal> previousCategories = new ArrayList<>();
+    private List<DayTotal> trend = new ArrayList<>();
+    private List<DayTotal> previousTrend = new ArrayList<>();
     /** What the file being chosen will hold; null for every transaction. */
     @Nullable
     private MonthPeriod exportMonth;
@@ -77,21 +82,32 @@ public class ReportsActivity extends BaseActivity {
         incomeView = findViewById(R.id.tv_income);
         expenseView = findViewById(R.id.tv_expense);
         balanceView = findViewById(R.id.tv_balance);
-        highestView = findViewById(R.id.tv_highest);
         emptyState = findViewById(R.id.empty_state);
         contentGroup = findViewById(R.id.group_content);
-        categoryChart = findViewById(R.id.chart_category);
-        trendChart = findViewById(R.id.chart_trend);
-
-        findViewById(R.id.btn_budget_details).setOnClickListener(v -> showBudgetDetails());
 
         viewModel.getTotals().observe(this, this::showTotals);
-        viewModel.getCategoryTotals().observe(this, this::showCategories);
-        viewModel.getTrend().observe(this, trendChart::setData);
-        viewModel.getBudgets().observe(this, this::showBudgets);
-        TextView comparisonView = findViewById(R.id.tv_comparison);
-        viewModel.getComparison().observe(this, comparison ->
-                ComparisonText.show(comparisonView, comparison, viewModel.getMonth().getValue()));
+        viewModel.getCategoryTotals().observe(this, list -> {
+            categories = list;
+            showCategories();
+        });
+        viewModel.getPreviousCategoryTotals().observe(this, list -> {
+            previousCategories = list;
+            showCategories();
+        });
+        viewModel.getTrend().observe(this, list -> {
+            trend = list;
+            showTrend();
+        });
+        viewModel.getPreviousTrend().observe(this, list -> {
+            previousTrend = list;
+            showTrend();
+        });
+        viewModel.getBudgets().observe(this, list -> {
+            for (BudgetWithSpent budget : list) {
+                icons.put(budget.categoryId, budget.iconKey);
+            }
+            showCategories();
+        });
         viewModel.getExported().observe(this, this::onExported);
         findViewById(R.id.btn_empty_add).setOnClickListener(v ->
                 startActivity(new android.content.Intent(this,
@@ -165,54 +181,77 @@ public class ReportsActivity extends BaseActivity {
         expenseView.setText(MoneyFormatter.format(totals.expense));
         balanceView.setText(MoneyFormatter.format(totals.balance()));
         incomeView.setTextColor(ContextCompat.getColor(this, R.color.income));
-        expenseView.setTextColor(ContextCompat.getColor(this, R.color.on_surface));
         balanceView.setTextColor(ContextCompat.getColor(this,
                 totals.balance() >= 0 ? R.color.on_surface : R.color.negative));
         contentGroup.setVisibility(totals.hasTransactions ? View.VISIBLE : View.GONE);
         emptyState.setVisibility(totals.hasTransactions ? View.GONE : View.VISIBLE);
     }
 
-    private void showCategories(List<CategoryTotal> totals) {
-        categoryChart.setData(totals);
-        // The query orders by spending, so the first row is the highest.
-        if (!totals.isEmpty() && totals.get(0).total > 0) {
-            CategoryTotal top = totals.get(0);
-            highestView.setText(getString(R.string.reports_highest, top.name,
-                    MoneyFormatter.format(top.total)));
-            highestView.setVisibility(View.VISIBLE);
-        } else {
-            highestView.setVisibility(View.GONE);
-        }
+    /** The finding in words first, then the two lines that show it. */
+    private void showTrend() {
+        MonthPeriod month = viewModel.getMonth().getValue();
+        int compared = SummaryViewModel.comparedDay(month);
+        double now = CumulativeChartView.sum(trend, compared);
+        double before = CumulativeChartView.sum(previousTrend, compared);
+        String previous = month.previous().monthName();
+        String against = compared < 31
+                ? getString(R.string.ledger_same_days, previous) : previous;
+        TextView delta = findViewById(R.id.tv_headline);
+        delta.setVisibility(before > 0 ? View.VISIBLE : View.GONE);
+        String headline = getString(now >= before
+                ? R.string.ledger_delta_more : R.string.ledger_delta_less,
+                MoneyFormatter.format(Math.abs(now - before)), against);
+        delta.setText(headline);
+        String legend = getString(R.string.ledger_legend, month.monthName(), previous);
+        ((TextView) findViewById(R.id.tv_legend)).setText(legend);
+        CumulativeChartView chart = findViewById(R.id.chart_cumulative);
+        chart.set(trend, previousTrend, Math.min(compared, trend.size()));
+        chart.setContentDescription(headline);
     }
 
-    /** Only categories with a limit are shown here; the Budget tab lists them all. */
-    private void showBudgets(List<BudgetWithSpent> budgets) {
-        List<BudgetWithSpent> withLimit = new ArrayList<>();
-        for (BudgetWithSpent budget : budgets) {
-            if (budget.limitAmount > 0) {
-                withLimit.add(budget);
+    /** Ranked by amount; bar length is relative to the largest, the change is in words. */
+    private void showCategories() {
+        LinearLayout list = findViewById(R.id.list_categories);
+        list.removeAllViews();
+        double total = 0;
+        for (CategoryTotal category : categories) {
+            total += category.total;
+        }
+        if (total <= 0) {
+            return;
+        }
+        Map<Long, Double> before = new HashMap<>();
+        for (CategoryTotal category : previousCategories) {
+            before.put(category.categoryId, category.total);
+        }
+        Rows.section(list, getString(R.string.ledger_where));
+        double largest = categories.get(0).total;
+        for (CategoryTotal category : categories) {
+            if (category.total <= 0) {
+                continue;
             }
+            int share = (int) Math.round(category.total * 100 / total);
+            double previous = before.getOrDefault(category.categoryId, 0.0);
+            double change = category.total - previous;
+            String sub = previous <= 0 || Math.round(change * 100) == 0
+                    ? getString(R.string.ledger_share, share)
+                    : getString(change > 0
+                            ? R.string.ledger_share_more : R.string.ledger_share_less,
+                            share, MoneyFormatter.format(Math.abs(change)));
+            View row = Rows.add(list, category.name, sub,
+                    MoneyFormatter.format(category.total),
+                    () -> openCategory(category));
+            Rows.bar(row, category.total / largest, -1, false);
+            Rows.icon(row, icons.get(category.categoryId), false);
         }
-        Collections.sort(withLimit, Comparator.comparingInt(
-                (BudgetWithSpent budget) -> BudgetMath.percentUsed(
-                        budget.spent, budget.limitAmount)).reversed());
-        budgetDetails = withLimit;
-        findViewById(R.id.btn_budget_details).setVisibility(
-                withLimit.isEmpty() ? View.GONE : View.VISIBLE);
+        Rows.seal(list);
     }
 
-    private void showBudgetDetails() {
-        CharSequence[] rows = new CharSequence[budgetDetails.size()];
-        for (int i = 0; i < budgetDetails.size(); i++) {
-            BudgetWithSpent budget = budgetDetails.get(i);
-            rows[i] = getString(R.string.report_budget_detail, budget.categoryName,
-                    MoneyFormatter.format(budget.spent), MoneyFormatter.format(budget.limitAmount),
-                    BudgetMath.percentUsed(budget.spent, budget.limitAmount));
-        }
-        new MaterialAlertDialogBuilder(this)
-                .setTitle(R.string.reports_budget_usage)
-                .setItems(rows, null)
-                .setPositiveButton(R.string.action_ok, null)
-                .show();
+    private void openCategory(CategoryTotal total) {
+        Category category = new Category();
+        category.id = total.categoryId;
+        category.name = total.name;
+        category.type = EntryType.EXPENSE;
+        TransactionListActivity.openCategory(this, category);
     }
 }

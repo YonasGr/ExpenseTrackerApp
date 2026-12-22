@@ -14,7 +14,7 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_margin="@dimen/screen_padding"
-        android:background="@drawable/bg_tile"
+        android:background="@drawable/bg_group"
         android:divider="@drawable/divider_hairline"
         android:orientation="vertical"
         android:showDividers="middle">

@@ -85,4 +85,13 @@
     <color name="curve_bubble">#7CF2C9</color>
     <color name="curve_icon">#B8BAC0</color>
     <color name="curve_icon_selected">#00201A</color>
+    <!-- Ledger: signed-in screens. Neutral paper, ink marks; red and green only for meaning. -->
+    <color name="paper">#0F1312</color>
+    <color name="rule">#2C3432</color>
+    <color name="mark">#C9D5D1</color>
+    <color name="card">#1A211F</color>
+    <color name="hero_chip">#1FFFFFFF</color>
+    <color name="hero_track">#33FFFFFF</color>
+    <color name="hero_fill">#005143</color>
+    <color name="on_hero">#C8F7EA</color>
 </resources>

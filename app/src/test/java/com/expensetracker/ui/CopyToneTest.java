@@ -42,7 +42,8 @@ public class CopyToneTest {
 
     @Test
     public void noShamingOrUrgencyWords() throws Exception {
-        for (String file : new String[] {"strings.xml", "strings_stitch.xml"}) {
+        for (String file : new String[] {"strings.xml", "strings_stitch.xml",
+                "strings_ledger.xml"}) {
             Matcher m = STRING.matcher(read(file));
             while (m.find()) {
                 String text = m.group(2).toLowerCase(Locale.ROOT);

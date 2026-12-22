@@ -2,33 +2,12 @@
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
-    android:layout_width="match_parent"
-    android:layout_height="match_parent"
-    android:orientation="vertical"
+    android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="vertical"
     tools:context=".transaction.TransactionFormActivity">
-
-    <com.google.android.material.appbar.MaterialToolbar
-        android:id="@+id/toolbar"
-        android:layout_width="match_parent"
-        android:layout_height="?attr/actionBarSize" />
-
-    <ScrollView
-        android:layout_width="match_parent"
-        android:layout_height="0dp"
-        android:clipToPadding="false"
-        android:layout_weight="1"
-        android:fillViewport="true"
-        android:scrollbars="none">
-
-        <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:orientation="vertical"
-            android:paddingStart="@dimen/screen_padding"
-            android:paddingTop="@dimen/item_spacing"
-            android:paddingEnd="@dimen/screen_padding"
-            android:paddingBottom="@dimen/screen_padding">
-
+    <com.google.android.material.appbar.MaterialToolbar android:id="@+id/toolbar" android:layout_width="match_parent" android:layout_height="?attr/actionBarSize" />
+    <ScrollView android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:scrollbars="none">
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical"
+            android:paddingStart="@dimen/screen_padding" android:paddingEnd="@dimen/screen_padding" android:paddingBottom="@dimen/screen_padding">
             <com.google.android.material.button.MaterialButtonToggleGroup
                 android:id="@+id/toggle_type"
                 android:layout_width="match_parent"
@@ -55,93 +34,32 @@
                     android:text="@string/tab_income" />
             </com.google.android.material.button.MaterialButtonToggleGroup>
 
-            <!-- Amount is the focal point: large, centred input with the currency as a suffix. -->
-            <com.google.android.material.textfield.TextInputLayout
-                android:id="@+id/til_amount"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="@dimen/section_spacing"
-                android:hint="@string/label_amount"
-                app:suffixText="@string/currency_code">
-
-                <com.google.android.material.textfield.TextInputEditText
-                    android:id="@+id/et_amount"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:digits="0123456789."
-                    android:fontFamily="@font/mulish"
-                    android:inputType="numberDecimal"
-                    android:maxLength="12"
-                    android:paddingTop="@dimen/screen_padding"
-                    android:paddingBottom="@dimen/screen_padding"
-                    android:textSize="@dimen/text_display"
-                    android:textStyle="bold" />
+            <com.google.android.material.textfield.TextInputLayout android:id="@+id/til_amount" android:background="@drawable/lg_hero_budget" android:paddingStart="20dp" android:paddingEnd="20dp" android:paddingTop="8dp" android:paddingBottom="8dp"
+                android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="@dimen/space_sm"
+                app:boxBackgroundMode="none" app:hintEnabled="false" app:prefixText="@string/currency_code">
+                <com.google.android.material.textfield.TextInputEditText android:id="@+id/et_amount"
+                    android:layout_width="match_parent" android:layout_height="wrap_content" android:background="@null"
+                    android:hint="0" android:contentDescription="@string/label_amount" android:digits="0123456789."
+                    android:inputType="numberDecimal" android:maxLength="12" android:gravity="end"
+                    android:textSize="@dimen/text_display" android:textStyle="bold" android:fontFeatureSettings="tnum" />
             </com.google.android.material.textfield.TextInputLayout>
-
-            <TextView
-                android:id="@+id/tv_category_label"
-                style="@style/Widget.ExpenseTracker.SectionTitle"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="@dimen/section_spacing"
-                android:labelFor="@id/sp_category"
-                android:text="@string/label_category" />
-
-            <!-- The picker is a chip grid; the spinner stays as the single source of truth and is hidden. -->
-            <com.google.android.material.chip.ChipGroup
-                android:id="@+id/chips_category"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="@dimen/item_spacing"
-                app:chipSpacingHorizontal="@dimen/item_spacing"
-                app:chipSpacingVertical="@dimen/item_spacing"
-                app:selectionRequired="true"
-                app:singleSelection="true" />
-
-            <Spinner
-                android:id="@+id/sp_category"
-                android:layout_width="match_parent"
-                android:layout_height="@dimen/button_height"
-                android:visibility="gone" />
-
-            <com.google.android.material.textfield.TextInputLayout
-                android:id="@+id/til_date"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="@dimen/section_spacing"
-                android:hint="@string/label_date"
-                app:startIconDrawable="@drawable/ic_calendar">
-
-                <com.google.android.material.textfield.TextInputEditText
-                    android:id="@+id/et_date"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:clickable="true"
-                    android:focusable="false"
-                    android:inputType="none" />
+            <TextView android:id="@+id/tv_category_label" style="@style/Widget.ExpenseTracker.Label" android:layout_width="match_parent" android:layout_height="wrap_content" android:labelFor="@id/sp_category" android:text="@string/label_category"/>
+            <com.google.android.material.chip.ChipGroup android:id="@+id/chips_category" android:layout_width="match_parent"
+                android:layout_height="wrap_content" app:chipSpacingHorizontal="@dimen/item_spacing"
+                app:selectionRequired="true" app:singleSelection="true" />
+            <Spinner android:id="@+id/sp_category" android:layout_width="match_parent" android:layout_height="wrap_content" android:visibility="gone" />
+            <com.google.android.material.button.MaterialButton android:id="@+id/btn_date" style="@style/Widget.ExpenseTracker.Button.Text" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/label_date" app:icon="@drawable/ic_calendar"/>
+            <com.google.android.material.textfield.TextInputLayout android:id="@+id/til_note" android:layout_width="match_parent"
+                android:layout_height="wrap_content" android:hint="@string/label_note">
+                <com.google.android.material.textfield.TextInputEditText android:id="@+id/et_note" android:layout_width="match_parent"
+                    android:layout_height="wrap_content" android:inputType="textCapSentences" android:maxLength="200" />
             </com.google.android.material.textfield.TextInputLayout>
-
-            <com.google.android.material.textfield.TextInputLayout
-                android:id="@+id/til_note"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="@dimen/gutter_md"
-                android:hint="@string/label_note">
-
-                <com.google.android.material.textfield.TextInputEditText
-                    android:id="@+id/et_note"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:inputType="textCapSentences"
-                    android:maxLength="200" />
-            </com.google.android.material.textfield.TextInputLayout>
-
             <!-- Repeat is a switch row; the frequency appears only when it is on. -->
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="@dimen/section_spacing"
-                android:background="@drawable/bg_tile"
+                android:background="@drawable/bg_group"
                 android:orientation="vertical"
                 android:padding="@dimen/card_padding">
 
@@ -186,14 +104,10 @@
             </LinearLayout>
         </LinearLayout>
     </ScrollView>
-
-    <com.google.android.material.button.MaterialButton
-        android:id="@+id/btn_save"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginStart="@dimen/screen_padding"
-        android:layout_marginTop="@dimen/item_spacing"
-        android:layout_marginEnd="@dimen/screen_padding"
-        android:layout_marginBottom="@dimen/screen_padding"
-        android:text="@string/action_save" />
+    <GridLayout android:id="@+id/keypad" android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:columnCount="3" android:layoutDirection="ltr" android:paddingStart="@dimen/screen_padding" android:paddingEnd="@dimen/screen_padding">
+        <com.google.android.material.button.MaterialButton style="@style/Ledger.Key" android:tag="1" android:text="1" /><com.google.android.material.button.MaterialButton style="@style/Ledger.Key" android:tag="2" android:text="2" /><com.google.android.material.button.MaterialButton style="@style/Ledger.Key" android:tag="3" android:text="3" /><com.google.android.material.button.MaterialButton style="@style/Ledger.Key" android:tag="4" android:text="4" /><com.google.android.material.button.MaterialButton style="@style/Ledger.Key" android:tag="5" android:text="5" /><com.google.android.material.button.MaterialButton style="@style/Ledger.Key" android:tag="6" android:text="6" /><com.google.android.material.button.MaterialButton style="@style/Ledger.Key" android:tag="7" android:text="7" /><com.google.android.material.button.MaterialButton style="@style/Ledger.Key" android:tag="8" android:text="8" /><com.google.android.material.button.MaterialButton style="@style/Ledger.Key" android:tag="9" android:text="9" /><com.google.android.material.button.MaterialButton style="@style/Ledger.Key" android:tag="." android:text="." /><com.google.android.material.button.MaterialButton style="@style/Ledger.Key" android:tag="0" android:text="0" /><com.google.android.material.button.MaterialButton style="@style/Ledger.Key" android:tag="del" android:text="⌫" app:backgroundTint="@color/primary_container" android:textColor="@color/on_primary_container" android:contentDescription="@string/ledger_delete_digit"/>
+    </GridLayout>
+    <com.google.android.material.button.MaterialButton android:id="@+id/btn_save" android:layout_width="match_parent"
+        android:layout_height="wrap_content" android:layout_margin="@dimen/screen_padding" android:text="@string/action_save" />
 </LinearLayout>
