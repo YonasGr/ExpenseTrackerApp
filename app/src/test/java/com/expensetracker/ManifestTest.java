@@ -29,9 +29,9 @@ public class ManifestTest {
         NodeList permissions = manifest().getElementsByTagName("uses-permission");
         for (int i = 0; i < permissions.getLength(); i++) {
             String name = ((Element) permissions.item(i)).getAttribute("android:name");
-            assertTrue("Unexpected permission " + name, !name.contains("INTERNET"));
             boolean allowed = "android.permission.POST_NOTIFICATIONS".equals(name)
                     || "android.permission.USE_BIOMETRIC".equals(name)
+                    || "android.permission.INTERNET".equals(name)
                     || "android.permission.RECEIVE_SMS".equals(name)
                     || "android.permission.READ_SMS".equals(name)
                     || "android.permission.WRITE_EXTERNAL_STORAGE".equals(name);

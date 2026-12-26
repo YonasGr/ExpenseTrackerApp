@@ -28,4 +28,7 @@
     <string name="backup_restored">Kuusaan deebi\'eera.</string>
     <string name="backup_save_failed">Kuusaa olkaa\'uun hin danda\'amne.</string>
     <string name="backup_restore_failed">Faayilichi deebi\'uu hin dandeenye. Wanti jijjiirame hin jiru.</string>
+    <string name="google_continue">Google\'n itti fufi</string>
+    <string name="google_privacy">Galmeen baasii keessanii bilbila kana irra tura.</string>
+    <string name="google_failed">Google\'n seenuun hin milkoofne. Walqunnamtii keessan mirkaneessaa.</string>
 </resources>

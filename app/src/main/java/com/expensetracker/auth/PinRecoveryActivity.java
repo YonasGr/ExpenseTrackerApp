@@ -35,9 +35,12 @@ public class PinRecoveryActivity extends AppCompatActivity {
             return;
         }
         userId = app.getSessionManager().getUserId();
-        if (com.expensetracker.ExpensetrackerApp.from(this).getSessionManager().isLocal()) {
-            com.expensetracker.ui.Notice.post(this, R.string.pin_no_reset);
-            finish();
+        SessionManager session = com.expensetracker.ExpensetrackerApp.from(this).getSessionManager();
+        if (SupabaseAuth.configured()) {
+            // Signing in with the same Google account proves who is asking.
+            session.requestPinReset();
+            session.signOut();
+            com.expensetracker.ui.Navigator.openLogin(this);
             return;
         }
         setContentView(R.layout.activity_pin_recovery);

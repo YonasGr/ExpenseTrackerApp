@@ -28,4 +28,7 @@
     <string name="backup_restored">መጠባበቂያው ተመልሷል።</string>
     <string name="backup_save_failed">መጠባበቂያውን ማስቀመጥ አልተቻለም።</string>
     <string name="backup_restore_failed">ፋይሉን መመለስ አልተቻለም። ምንም አልተለወጠም።</string>
+    <string name="google_continue">በ Google ይቀጥሉ</string>
+    <string name="google_privacy">የወጪ መዝገቦችዎ በዚህ ስልክ ላይ ይቀራሉ።</string>
+    <string name="google_failed">በ Google መግባት አልተሳካም። ግንኙነትዎን ያረጋግጡ።</string>
 </resources>

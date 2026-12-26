@@ -356,4 +356,8 @@
     <string name="pin_no_reset">This PIN cannot be reset. Reinstall the app, then restore a backup.</string>
     <string name="profile_language">Language</string>
     <string name="pin_start_info">No email or password needed. A forgotten PIN cannot be reset, so save a backup early.</string>
+    <string name="google_continue">Continue with Google</string>
+    <string name="google_privacy">Your expense records stay on this phone.</string>
+    <string name="google_failed">Google sign-in did not work. Check your connection and try again.</string>
+    <string name="google_not_configured">Google sign-in is not set up in this build.</string>
 </resources>

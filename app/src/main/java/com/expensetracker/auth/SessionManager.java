@@ -41,6 +41,19 @@ public class SessionManager {
         return isSignedIn() && getUserId() == prefs.getLong("local_id", NO_USER);
     }
 
+    /** Lets the next Google sign-in by this account remove a forgotten PIN. */
+    public void requestPinReset() {
+        prefs.edit().putLong("pin_reset", getUserId()).apply();
+    }
+
+    public boolean takePinReset(long userId) {
+        if (prefs.getLong("pin_reset", NO_USER) != userId) {
+            return false;
+        }
+        prefs.edit().remove("pin_reset").apply();
+        return true;
+    }
+
     public void signOut() {
         prefs.edit().remove(KEY_USER_ID).apply();
     }

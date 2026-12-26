@@ -39,7 +39,10 @@ public class SplashActivity extends AppCompatActivity {
         if (isFinishing() || isDestroyed()) {
             return;
         }
-        if (ExpensetrackerApp.from(this).getSessionManager().isSignedIn()) {
+        SessionManager session = ExpensetrackerApp.from(this).getSessionManager();
+        if (session.isLocal() && SupabaseAuth.configured()) {
+            Navigator.openLogin(this); // PIN-only accounts link to Google once
+        } else if (session.isSignedIn()) {
             Navigator.openDashboard(this);
         } else if (!new SetupPrefs(this).isWelcomeSeen()) {
             Navigator.openWelcome(this);

@@ -39,10 +39,8 @@ public class SecurityActivity extends BaseActivity {
         userId = ExpensetrackerApp.from(this).getSessionManager().getUserId();
         configureRow(R.id.row_email, R.drawable.ic_profile, R.string.security_change_email);
         configureRow(R.id.row_password, R.drawable.ic_lock, R.string.security_change_password);
-        findViewById(R.id.row_email).setOnClickListener(v ->
-                startActivity(new Intent(this, ChangeEmailActivity.class)));
-        findViewById(R.id.row_password).setOnClickListener(v ->
-                startActivity(new Intent(this, ChangePasswordActivity.class)));
+        findViewById(R.id.row_email).setVisibility(android.view.View.GONE);
+        findViewById(R.id.row_password).setVisibility(android.view.View.GONE);
         findViewById(R.id.row_pin).setOnClickListener(v ->
                 startActivity(new Intent(this, PinSetupActivity.class)));
 

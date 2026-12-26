@@ -61,3 +61,8 @@ on the device; users can export CSV files through the system file picker for use
 - Derive balances and overall budget totals from recorded transactions and category limits.
 - Give users control over exporting their records.
 - Keep financial connectivity and payment processing outside the product's scope.
+
+
+## Sign-in (current)
+
+Google only, verified by Supabase. See `docs/14-google-auth.md`. Records stay on the device.
