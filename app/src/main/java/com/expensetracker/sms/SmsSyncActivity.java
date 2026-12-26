@@ -22,7 +22,6 @@ public class SmsSyncActivity extends BaseActivity {
     private MaterialSwitch toggle;
     private MaterialButton importButton;
     private TextView status;
-    private TextView report;
     private boolean updating;
     private final ActivityResultLauncher<String[]> permission = registerForActivityResult(
             new ActivityResultContracts.RequestMultiplePermissions(), result -> {
@@ -46,7 +45,6 @@ public class SmsSyncActivity extends BaseActivity {
         toggle = findViewById(R.id.switch_sms_sync);
         importButton = findViewById(R.id.btn_sms_import);
         status = findViewById(R.id.tv_sms_status);
-        report = findViewById(R.id.tv_sms_report);
         toggle.setOnCheckedChangeListener((v, on) -> {
             if (updating) {
                 return;
@@ -75,8 +73,6 @@ public class SmsSyncActivity extends BaseActivity {
         toggle.setChecked(on);
         importButton.setEnabled(on);
         status.setText(on ? R.string.sms_sync_on : R.string.sms_sync_off);
-        String last = SmsSyncPrefs.getReport(this);
-        report.setText(last.isEmpty() ? getString(R.string.sms_sync_no_report) : last);
         updating = false;
     }
 
@@ -100,7 +96,7 @@ public class SmsSyncActivity extends BaseActivity {
                 }
                 importButton.setEnabled(true);
                 refresh();
-                Snackbar.make(toggle, getString(R.string.sms_sync_done, counts.added, counts.duplicates),
+                Snackbar.make(toggle, SmsImporter.summary(this, counts),
                         Snackbar.LENGTH_LONG).show();
             });
         });

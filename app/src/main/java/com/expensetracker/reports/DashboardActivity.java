@@ -1,5 +1,12 @@
 package com.expensetracker.reports;
 
+import com.expensetracker.sms.SmsSyncPrefs;
+import com.expensetracker.sms.SmsImporter;
+import com.expensetracker.ExpensetrackerApp;
+import com.google.android.material.snackbar.Snackbar;
+import androidx.activity.result.contract.ActivityResultContracts;
+import androidx.activity.result.ActivityResultLauncher;
+import android.Manifest;
 import android.content.Intent;
 import android.os.Bundle;
 import android.view.Menu;
@@ -52,6 +59,41 @@ public class DashboardActivity extends BaseActivity {
     private List<BudgetWithSpent> budgets = new ArrayList<>();
     private List<RecurringWithCategory> recurring = new ArrayList<>();
 
+    private final ActivityResultLauncher<String[]> smsPermission = registerForActivityResult(
+            new ActivityResultContracts.RequestMultiplePermissions(),
+            result -> onSmsAnswer(!result.containsValue(false) && !result.isEmpty()));
+
+    /** Right after registration: ask for message access, then import straight away. */
+    private void askForMessagesOnce() {
+        if (!SmsSyncPrefs.shouldAskOnHome(this)) {
+            return;
+        }
+        SmsSyncPrefs.setAskOnHome(this, false);
+        smsPermission.launch(new String[] {
+                Manifest.permission.RECEIVE_SMS, Manifest.permission.READ_SMS});
+    }
+
+    private void onSmsAnswer(boolean granted) {
+        View root = findViewById(android.R.id.content);
+        if (!granted) {
+            Snackbar.make(root, R.string.sms_sync_denied, Snackbar.LENGTH_LONG).show();
+            return;
+        }
+        SmsSyncPrefs.setEnabled(this, true);
+        ExpensetrackerApp app = ExpensetrackerApp.from(this);
+        long userId = app.getSessionManager().getUserId();
+        app.getIoExecutor().execute(() -> {
+            SmsImporter.Report report =
+                    SmsImporter.importPast(getApplicationContext(), app.getRepository(), userId);
+            runOnUiThread(() -> {
+                if (!isDestroyed()) {
+                    Snackbar.make(root, SmsImporter.summary(this, report),
+                            Snackbar.LENGTH_LONG).show();
+                }
+            });
+        });
+    }
+
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
@@ -61,6 +103,7 @@ public class DashboardActivity extends BaseActivity {
         setContentView(R.layout.activity_dashboard);
         setUpToolbar(R.string.nav_dashboard, false);
         setUpBottomNav(R.id.nav_dashboard);
+        askForMessagesOnce();
 
         summary = new ViewModelProvider(this).get(SummaryViewModel.class);
         MonthSelectorView selector = findViewById(R.id.month_selector);

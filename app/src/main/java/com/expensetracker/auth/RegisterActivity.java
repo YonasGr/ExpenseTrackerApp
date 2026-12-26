@@ -100,6 +100,7 @@ public class RegisterActivity extends AppCompatActivity {
         }
         if (result.isOk()) {
             LoadingButton.finish(this, btnRegister, progress, () -> {
+                com.expensetracker.sms.SmsSyncPrefs.setAskOnHome(this, true);
                 Navigator.openSetup(this);
                 overridePendingTransition(R.anim.auth_enter, R.anim.auth_exit);
             });

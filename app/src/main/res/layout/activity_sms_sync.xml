@@ -48,14 +48,6 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content" />
 
-            <TextView
-                android:id="@+id/tv_sms_report"
-                style="@style/Widget.ExpenseTracker.SummaryLabel"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="12dp"
-                android:textIsSelectable="true" />
-
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/btn_sms_import"
                 style="@style/Widget.ExpenseTracker.Button"

@@ -32,21 +32,10 @@ public final class SmsReceiver extends BroadcastReceiver {
         app.getIoExecutor().execute(() -> {
             try {
                 SmsParser.Parsed parsed = SmsParser.parse(sender, body.toString());
-                String when = new java.text.SimpleDateFormat("d MMM HH:mm", java.util.Locale.US)
-                        .format(new java.util.Date());
-                String note;
-                if (parsed == null) {
-                    note = "not a transaction I recognise";
-                } else if (!app.getSessionManager().isSignedIn()) {
-                    note = "nobody is signed in";
-                } else {
-                    int result = app.getRepository().importSms(
+                if (parsed != null && app.getSessionManager().isSignedIn()) {
+                    app.getRepository().importSms(
                             app.getSessionManager().getUserId(), parsed, received);
-                    note = result == com.expensetracker.data.Repository.SMS_ADDED ? "added"
-                            : result == com.expensetracker.data.Repository.SMS_DUPLICATE ? "already added"
-                            : "failed: " + com.expensetracker.data.Repository.lastSmsError;
                 }
-                SmsSyncPrefs.setReport(context, "Live message at " + when + " from " + sender + ": " + note);
             } finally {
                 pending.finish();
             }

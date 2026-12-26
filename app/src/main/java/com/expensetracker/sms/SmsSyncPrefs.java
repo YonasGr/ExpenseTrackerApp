@@ -19,13 +19,13 @@ public final class SmsSyncPrefs {
         context.getSharedPreferences(FILE, Context.MODE_PRIVATE).edit().putBoolean(ENABLED, enabled).apply();
     }
 
-    /** A plain-language note on what the last import or incoming message did. */
-    public static void setReport(Context context, String report) {
-        context.getSharedPreferences(FILE, Context.MODE_PRIVATE).edit().putString("report", report).apply();
+    /** Set at registration so the home screen asks for message access once. */
+    public static void setAskOnHome(Context context, boolean ask) {
+        context.getSharedPreferences(FILE, Context.MODE_PRIVATE).edit().putBoolean("askOnHome", ask).apply();
     }
 
-    public static String getReport(Context context) {
-        return context.getSharedPreferences(FILE, Context.MODE_PRIVATE).getString("report", "");
+    public static boolean shouldAskOnHome(Context context) {
+        return context.getSharedPreferences(FILE, Context.MODE_PRIVATE).getBoolean("askOnHome", false);
     }
 
     public static long lastSync(Context context) {
