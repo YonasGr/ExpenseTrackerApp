@@ -73,6 +73,9 @@ public class ProfileActivity extends BaseActivity {
         ((TextView) findViewById(R.id.tv_app_version)).setText(getString(
                 R.string.profile_version, getAppVersion()));
         findViewById(R.id.btn_sign_out).setOnClickListener(v -> confirmSignOut());
+        if (com.expensetracker.ExpensetrackerApp.from(this).getSessionManager().isLocal()) {
+            findViewById(R.id.btn_sign_out).setVisibility(View.GONE);
+        }
     }
 
     @Override

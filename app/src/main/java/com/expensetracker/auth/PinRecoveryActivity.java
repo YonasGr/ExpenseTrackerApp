@@ -35,6 +35,12 @@ public class PinRecoveryActivity extends AppCompatActivity {
             return;
         }
         userId = app.getSessionManager().getUserId();
+        if (com.expensetracker.ExpensetrackerApp.from(this).getSessionManager().isLocal()) {
+            android.widget.Toast.makeText(this, R.string.pin_no_reset,
+                    android.widget.Toast.LENGTH_LONG).show();
+            finish();
+            return;
+        }
         setContentView(R.layout.activity_pin_recovery);
         EdgeToEdgeHelper.applyRootInsets(findViewById(android.R.id.content));
         MaterialToolbar toolbar = findViewById(R.id.toolbar);

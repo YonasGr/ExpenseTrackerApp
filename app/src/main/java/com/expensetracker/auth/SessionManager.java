@@ -32,6 +32,15 @@ public class SessionManager {
         prefs.edit().putLong(KEY_USER_ID, userId).apply();
     }
 
+    /** Remembers the account that has only a PIN, which therefore cannot sign back in. */
+    public void markLocal(long userId) {
+        prefs.edit().putLong("local_id", userId).apply();
+    }
+
+    public boolean isLocal() {
+        return isSignedIn() && getUserId() == prefs.getLong("local_id", NO_USER);
+    }
+
     public void signOut() {
         prefs.edit().remove(KEY_USER_ID).apply();
     }

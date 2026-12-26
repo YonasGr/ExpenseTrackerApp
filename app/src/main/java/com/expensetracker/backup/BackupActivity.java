@@ -70,8 +70,6 @@ public final class BackupActivity extends BaseActivity {
         body.addView(about);
         if (listing) {
             withStorage(() -> showBackups(body));
-            addButton(body, getString(R.string.backup_other_file),
-                    () -> open.launch(new String[]{"*/*"}));
         } else {
             addButton(body, getString(R.string.backup_save),
                     () -> withStorage(() -> run(null, true)));
@@ -81,14 +79,19 @@ public final class BackupActivity extends BaseActivity {
         }
     }
 
-    private void addButton(LinearLayout body, String label, Runnable action) {
+    private MaterialButton addButton(LinearLayout body, String label, Runnable action) {
         MaterialButton button = new MaterialButton(this);
         button.setText(label);
         button.setOnClickListener(v -> action.run());
+        body.addView(button, spaced());
+        return button;
+    }
+
+    private LinearLayout.LayoutParams spaced() {
         LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(
                 LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
         params.topMargin = getResources().getDimensionPixelSize(R.dimen.space_lg);
-        body.addView(button, params);
+        return params;
     }
 
     /** Android 9 and older need permission to use the Download folder. */
@@ -103,18 +106,35 @@ public final class BackupActivity extends BaseActivity {
         }
     }
 
+    /** A drop-down of earlier backups, with one Restore button under it. */
     private void showBackups(LinearLayout body) {
         ExpensetrackerApp app = ExpensetrackerApp.from(this);
         app.getIoExecutor().execute(() -> {
             java.util.List<BackupFiles.Entry> entries = BackupFiles.list(app);
             runOnUiThread(() -> {
+                java.util.List<String> labels = new java.util.ArrayList<>();
+                labels.add(getString(R.string.backup_choose));
                 for (BackupFiles.Entry entry : entries) {
-                    addButton(body, entry.name.replace("extrack-", "").replace(".json", ""),
-                            () -> confirm(entry.uri));
+                    labels.add(entry.name.replace("extrack-", "").replace(".json", ""));
                 }
-                if (entries.isEmpty()) {
-                    addButton(body, getString(R.string.backup_none), () -> { });
-                }
+                // Backups made before a reinstall can only be reached through the file picker.
+                labels.add(getString(R.string.backup_other_file));
+                android.widget.Spinner choices = new android.widget.Spinner(this);
+                android.widget.ArrayAdapter<String> adapter = new android.widget.ArrayAdapter<>(
+                        this, R.layout.item_spinner, labels);
+                adapter.setDropDownViewResource(R.layout.item_spinner_dropdown);
+                choices.setAdapter(adapter);
+                body.addView(choices, spaced());
+                addButton(body, getString(R.string.backup_restore), () -> {
+                    int position = choices.getSelectedItemPosition();
+                    if (position == 0) {
+                        Toast.makeText(this, R.string.backup_choose, Toast.LENGTH_SHORT).show();
+                    } else if (position > entries.size()) {
+                        open.launch(new String[]{"*/*"});
+                    } else {
+                        confirm(entries.get(position - 1).uri);
+                    }
+                });
             });
         });
     }

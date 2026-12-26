@@ -53,8 +53,36 @@ public class LoginActivity extends AppCompatActivity {
             attemptSignIn();
         });
         Motion.attachTactilePress(btnSignIn);
+        findViewById(R.id.btn_pin_start).setOnClickListener(v -> {
+            v.setEnabled(false);
+            startWithPin();
+        });
         findViewById(R.id.tv_register_link).setOnClickListener(
                 v -> startActivity(new Intent(this, RegisterActivity.class)));
+    }
+
+    private void startWithPin() {
+        com.expensetracker.ExpensetrackerApp app = com.expensetracker.ExpensetrackerApp.from(this);
+        app.getIoExecutor().execute(() -> {
+            // The address is unique per start, so an earlier local account never blocks a new one.
+            AuthResult result = app.getRepository().register("Me",
+                    "local-" + java.util.UUID.randomUUID() + "@extrack.local",
+                    java.util.UUID.randomUUID().toString());
+            runOnUiThread(() -> {
+                if (!result.isOk()) {
+                    onResult(result);
+                    findViewById(R.id.btn_pin_start).setEnabled(true);
+                    return;
+                }
+                app.getSessionManager().signIn(result.getUserId());
+                app.getSessionManager().markLocal(result.getUserId());
+                startActivities(new Intent[]{
+                        new Intent(this, com.expensetracker.reports.DashboardActivity.class)
+                                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK
+                                        | Intent.FLAG_ACTIVITY_CLEAR_TASK),
+                        new Intent(this, PinSetupActivity.class)});
+            });
+        });
     }
 
     private void attemptSignIn() {

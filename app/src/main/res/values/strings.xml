@@ -348,8 +348,10 @@
     <string name="backup_restored">Backup restored.</string>
     <string name="backup_save_failed">The backup could not be saved. Check free space and try again.</string>
     <string name="backup_restore_failed">That file could not be restored. Nothing was changed.</string>
-    <string name="backup_list_about">Choose a backup. After reinstalling, use Choose a file and open Download/ExTrack.</string>
-    <string name="backup_other_file">Choose a file</string>
-    <string name="backup_none">No backups listed</string>
+    <string name="backup_list_about">Choose a backup, then tap Restore backup.</string>
+    <string name="backup_other_file">Another file…</string>
     <string name="backup_no_permission">Storage permission is needed for backups.</string>
+    <string name="backup_choose">Choose backup</string>
+    <string name="pin_start">Start with a PIN</string>
+    <string name="pin_no_reset">This PIN cannot be reset. Reinstall the app, then restore a backup.</string>
 </resources>
