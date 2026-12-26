@@ -113,7 +113,7 @@ public class NotificationSettingsActivity extends BaseActivity {
                 return;
             }
             AppNotifier.sendTestNotification(this);
-            Toast.makeText(this, R.string.notifications_test_sent, Toast.LENGTH_SHORT).show();
+            com.expensetracker.ui.Notice.post(this, R.string.notifications_test_sent);
         });
     }
 

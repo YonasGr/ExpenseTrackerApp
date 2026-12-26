@@ -31,7 +31,7 @@ public final class BackupActivity extends BaseActivity {
                 if (granted && afterPermission != null) {
                     afterPermission.run();
                 } else if (!granted) {
-                    Toast.makeText(this, R.string.backup_no_permission, Toast.LENGTH_LONG).show();
+                    com.expensetracker.ui.Notice.post(this, R.string.backup_no_permission);
                 }
             });
 
@@ -100,7 +100,7 @@ public final class BackupActivity extends BaseActivity {
                 findViewById(R.id.btn_restore).setOnClickListener(v -> {
                     int position = choices.getSelectedItemPosition();
                     if (position == 0) {
-                        Toast.makeText(this, R.string.backup_choose, Toast.LENGTH_SHORT).show();
+                        com.expensetracker.ui.Notice.post(this, R.string.backup_choose);
                     } else if (position > entries.size()) {
                         open.launch(new String[]{"*/*"});
                     } else {
@@ -151,7 +151,7 @@ public final class BackupActivity extends BaseActivity {
             int shown = message;
             runOnUiThread(() -> {
                 com.expensetracker.ui.LoadingButton.show(button, progress, false);
-                Toast.makeText(this, shown, Toast.LENGTH_LONG).show();
+                com.expensetracker.ui.Notice.post(this, shown);
             });
         });
     }

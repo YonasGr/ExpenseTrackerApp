@@ -291,7 +291,7 @@ public class SetupActivity extends AppCompatActivity {
             return validateOptionalAmount(tilIncome, etIncome);
         }
         if (step == 3 && areas.isEmpty()) {
-            Toast.makeText(this, R.string.setup_pick_one_area, Toast.LENGTH_SHORT).show();
+            com.expensetracker.ui.Notice.post(this, R.string.setup_pick_one_area);
             return false;
         }
         if (step == 4) {

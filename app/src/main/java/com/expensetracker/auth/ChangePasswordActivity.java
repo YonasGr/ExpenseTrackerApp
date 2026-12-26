@@ -24,7 +24,7 @@ public class ChangePasswordActivity extends BaseActivity {
     private TextInputEditText currentInput;
     private TextInputEditText newInput;
     private TextInputEditText confirmInput;
-    private ProgressBar progress;
+    private View progress;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -76,8 +76,7 @@ public class ChangePasswordActivity extends BaseActivity {
 
     private void showBusy(Boolean busy) {
         boolean isBusy = Boolean.TRUE.equals(busy);
-        progress.setVisibility(isBusy ? View.VISIBLE : View.GONE);
-        findViewById(R.id.btn_change_password).setEnabled(!isBusy);
+        com.expensetracker.ui.LoadingButton.show(findViewById(R.id.btn_change_password), progress, isBusy);
     }
 
     private void onResult(Event<AuthResult> event) {
@@ -89,7 +88,7 @@ public class ChangePasswordActivity extends BaseActivity {
             currentInput.setText("");
             newInput.setText("");
             confirmInput.setText("");
-            Toast.makeText(this, R.string.password_changed, Toast.LENGTH_SHORT).show();
+            com.expensetracker.ui.Notice.post(this, R.string.password_changed);
             finish();
         } else if (result.getStatus() == AuthResult.Status.WRONG_PASSWORD) {
             currentLayout.setError(getString(R.string.error_wrong_current_password));

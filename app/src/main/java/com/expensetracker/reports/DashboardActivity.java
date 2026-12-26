@@ -76,7 +76,7 @@ public class DashboardActivity extends BaseActivity {
     private void onSmsAnswer(boolean granted) {
         View root = findViewById(android.R.id.content);
         if (!granted) {
-            Snackbar.make(root, R.string.sms_sync_denied, Snackbar.LENGTH_LONG).show();
+            com.expensetracker.ui.Notice.top(Snackbar.make(root, R.string.sms_sync_denied, Snackbar.LENGTH_LONG));
             return;
         }
         SmsSyncPrefs.setEnabled(this, true);
@@ -87,8 +87,8 @@ public class DashboardActivity extends BaseActivity {
                     SmsImporter.importPast(getApplicationContext(), app.getRepository(), userId);
             runOnUiThread(() -> {
                 if (!isDestroyed()) {
-                    Snackbar.make(root, SmsImporter.summary(this, report),
-                            Snackbar.LENGTH_LONG).show();
+                    com.expensetracker.ui.Notice.top(Snackbar.make(root, SmsImporter.summary(this, report),
+                            Snackbar.LENGTH_LONG));
                 }
             });
         });
@@ -311,11 +311,10 @@ public class DashboardActivity extends BaseActivity {
             int count = com.expensetracker.sms.ReviewActivity.pending(app, userId).size();
             runOnUiThread(() -> {
                 if (count > 0 && !isDestroyed()) {
-                    com.google.android.material.snackbar.Snackbar.make(findViewById(android.R.id.content),
+                    com.expensetracker.ui.Notice.top(com.google.android.material.snackbar.Snackbar.make(findViewById(android.R.id.content),
                             getString(R.string.review_banner, count), 8000)
                             .setAction(R.string.review_action, v -> startActivity(new android.content.Intent(
-                                    this, com.expensetracker.sms.ReviewActivity.class)))
-                            .show();
+                                    this, com.expensetracker.sms.ReviewActivity.class))));
                 }
             });
         });

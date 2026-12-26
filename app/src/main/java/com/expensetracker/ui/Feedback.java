@@ -33,10 +33,6 @@ public final class Feedback {
             bar.setActionTextColor(ContextCompat.getColor(activity, R.color.snackbar_action));
             bar.setAction(R.string.action_retry, v -> retry.run());
         }
-        View nav = activity.findViewById(R.id.bottom_nav);
-        if (nav != null && nav.getVisibility() == View.VISIBLE) {
-            bar.setAnchorView(nav);
-        }
-        bar.show();
+        Notice.top(bar);
     }
 }

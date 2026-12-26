@@ -23,7 +23,7 @@ public class ChangeEmailActivity extends BaseActivity {
     private TextInputLayout passwordLayout;
     private TextInputEditText emailInput;
     private TextInputEditText passwordInput;
-    private ProgressBar progress;
+    private View progress;
     private boolean emailLoaded;
 
     @Override
@@ -82,8 +82,7 @@ public class ChangeEmailActivity extends BaseActivity {
 
     private void showBusy(Boolean busy) {
         boolean isBusy = Boolean.TRUE.equals(busy);
-        progress.setVisibility(isBusy ? View.VISIBLE : View.GONE);
-        findViewById(R.id.btn_update_email).setEnabled(!isBusy);
+        com.expensetracker.ui.LoadingButton.show(findViewById(R.id.btn_update_email), progress, isBusy);
     }
 
     private void onResult(Event<AuthResult> event) {
@@ -92,7 +91,7 @@ public class ChangeEmailActivity extends BaseActivity {
             return;
         }
         if (result.isOk()) {
-            Toast.makeText(this, R.string.email_changed, Toast.LENGTH_SHORT).show();
+            com.expensetracker.ui.Notice.post(this, R.string.email_changed);
             finish();
         } else if (result.getStatus() == AuthResult.Status.WRONG_PASSWORD) {
             passwordLayout.setError(getString(R.string.error_wrong_current_password));

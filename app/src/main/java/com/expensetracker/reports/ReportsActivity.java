@@ -176,8 +176,7 @@ public class ReportsActivity extends BaseActivity {
                 }
             });
         } else {
-            Toast.makeText(this, getResources().getQuantityString(R.plurals.exported, count, count),
-                    Toast.LENGTH_SHORT).show();
+            com.expensetracker.ui.Notice.post(this, getResources().getQuantityString(R.plurals.exported, count, count));
         }
     }
 

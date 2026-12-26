@@ -21,7 +21,7 @@ public class PinRecoveryActivity extends AppCompatActivity {
 
     private TextInputLayout passwordLayout;
     private TextInputEditText passwordInput;
-    private ProgressBar progress;
+    private View progress;
     private long userId;
 
     @Override
@@ -36,8 +36,7 @@ public class PinRecoveryActivity extends AppCompatActivity {
         }
         userId = app.getSessionManager().getUserId();
         if (com.expensetracker.ExpensetrackerApp.from(this).getSessionManager().isLocal()) {
-            android.widget.Toast.makeText(this, R.string.pin_no_reset,
-                    android.widget.Toast.LENGTH_LONG).show();
+            com.expensetracker.ui.Notice.post(this, R.string.pin_no_reset);
             finish();
             return;
         }
@@ -80,7 +79,7 @@ public class PinRecoveryActivity extends AppCompatActivity {
                 if (result.isOk()) {
                     AppPinCredentialStore.clear(this, userId);
                     AppPinLockState.unlock();
-                    Toast.makeText(this, R.string.pin_recovery_done, Toast.LENGTH_SHORT).show();
+                    com.expensetracker.ui.Notice.post(this, R.string.pin_recovery_done);
                     setResult(RESULT_OK);
                     finish();
                 } else {
@@ -92,7 +91,6 @@ public class PinRecoveryActivity extends AppCompatActivity {
     }
 
     private void showBusy(boolean busy) {
-        progress.setVisibility(busy ? View.VISIBLE : View.GONE);
-        findViewById(R.id.btn_reset_pin).setEnabled(!busy);
+        com.expensetracker.ui.LoadingButton.show(findViewById(R.id.btn_reset_pin), progress, busy);
     }
 }

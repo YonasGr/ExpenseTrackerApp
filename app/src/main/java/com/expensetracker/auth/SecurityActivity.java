@@ -113,16 +113,15 @@ public class SecurityActivity extends BaseActivity {
         if (!wantEnabled) {
             BiometricLockPrefs.setEnabled(this, userId, false);
             Motion.tapHaptic(biometricSwitch);
-            Toast.makeText(this, R.string.biometric_disabled_message, Toast.LENGTH_SHORT).show();
+            com.expensetracker.ui.Notice.post(this, R.string.biometric_disabled_message);
             return;
         }
         if (!AppPinCredentialStore.hasPin(this, userId)) {
             setSwitchCheckedSilently(false);
-            Snackbar.make(findViewById(android.R.id.content),
+            com.expensetracker.ui.Notice.top(Snackbar.make(findViewById(android.R.id.content),
                             R.string.security_biometric_needs_pin, Snackbar.LENGTH_LONG)
                     .setAction(R.string.security_app_pin,
-                            v -> startActivity(new Intent(this, PinSetupActivity.class)))
-                    .show();
+                            v -> startActivity(new Intent(this, PinSetupActivity.class))));
             return;
         }
         biometricSignal = BiometricAuthHelper.authenticate(
@@ -136,8 +135,7 @@ public class SecurityActivity extends BaseActivity {
                         biometricSignal = null;
                         BiometricLockPrefs.setEnabled(SecurityActivity.this, userId, true);
                         Motion.confirmHaptic(biometricSwitch);
-                        Toast.makeText(SecurityActivity.this,
-                                R.string.biometric_enabled_message, Toast.LENGTH_SHORT).show();
+                        com.expensetracker.ui.Notice.post(SecurityActivity.this, R.string.biometric_enabled_message);
                     }
 
                     @Override
@@ -145,8 +143,7 @@ public class SecurityActivity extends BaseActivity {
                         biometricSignal = null;
                         setSwitchCheckedSilently(false);
                         if (message != null && message.length() > 0) {
-                            Toast.makeText(SecurityActivity.this, message, Toast.LENGTH_SHORT)
-                                    .show();
+                            com.expensetracker.ui.Notice.post(SecurityActivity.this, message);
                         }
                     }
 

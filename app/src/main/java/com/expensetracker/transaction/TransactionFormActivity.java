@@ -387,7 +387,7 @@ public class TransactionFormActivity extends BaseActivity {
         }
         long categoryId = selectedCategoryId();
         if (categoryId == 0) {
-            Toast.makeText(this, R.string.error_no_category, Toast.LENGTH_SHORT).show();
+            com.expensetracker.ui.Notice.post(this, R.string.error_no_category);
             return;
         }
 

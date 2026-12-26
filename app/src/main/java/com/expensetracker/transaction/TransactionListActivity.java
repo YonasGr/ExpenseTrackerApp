@@ -404,11 +404,7 @@ public class TransactionListActivity extends BaseActivity {
                         R.string.transaction_deleted, UNDO_MILLIS)
                 .setActionTextColor(ContextCompat.getColor(this, R.color.snackbar_action))
                 .setAction(R.string.action_undo, v -> viewModel.undoDelete(transaction));
-        if (!singleCategory
-                && getResources().getConfiguration().smallestScreenWidthDp < 600) {
-            message.setAnchorView(R.id.bottom_nav);
-        }
-        message.show();
+        com.expensetracker.ui.Notice.top(message);
     }
 
     /** Tapping an entry opens a sheet with the three things you can do to it. */

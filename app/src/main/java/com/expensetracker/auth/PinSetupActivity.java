@@ -20,7 +20,7 @@ public class PinSetupActivity extends BaseActivity {
     private TextInputEditText currentInput;
     private TextInputEditText newInput;
     private TextInputEditText confirmInput;
-    private ProgressBar progress;
+    private View progress;
     private boolean changingPin;
 
     @Override
@@ -90,17 +90,16 @@ public class PinSetupActivity extends BaseActivity {
             AppPinCredentialStore.save(this, userId, salt, hash);
             runOnUiThread(() -> {
                 AppPinLockState.unlock();
-                Toast.makeText(this, changingPin ? R.string.pin_updated : R.string.pin_saved,
-                        Toast.LENGTH_SHORT).show();
-                finish();
+                com.expensetracker.ui.LoadingButton.finish(this, findViewById(R.id.btn_save_pin), progress, () -> {
+                com.expensetracker.ui.Notice.post(this, changingPin ? R.string.pin_updated : R.string.pin_saved);
+                    finish();
+                });
             });
         });
     }
 
     private void showBusy(boolean busy) {
-        progress.setVisibility(busy ? View.VISIBLE : View.GONE);
-        findViewById(R.id.btn_save_pin).setEnabled(!busy);
-        findViewById(R.id.btn_remove_pin).setEnabled(!busy);
+        com.expensetracker.ui.LoadingButton.show(findViewById(R.id.btn_save_pin), progress, busy);
     }
 
     private void removePin(long userId) {
@@ -110,18 +109,20 @@ public class PinSetupActivity extends BaseActivity {
             currentLayout.setError(getString(R.string.error_pin_length));
             return;
         }
-        showBusy(true);
+        com.expensetracker.ui.LoadingButton.show(findViewById(R.id.btn_remove_pin),
+                findViewById(R.id.progress_remove), true);
         ExpensetrackerApp.from(this).getIoExecutor().execute(() -> {
             boolean validPin = AppPinCredentialStore.verify(this, userId, currentPin);
             runOnUiThread(() -> {
-                showBusy(false);
+                com.expensetracker.ui.LoadingButton.show(findViewById(R.id.btn_remove_pin),
+                findViewById(R.id.progress_remove), false);
                 if (!validPin) {
                     currentLayout.setError(getString(R.string.error_pin_wrong));
                     return;
                 }
                 AppPinCredentialStore.clear(this, userId);
                 AppPinLockState.unlock();
-                Toast.makeText(this, R.string.pin_removed, Toast.LENGTH_SHORT).show();
+                com.expensetracker.ui.Notice.post(this, R.string.pin_removed);
                 finish();
             });
         });

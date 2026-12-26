@@ -32,7 +32,7 @@ public class PinUnlockActivity extends AppCompatActivity {
 
     private TextInputLayout pinLayout;
     private TextInputEditText pinInput;
-    private ProgressBar progress;
+    private View progress;
     private View biometricButton;
     private long userId;
     private boolean biometricAutoPrompted;
@@ -158,7 +158,6 @@ public class PinUnlockActivity extends AppCompatActivity {
     }
 
     private void showBusy(boolean busy) {
-        progress.setVisibility(busy ? View.VISIBLE : View.GONE);
-        findViewById(R.id.btn_unlock).setEnabled(!busy);
+        com.expensetracker.ui.LoadingButton.show(findViewById(R.id.btn_unlock), progress, busy);
     }
 }

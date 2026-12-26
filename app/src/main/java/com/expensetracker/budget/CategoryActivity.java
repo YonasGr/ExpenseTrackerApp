@@ -94,7 +94,7 @@ public class CategoryActivity extends BaseActivity {
             actions.add(() -> confirmDelete(category));
         }
         if (actions.isEmpty()) {
-            Toast.makeText(this, R.string.category_protected, Toast.LENGTH_SHORT).show();
+            com.expensetracker.ui.Notice.post(this, R.string.category_protected);
             return;
         }
         new MaterialAlertDialogBuilder(this)
@@ -242,6 +242,6 @@ public class CategoryActivity extends BaseActivity {
                 message = R.string.error_generic;
                 break;
         }
-        Toast.makeText(this, message, Toast.LENGTH_SHORT).show();
+        com.expensetracker.ui.Notice.post(this, message);
     }
 }

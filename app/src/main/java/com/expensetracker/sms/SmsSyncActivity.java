@@ -29,7 +29,7 @@ public class SmsSyncActivity extends BaseActivity {
                     SmsSyncPrefs.setEnabled(this, true);
                     importPast();
                 } else {
-                    Snackbar.make(toggle, R.string.sms_sync_denied, Snackbar.LENGTH_LONG).show();
+                    com.expensetracker.ui.Notice.top(Snackbar.make(toggle, R.string.sms_sync_denied, Snackbar.LENGTH_LONG));
                 }
                 refresh();
             });
@@ -96,8 +96,8 @@ public class SmsSyncActivity extends BaseActivity {
                 }
                 com.expensetracker.ui.LoadingButton.show(importButton, findViewById(R.id.progress_sms), false);
                 refresh();
-                Snackbar.make(toggle, SmsImporter.summary(this, counts),
-                        Snackbar.LENGTH_LONG).show();
+                com.expensetracker.ui.Notice.top(Snackbar.make(toggle, SmsImporter.summary(this, counts),
+                        Snackbar.LENGTH_LONG));
             });
         });
     }

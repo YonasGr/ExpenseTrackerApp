@@ -58,8 +58,8 @@ public class BudgetActivity extends BaseActivity {
         viewModel.getLimitsCopied().observe(this, event -> {
             Integer count = event == null ? null : event.getContentIfNotHandled();
             if (count != null) {
-                Toast.makeText(this, getResources().getQuantityString(
-                        R.plurals.budget_copied, count, count), Toast.LENGTH_SHORT).show();
+                com.expensetracker.ui.Notice.post(this, getResources().getQuantityString(
+                        R.plurals.budget_copied, count, count));
             }
         });
         findViewById(R.id.btn_copy_limits)

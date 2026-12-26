@@ -33,7 +33,7 @@ public class EditProfileActivity extends BaseActivity {
     private ImageView photo;
     private TextView initials;
     private MaterialButton removePhoto;
-    private ProgressBar progress;
+    private View progress;
     private boolean profileLoaded;
 
     private final ActivityResultLauncher<String[]> photoPicker = registerForActivityResult(
@@ -134,8 +134,7 @@ public class EditProfileActivity extends BaseActivity {
 
     private void showBusy(Boolean busy) {
         boolean isBusy = Boolean.TRUE.equals(busy);
-        progress.setVisibility(isBusy ? View.VISIBLE : View.GONE);
-        findViewById(R.id.btn_save_profile).setEnabled(!isBusy);
+        com.expensetracker.ui.LoadingButton.show(findViewById(R.id.btn_save_profile), progress, isBusy);
     }
 
     private void onProfileResult(Event<AuthResult> event) {
@@ -144,7 +143,7 @@ public class EditProfileActivity extends BaseActivity {
             return;
         }
         if (result.isOk()) {
-            Toast.makeText(this, R.string.profile_saved, Toast.LENGTH_SHORT).show();
+            com.expensetracker.ui.Notice.post(this, R.string.profile_saved);
             finish();
         } else {
             Feedback.error(this, R.string.error_save_failed, null);
