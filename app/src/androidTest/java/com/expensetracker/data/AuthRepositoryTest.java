@@ -140,12 +140,4 @@ public class AuthRepositoryTest {
                 AuthResult.Status.INVALID_CREDENTIALS,
                 repository.signIn("a@example.com", "secret123").getStatus());
     }
-
-    @Test
-    public void ensureDemoAccountIsIdempotent() {
-        repository.ensureDemoAccount();
-        repository.ensureDemoAccount();
-
-        assertTrue(repository.signIn("demo@expensetracker.et", "demo12345").isOk());
-    }
 }

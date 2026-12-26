@@ -21,7 +21,6 @@ import androidx.test.espresso.NoMatchingViewException;
 import androidx.test.ext.junit.runners.AndroidJUnit4;
 import androidx.test.platform.app.InstrumentationRegistry;
 
-import com.expensetracker.auth.DemoAccount;
 import com.expensetracker.auth.LoginActivity;
 import com.expensetracker.auth.RegisterActivity;
 import com.google.android.material.textfield.TextInputLayout;
@@ -140,16 +139,6 @@ public class AuthScreensTest {
     // ---- Sign-in ----
 
     @Test
-    public void demoPrefillFillsTheCredentials() {
-        try (ActivityScenario<LoginActivity> ignored = ActivityScenario.launch(LoginActivity.class)) {
-            onView(withId(R.id.btn_demo_fill)).perform(scrollTo(), click());
-
-            onView(withId(R.id.et_email)).check(matches(withText(DemoAccount.EMAIL)));
-            onView(withId(R.id.et_password)).check(matches(withText(DemoAccount.PASSWORD)));
-        }
-    }
-
-    @Test
     public void unknownEmailShowsTheGenericCredentialsError() throws Exception {
         try (ActivityScenario<LoginActivity> ignored = ActivityScenario.launch(LoginActivity.class)) {
             type(R.id.et_email, "nobody@example.com");
@@ -157,16 +146,6 @@ public class AuthScreensTest {
             onView(withId(R.id.btn_sign_in)).perform(scrollTo(), click());
 
             waitUntilDisplayed(allOf(withId(R.id.tv_error), withText(R.string.error_invalid_credentials)));
-        }
-    }
-
-    @Test
-    public void demoAccountSignsInAndOpensTheDashboard() throws Exception {
-        try (ActivityScenario<LoginActivity> ignored = ActivityScenario.launch(LoginActivity.class)) {
-            onView(withId(R.id.btn_demo_fill)).perform(scrollTo(), click());
-            onView(withId(R.id.btn_sign_in)).perform(scrollTo(), click());
-
-            waitUntilDisplayed(withId(R.id.card_hero));
         }
     }
 }

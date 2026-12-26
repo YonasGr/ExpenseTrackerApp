@@ -54,6 +54,8 @@ public class ProfileActivity extends BaseActivity {
         setRow(R.id.row_appearance, R.drawable.ic_extrack_settings, R.string.profile_appearance,
                 this::cycleTheme);
         refreshThemeIndicator();
+        setRow(R.id.row_backup, R.drawable.ic_lock, R.string.backup_title,
+                () -> startActivity(new Intent(this, com.expensetracker.backup.BackupActivity.class)));
         setRow(R.id.row_categories, R.drawable.ic_categories, R.string.categories_title,
                 () -> startActivity(new Intent(this, CategoryActivity.class)));
         setRow(R.id.row_goals, R.drawable.ic_goal, R.string.goals_title,

@@ -74,6 +74,9 @@ public class SmsParserTest {
         assertNull(SmsParser.parse("127", "Your OTP is 123456. Thank you for using telebirr"));
         assertNull(SmsParser.parse("MOM", "Send me ETB 200 for lunch"));
         assertNull(SmsParser.parse(null, null));
+        // A genuine-looking bank message from a personal number is a forgery.
+        assertNull(SmsParser.parse("+251911000000", CASH_IN));
+        assertNull(SmsParser.parse("MOM", CBE_IN));
     }
 
     @Test

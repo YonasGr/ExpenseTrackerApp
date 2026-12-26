@@ -27,7 +27,6 @@ public class LoginActivity extends AppCompatActivity {
     private TextInputEditText etPassword;
     private TextView tvError;
     private Button btnSignIn;
-    private Button btnDemoFill;
     private View progress;
 
     @Override
@@ -43,7 +42,6 @@ public class LoginActivity extends AppCompatActivity {
         etPassword = findViewById(R.id.et_password);
         tvError = findViewById(R.id.tv_error);
         btnSignIn = findViewById(R.id.btn_sign_in);
-        btnDemoFill = findViewById(R.id.btn_demo_fill);
         progress = findViewById(R.id.progress);
 
         viewModel = new ViewModelProvider(this).get(AuthViewModel.class);
@@ -53,10 +51,6 @@ public class LoginActivity extends AppCompatActivity {
         btnSignIn.setOnClickListener(v -> {
             Motion.tapHaptic(v);
             attemptSignIn();
-        });
-        btnDemoFill.setOnClickListener(v -> {
-            Motion.tapHaptic(v);
-            fillDemoAccount();
         });
         Motion.attachTactilePress(btnSignIn);
         findViewById(R.id.tv_register_link).setOnClickListener(
@@ -83,12 +77,6 @@ public class LoginActivity extends AppCompatActivity {
         }
     }
 
-    private void fillDemoAccount() {
-        clearErrors();
-        etEmail.setText(DemoAccount.EMAIL);
-        etPassword.setText(DemoAccount.PASSWORD);
-    }
-
     private void onResult(AuthResult result) {
         if (result == null) {
             return;
@@ -108,7 +96,6 @@ public class LoginActivity extends AppCompatActivity {
 
     private void showBusy(boolean busy) {
         LoadingButton.show(btnSignIn, progress, busy);
-        btnDemoFill.setEnabled(!busy);
     }
 
     private void clearErrors() {

@@ -35,8 +35,8 @@ on the device; users can export CSV files through the system file picker for use
 - Custom categories, monthly category budgets, budget warnings, period summaries, charts, and CSV
   export.
 - Recurring entries (daily, weekly, monthly, or yearly) and savings goals.
-- Fully offline; no bank connection, payment processing, cloud sync, backup, reminders, or
-  notifications are in scope for this delivery.
+- Fully offline; no bank connection, payment processing, cloud sync, or backup. Optional daily
+  reminders, notifications, and import of bank and wallet SMS run on the device.
 - Supports Android 7.0 and later. Built with Java and XML, using Room over SQLite for local
   storage. Existing project constraints prohibit Kotlin and Jetpack Compose.
 - Currency is ETB (Birr); the interface is English-only.

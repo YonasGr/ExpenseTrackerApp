@@ -7,7 +7,6 @@ import androidx.lifecycle.LiveData;
 
 import com.expensetracker.auth.AuthResult;
 import com.expensetracker.auth.AuthValidator;
-import com.expensetracker.auth.DemoAccount;
 import com.expensetracker.auth.PasswordHasher;
 import com.expensetracker.budget.BudgetMath;
 import com.expensetracker.budget.CategoryRules;
@@ -49,6 +48,15 @@ public class Repository {
     // ---- Accounts ----
 
     /** Creates the account and its default categories atomically (FR-1.1, FR-4.1). */
+    /** Gives an existing account the categories added since it was created. */
+    public void addNewDefaultCategories(long userId) {
+        for (Category c : DefaultCategories.forUser(userId)) {
+            if (db.categoryDao().findByName(userId, c.type, c.name) == null) {
+                db.categoryDao().insertCategory(c);
+            }
+        }
+    }
+
     public AuthResult register(String fullName, String email, String password) {
         String normalizedEmail = AuthValidator.normalizeEmail(email);
         if (db.userDao().findByEmail(normalizedEmail) != null) {
@@ -307,11 +315,14 @@ public class Repository {
         }
         Transaction t = new Transaction();
         t.userId = userId;
-        t.categoryId = other.id;
         t.type = type;
         t.amount = sms.amount;
         t.date = when;
         t.note = sms.source + (sms.counterparty != null ? " · " + sms.counterparty : "");
+        // Remember the payee: reuse the category the person last filed them under.
+        Long remembered = sms.counterparty == null ? null
+                : db.transactionDao().lastSmsCategory(userId, type, t.note);
+        t.categoryId = remembered != null ? remembered : other.id;
         t.smsRef = key;
         saveTransaction(t);
         return SMS_ADDED;
@@ -323,6 +334,14 @@ public class Repository {
                 || !category.type.equals(transaction.type)) {
             throw new IllegalArgumentException("Category does not match the transaction");
         }
+    }
+
+    public java.util.List<Transaction> unsortedImports(long userId) {
+        return db.transactionDao().unsortedImports(userId);
+    }
+
+    public java.util.List<Category> reviewChoices(long userId, String type) {
+        return db.categoryDao().listForReview(userId, type);
     }
 
     public void deleteTransaction(Transaction transaction) {
@@ -427,25 +446,5 @@ public class Repository {
             db.budgetDao().copyLimits(userId, month.previous().yearMonth(), month.yearMonth());
             return db.budgetDao().countForMonth(userId, month.yearMonth()) - before;
         });
-    }
-
-    /**
-     * Gives the demo account sample data when it has no transactions at all, so a first run shows
-     * a populated Dashboard, charts and budgets. Deleting everything restores it on next launch.
-     */
-    public void seedDemoDataIfEmpty() {
-        User demo = db.userDao().findByEmail(DemoAccount.EMAIL);
-        if (demo == null || db.transactionDao().countForUser(demo.id) > 0) {
-            return;
-        }
-        Calendar today = new GregorianCalendar();
-        DemoData.seed(db, demo.id, MonthPeriod.current(), today.get(Calendar.DAY_OF_MONTH));
-    }
-
-    /** Creates the demo account on first launch; does nothing if it already exists (FR-1.11). */
-    public void ensureDemoAccount() {
-        if (db.userDao().findByEmail(DemoAccount.EMAIL) == null) {
-            register(DemoAccount.NAME, DemoAccount.EMAIL, DemoAccount.PASSWORD);
-        }
     }
 }

@@ -36,15 +36,6 @@ public class ExpensetrackerApp extends Application {
         repository = new Repository(AppDatabase.getInstance(this));
         planningRepository = new PlanningRepository(AppDatabase.getInstance(this));
         sessionManager = new SessionManager(this);
-
-        ioExecutor.execute(() -> {
-            try {
-                repository.ensureDemoAccount();
-                repository.seedDemoDataIfEmpty();
-            } catch (RuntimeException e) {
-                Log.w(TAG, "Could not prepare the demo account", e);
-            }
-        });
     }
 
     @Override

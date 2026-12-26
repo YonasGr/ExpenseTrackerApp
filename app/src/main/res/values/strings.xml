@@ -37,7 +37,6 @@
     <!-- Login -->
     <string name="login_title">Sign in</string>
     <string name="action_sign_in">Sign in</string>
-    <string name="action_demo_fill">Fill demo credentials</string>
     <string name="auth_local_account_hint">Your account and records stay on this device.</string>
     <string name="login_register_link">No account yet? Register</string>
 
@@ -335,4 +334,22 @@
     <string name="insight_in">In</string>
     <string name="insight_out">Out</string>
     <string name="insight_other">Other</string>
+    <string name="review_title">Needs a category</string>
+    <string name="review_empty">All imports are sorted.</string>
+    <string name="review_keep">Keep as Other</string>
+    <string name="review_banner">Imports to sort: %1$d</string>
+    <string name="review_action">Review</string>
+    <string name="backup_title">Backup and restore</string>
+    <string name="backup_about">Save your entries, categories, budgets, repeats and goals to a file. The file is not encrypted, so keep it somewhere private.</string>
+    <string name="backup_save">Save backup</string>
+    <string name="backup_restore">Restore backup</string>
+    <string name="backup_replace">Restoring replaces everything recorded in this account.</string>
+    <string name="backup_saved">Saved to Download/ExTrack.</string>
+    <string name="backup_restored">Backup restored.</string>
+    <string name="backup_save_failed">The backup could not be saved. Check free space and try again.</string>
+    <string name="backup_restore_failed">That file could not be restored. Nothing was changed.</string>
+    <string name="backup_list_about">Choose a backup. After reinstalling, use Choose a file and open Download/ExTrack.</string>
+    <string name="backup_other_file">Choose a file</string>
+    <string name="backup_none">No backups listed</string>
+    <string name="backup_no_permission">Storage permission is needed for backups.</string>
 </resources>

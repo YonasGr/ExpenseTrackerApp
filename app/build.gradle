@@ -2,7 +2,22 @@ plugins {
     id 'com.android.application'
 }
 
+// Signing secrets stay in the git-ignored keystore.properties.
+def keys = new Properties()
+def keysFile = rootProject.file('keystore.properties')
+if (keysFile.exists()) keysFile.withInputStream { keys.load(it) }
+
 android {
+    signingConfigs {
+        if (keysFile.exists()) {
+            release {
+                storeFile rootProject.file(keys.storeFile)
+                storePassword keys.storePassword
+                keyAlias keys.keyAlias
+                keyPassword keys.keyPassword
+            }
+        }
+    }
     namespace 'com.expensetracker'
     compileSdk 36
 
@@ -25,7 +40,9 @@ android {
 
     buildTypes {
         release {
-            minifyEnabled false
+            minifyEnabled true
+            shrinkResources true
+            if (keysFile.exists()) signingConfig signingConfigs.release
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
         }
     }
@@ -37,6 +54,7 @@ android {
 
     buildFeatures {
         viewBinding true
+        buildConfig true
     }
 
     sourceSets {

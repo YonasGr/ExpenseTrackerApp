@@ -89,7 +89,8 @@ public final class SmsParser {
 
     @Nullable
     public static Parsed parse(@Nullable String sender, @Nullable String body) {
-        if (body == null) {
+        // Wording alone is easy to fake, so only known bank and wallet senders are trusted.
+        if (body == null || SmsSenders.nameFor(sender) == null) {
             return null;
         }
         String text = body.replaceAll("\\s+", " ").trim();

@@ -287,4 +287,37 @@ public class DashboardActivity extends BaseActivity {
     private void set(int id, CharSequence text) {
         ((TextView) findViewById(id)).setText(text);
     }
+
+    @Override
+    protected void onResume() {
+        super.onResume();
+        offerReview();
+    }
+
+    /** Points at imported entries that still need a category. */
+    private void offerReview() {
+        com.expensetracker.ExpensetrackerApp app = com.expensetracker.ExpensetrackerApp.from(this);
+        if (!app.getSessionManager().isSignedIn()) {
+            return;
+        }
+        long userId = app.getSessionManager().getUserId();
+        app.getIoExecutor().execute(() -> {
+            // Once per account, so a category the person later deletes stays deleted.
+            android.content.SharedPreferences seen = getSharedPreferences("categories", MODE_PRIVATE);
+            if (!seen.getBoolean("v2_" + userId, false)) {
+                app.getRepository().addNewDefaultCategories(userId);
+                seen.edit().putBoolean("v2_" + userId, true).apply();
+            }
+            int count = com.expensetracker.sms.ReviewActivity.pending(app, userId).size();
+            runOnUiThread(() -> {
+                if (count > 0 && !isDestroyed()) {
+                    com.google.android.material.snackbar.Snackbar.make(findViewById(android.R.id.content),
+                            getString(R.string.review_banner, count), 8000)
+                            .setAction(R.string.review_action, v -> startActivity(new android.content.Intent(
+                                    this, com.expensetracker.sms.ReviewActivity.class)))
+                            .show();
+                }
+            });
+        });
+    }
 }

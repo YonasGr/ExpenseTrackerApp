@@ -150,6 +150,10 @@
                     android:id="@+id/row_appearance"
                     layout="@layout/view_profile_row"
                     android:tag="appearance" />
+
+                <include
+                    android:id="@+id/row_backup"
+                    layout="@layout/view_profile_row" />
             </LinearLayout>
 
             <TextView

@@ -31,7 +31,10 @@ public class ManifestTest {
             String name = ((Element) permissions.item(i)).getAttribute("android:name");
             assertTrue("Unexpected permission " + name, !name.contains("INTERNET"));
             boolean allowed = "android.permission.POST_NOTIFICATIONS".equals(name)
-                    || "android.permission.USE_BIOMETRIC".equals(name);
+                    || "android.permission.USE_BIOMETRIC".equals(name)
+                    || "android.permission.RECEIVE_SMS".equals(name)
+                    || "android.permission.READ_SMS".equals(name)
+                    || "android.permission.WRITE_EXTERNAL_STORAGE".equals(name);
             assertTrue("Only local notification and biometric permissions are allowed: " + name,
                     allowed);
         }

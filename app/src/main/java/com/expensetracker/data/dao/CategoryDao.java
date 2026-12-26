@@ -25,6 +25,10 @@ public interface CategoryDao {
     @Query("SELECT * FROM categories WHERE id = :id")
     Category findById(long id);
 
+    @Query("SELECT * FROM categories WHERE userId = :userId AND type = :type AND name != 'Other' "
+            + "ORDER BY name COLLATE NOCASE")
+    List<Category> listForReview(long userId, String type);
+
     @Query("SELECT * FROM categories WHERE userId = :userId AND type = :type "
             + "ORDER BY isDefault DESC, name COLLATE NOCASE")
     LiveData<List<Category>> observeByType(long userId, String type);

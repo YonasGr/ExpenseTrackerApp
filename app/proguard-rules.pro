@@ -1,1 +1,1 @@
-# Release shrinking is disabled for this delivery; add keep rules here if minifyEnabled is turned on.
+# Release shrinking is on. Add keep rules here if a release build fails where debug works.
