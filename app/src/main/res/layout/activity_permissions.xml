@@ -1,0 +1,14 @@
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto" android:layout_width="match_parent" android:layout_height="match_parent" android:fitsSystemWindows="true">
+<LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:padding="@dimen/space_2xl">
+<ImageView android:layout_width="120dp" android:layout_height="120dp" android:layout_gravity="center_horizontal" android:importantForAccessibility="no" android:src="@drawable/art_shield"/>
+<TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="@dimen/space_lg" android:fontFamily="@font/shrikhand" android:gravity="center" android:text="@string/perm_title" android:textColor="?attr/colorPrimary" android:textSize="28sp"/>
+<TextView   android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="@dimen/space_2xl" android:text="@string/perm_sms" android:textSize="16sp"/>
+<TextView   android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="@dimen/space_lg" android:text="@string/perm_notify" android:textSize="16sp"/>
+<TextView android:id="@+id/tv_perm_storage"  android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="@dimen/space_lg" android:text="@string/perm_storage" android:textSize="16sp"/>
+<FrameLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="@dimen/space_3xl">
+<com.google.android.material.button.MaterialButton android:id="@+id/btn_allow" style="@style/Widget.ExpenseTracker.Button" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/perm_allow"/>
+<com.google.android.material.loadingindicator.LoadingIndicator android:id="@+id/progress" style="@style/Widget.Material3.LoadingIndicator.Contained" android:layout_width="56dp" android:layout_height="56dp" android:layout_gravity="center" android:contentDescription="@string/loading" android:visibility="gone" app:containerColor="?attr/colorPrimary" app:containerHeight="56dp" app:containerWidth="56dp" app:indicatorColor="?attr/colorOnPrimary"/>
+</FrameLayout>
+<com.google.android.material.button.MaterialButton android:id="@+id/btn_later" style="@style/Widget.ExpenseTracker.Button.Secondary" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="@dimen/space_md" android:text="@string/perm_later"/>
+</LinearLayout>
+</ScrollView>

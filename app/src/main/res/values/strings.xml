@@ -364,4 +364,11 @@
     <string name="auth_benefit_sms">telebirr and CBE texts can add themselves to your records.</string>
     <string name="auth_benefit_budget">See what is left to spend before you spend it.</string>
     <string name="auth_benefit_goal">Save for what matters, one goal at a time.</string>
+    <string name="plan_ready">Your plan is ready. Sign in to see it.</string>
+    <string name="perm_title">Let ExTrack do the typing</string>
+    <string name="perm_sms">Bank messages: telebirr and CBE texts become entries, including the last 12 months. They are read on this phone and never uploaded.</string>
+    <string name="perm_notify">Notifications: reminders that help you keep your records up to date.</string>
+    <string name="perm_storage">Files: needed on this phone to save your backups.</string>
+    <string name="perm_allow">Allow and continue</string>
+    <string name="perm_later">Not now</string>
 </resources>

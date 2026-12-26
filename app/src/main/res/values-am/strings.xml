@@ -35,4 +35,11 @@
     <string name="auth_benefit_sms">የ telebirr እና CBE መልዕክቶች ራሳቸው ሊመዘገቡ ይችላሉ።</string>
     <string name="auth_benefit_budget">ከማውጣትዎ በፊት የቀረዎትን ይመልከቱ።</string>
     <string name="auth_benefit_goal">ለሚፈልጉት ነገር ደረጃ በደረጃ ይቆጥቡ።</string>
+    <string name="plan_ready">ዕቅድዎ ተዘጋጅቷል። ለማየት ይግቡ።</string>
+    <string name="perm_title">ExTrack ይመዝግብልዎ</string>
+    <string name="perm_sms">የባንክ መልዕክቶች፦ የ telebirr እና CBE መልዕክቶች (ያለፉትን 12 ወራት ጨምሮ) ይመዘገባሉ። በስልክዎ ላይ ብቻ ይነበባሉ፤ አይሰቀሉም።</string>
+    <string name="perm_notify">ማሳወቂያዎች፦ መዝገብዎን ወቅታዊ ለማድረግ የሚያግዙ ማስታወሻዎች።</string>
+    <string name="perm_storage">ፋይሎች፦ መጠባበቂያ ለማስቀመጥ ያስፈልጋል።</string>
+    <string name="perm_allow">ፍቀድ እና ቀጥል</string>
+    <string name="perm_later">አሁን አይደለም</string>
 </resources>

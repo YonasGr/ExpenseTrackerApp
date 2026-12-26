@@ -47,6 +47,61 @@ public final class SetupPrefs {
         return prefs.getString(key(userId, "goal"), SetupPlan.GOAL_BUDGET);
     }
 
+    /** Holds setup answers given before there is an account. */
+    public void savePending(android.content.Intent plan) {
+        java.util.ArrayList<String> areas =
+                plan.getStringArrayListExtra(BuildingPlanActivity.EXTRA_AREAS);
+        prefs.edit()
+                .putString("p_goal", plan.getStringExtra(BuildingPlanActivity.EXTRA_GOAL))
+                .putString("p_pay", plan.getStringExtra(BuildingPlanActivity.EXTRA_PAY))
+                .putFloat("p_income",
+                        (float) plan.getDoubleExtra(BuildingPlanActivity.EXTRA_INCOME, 0))
+                .putFloat("p_savings",
+                        (float) plan.getDoubleExtra(BuildingPlanActivity.EXTRA_SAVINGS, 0))
+                .putString("p_name", plan.getStringExtra(BuildingPlanActivity.EXTRA_SAVINGS_NAME))
+                .putString("p_areas", areas == null ? "" : android.text.TextUtils.join("\n", areas))
+                .apply();
+    }
+
+    public boolean hasPending() {
+        return prefs.contains("p_goal");
+    }
+
+    public void clearPending() {
+        prefs.edit().remove("p_goal").remove("p_pay").remove("p_income")
+                .remove("p_savings").remove("p_name").remove("p_areas").apply();
+    }
+
+    /** The plan screen for the held answers, or null. Each set of answers is used once. */
+    public android.content.Intent takePending(Context context) {
+        if (!hasPending()) {
+            return null;
+        }
+        java.util.ArrayList<String> areas = new java.util.ArrayList<>();
+        for (String area : prefs.getString("p_areas", "").split("\n")) {
+            if (!area.isEmpty()) {
+                areas.add(area);
+            }
+        }
+        android.content.Intent plan = new android.content.Intent(context, BuildingPlanActivity.class)
+                .putExtra(BuildingPlanActivity.EXTRA_GOAL, prefs.getString("p_goal", null))
+                .putExtra(BuildingPlanActivity.EXTRA_PAY, prefs.getString("p_pay", null))
+                .putExtra(BuildingPlanActivity.EXTRA_INCOME, (double) prefs.getFloat("p_income", 0))
+                .putExtra(BuildingPlanActivity.EXTRA_SAVINGS, (double) prefs.getFloat("p_savings", 0))
+                .putExtra(BuildingPlanActivity.EXTRA_SAVINGS_NAME, prefs.getString("p_name", null))
+                .putStringArrayListExtra(BuildingPlanActivity.EXTRA_AREAS, areas);
+        clearPending();
+        return plan;
+    }
+
+    public boolean werePermissionsAsked() {
+        return prefs.getBoolean("perms_asked", false);
+    }
+
+    public void markPermissionsAsked() {
+        prefs.edit().putBoolean("perms_asked", true).apply();
+    }
+
     private static String key(long userId, String name) {
         return "user_" + userId + "_" + name;
     }

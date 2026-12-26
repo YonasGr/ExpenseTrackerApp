@@ -35,4 +35,11 @@
     <string name="auth_benefit_sms">Ergaan telebirr fi CBE ofumaan galmaa\'uu danda\'a.</string>
     <string name="auth_benefit_budget">Osoo hin baasin dura hammam akka hafe ilaali.</string>
     <string name="auth_benefit_goal">Waan barbaaddu galmaan gahuuf suuta suutaan qusadhu.</string>
+    <string name="plan_ready">Karoorri keessan qophaa\'eera. Ilaaluuf seenaa.</string>
+    <string name="perm_title">ExTrack isiniif haa galmeessu</string>
+    <string name="perm_sms">Ergaa baankii: ergaan telebirr fi CBE (ji\'oota 12 darban dabalatee) ni galmaa\'a. Bilbila kana irratti qofa dubbifama; gonkumaa hin ergamu.</string>
+    <string name="perm_notify">Beeksisa: galmee keessan yeroo wajjin akka deemuuf isin yaadachiisa.</string>
+    <string name="perm_storage">Faayilii: kuusaa olkaa\'uuf barbaachisa.</string>
+    <string name="perm_allow">Hayyami, itti fufi</string>
+    <string name="perm_later">Amma miti</string>
 </resources>

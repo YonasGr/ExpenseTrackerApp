@@ -1,6 +1,7 @@
 package com.expensetracker.auth;
 
 import android.os.Bundle;
+import com.expensetracker.onboarding.SetupPrefs;
 import com.google.android.material.button.MaterialButton;
 import com.expensetracker.ui.Motion;
 import android.view.animation.OvershootInterpolator;
@@ -55,6 +56,9 @@ public class LoginActivity extends BaseActivity {
         error = findViewById(R.id.tv_error);
         button.setOnClickListener(v -> start());
         showGoogleMark();
+        if (new SetupPrefs(this).hasPending()) {
+            findViewById(R.id.tv_plan_ready).setVisibility(View.VISIBLE);
+        }
         if (Motion.enabled()) {
             playEntrance();
         }
@@ -222,17 +226,26 @@ public class LoginActivity extends BaseActivity {
                 AppPinLockState.unlock();
                 boolean isNew = created;
                 runOnUiThread(() -> LoadingButton.finish(this, button, progress, () -> {
-                    if (isNew) {
-                        Navigator.openSetup(this);
-                    } else {
-                        Navigator.openDashboard(this);
+                    SetupPrefs setup = new SetupPrefs(this);
+                    if (!isNew) {
+                        setup.clearPending(); // never overwrite an existing person's budgets
+                    } else if (!setup.hasPending()) {
+                        setup.markSetupDone(userIdNow());
                     }
+                    startActivity(new android.content.Intent(
+                            this, com.expensetracker.onboarding.PermissionsActivity.class)
+                            .addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK
+                                    | android.content.Intent.FLAG_ACTIVITY_CLEAR_TASK));
                 }));
             } catch (Exception e) {
                 Log.w("LoginActivity", "Could not finish sign-in", e);
                 runOnUiThread(() -> fail(R.string.google_failed));
             }
         });
+    }
+
+    private long userIdNow() {
+        return ExpensetrackerApp.from(this).getSessionManager().getUserId();
     }
 
     private void fail(int message) {

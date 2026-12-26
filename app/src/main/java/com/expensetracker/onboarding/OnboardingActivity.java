@@ -211,7 +211,7 @@ public class OnboardingActivity extends AppCompatActivity {
 
     private void finishWelcome() {
         new SetupPrefs(this).markWelcomeSeen();
-        Navigator.openLogin(this);
+        Navigator.openSetup(this);
     }
 
     private static final class ParallaxPageTransformer implements ViewPager2.PageTransformer {

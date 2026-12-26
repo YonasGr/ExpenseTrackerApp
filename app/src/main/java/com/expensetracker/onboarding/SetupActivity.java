@@ -80,7 +80,9 @@ public class SetupActivity extends AppCompatActivity {
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         EdgeToEdgeHelper.enable(this);
-        if (!ExpensetrackerApp.from(this).getSessionManager().isSignedIn()) {
+        // Before sign-in the answers are only held; from Profile an account is required.
+        if (getIntent().getBooleanExtra(EXTRA_FROM_PROFILE, false)
+                && !ExpensetrackerApp.from(this).getSessionManager().isSignedIn()) {
             Navigator.openLogin(this);
             return;
         }
@@ -327,6 +329,11 @@ public class SetupActivity extends AppCompatActivity {
     }
 
     private void skip() {
+        if (!ExpensetrackerApp.from(this).getSessionManager().isSignedIn()) {
+            new SetupPrefs(this).clearPending();
+            Navigator.openLogin(this);
+            return;
+        }
         new SetupPrefs(this).markSetupDone(ExpensetrackerApp.from(this).getSessionManager().getUserId());
         if (fromProfile) {
             finish();
@@ -344,6 +351,11 @@ public class SetupActivity extends AppCompatActivity {
                 .putExtra(BuildingPlanActivity.EXTRA_SAVINGS_NAME, text(etSavingsName))
                 .putStringArrayListExtra(BuildingPlanActivity.EXTRA_AREAS, new ArrayList<>(areas))
                 .putExtra(EXTRA_FROM_PROFILE, fromProfile);
+        if (!ExpensetrackerApp.from(this).getSessionManager().isSignedIn()) {
+            new SetupPrefs(this).savePending(intent);
+            startActivity(new Intent(this, com.expensetracker.auth.LoginActivity.class));
+            return;
+        }
         startActivity(intent);
         if (fromProfile) {
             finish();
