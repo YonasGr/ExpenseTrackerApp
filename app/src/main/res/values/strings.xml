@@ -360,4 +360,8 @@
     <string name="google_privacy">Your expense records stay on this phone.</string>
     <string name="google_failed">Google sign-in did not work. Check your connection and try again.</string>
     <string name="google_not_configured">Google sign-in is not set up in this build.</string>
+    <string name="auth_headline">Know where your Birr goes</string>
+    <string name="auth_benefit_sms">telebirr and CBE texts can add themselves to your records.</string>
+    <string name="auth_benefit_budget">See what is left to spend before you spend it.</string>
+    <string name="auth_benefit_goal">Save for what matters, one goal at a time.</string>
 </resources>

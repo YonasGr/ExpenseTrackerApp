@@ -31,4 +31,8 @@
     <string name="google_continue">Google\'n itti fufi</string>
     <string name="google_privacy">Galmeen baasii keessanii bilbila kana irra tura.</string>
     <string name="google_failed">Google\'n seenuun hin milkoofne. Walqunnamtii keessan mirkaneessaa.</string>
+    <string name="auth_headline">Birriin kee eessa akka deemu beeki</string>
+    <string name="auth_benefit_sms">Ergaan telebirr fi CBE ofumaan galmaa\'uu danda\'a.</string>
+    <string name="auth_benefit_budget">Osoo hin baasin dura hammam akka hafe ilaali.</string>
+    <string name="auth_benefit_goal">Waan barbaaddu galmaan gahuuf suuta suutaan qusadhu.</string>
 </resources>

@@ -31,4 +31,8 @@
     <string name="google_continue">በ Google ይቀጥሉ</string>
     <string name="google_privacy">የወጪ መዝገቦችዎ በዚህ ስልክ ላይ ይቀራሉ።</string>
     <string name="google_failed">በ Google መግባት አልተሳካም። ግንኙነትዎን ያረጋግጡ።</string>
+    <string name="auth_headline">ብርዎ የት እንደሚሄድ ይወቁ</string>
+    <string name="auth_benefit_sms">የ telebirr እና CBE መልዕክቶች ራሳቸው ሊመዘገቡ ይችላሉ።</string>
+    <string name="auth_benefit_budget">ከማውጣትዎ በፊት የቀረዎትን ይመልከቱ።</string>
+    <string name="auth_benefit_goal">ለሚፈልጉት ነገር ደረጃ በደረጃ ይቆጥቡ።</string>
 </resources>
