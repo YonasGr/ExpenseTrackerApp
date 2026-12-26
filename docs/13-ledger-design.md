@@ -44,3 +44,9 @@ None of this has been tested with users of this app.
 
 Profile and settings screens only lost their card styling; their structure is unchanged, as is the
 transaction action sheet. Goals and repeating entries are still two screens.
+
+## Rules for every new screen
+
+- Build the layout in XML, with the shared toolbar, text styles and spacing dimensions.
+- Any button that starts background work uses `LoadingButton` with a contained `LoadingIndicator`.
+- Put all visible text in `strings.xml`, then add it to `values-am` and `values-om`.

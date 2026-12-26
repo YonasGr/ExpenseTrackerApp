@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<LinearLayout xmlns:app="http://schemas.android.com/apk/res-auto" xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:orientation="vertical">
@@ -48,13 +48,10 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content" />
 
-            <com.google.android.material.button.MaterialButton
-                android:id="@+id/btn_sms_import"
-                style="@style/Widget.ExpenseTracker.Button"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="16dp"
-                android:text="@string/sms_sync_import" />
+            <FrameLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="@dimen/space_lg">
+<com.google.android.material.button.MaterialButton android:id="@+id/btn_sms_import" style="@style/Widget.ExpenseTracker.Button" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/sms_sync_import"/>
+<com.google.android.material.loadingindicator.LoadingIndicator android:id="@+id/progress_sms" style="@style/Widget.Material3.LoadingIndicator.Contained" android:layout_width="56dp" android:layout_height="56dp" android:layout_gravity="center" android:contentDescription="@string/loading" android:visibility="gone" app:containerColor="?attr/colorPrimary" app:containerHeight="56dp" app:containerWidth="56dp" app:indicatorColor="?attr/colorOnPrimary"/>
+</FrameLayout>
 
             <TextView
                 style="@style/Widget.ExpenseTracker.SummaryLabel"

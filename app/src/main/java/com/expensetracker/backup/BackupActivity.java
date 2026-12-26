@@ -2,7 +2,7 @@ package com.expensetracker.backup;
 
 import android.net.Uri;
 import android.os.Bundle;
-import android.widget.LinearLayout;
+import android.view.View;
 import android.widget.TextView;
 import android.widget.Toast;
 
@@ -13,8 +13,6 @@ import com.expensetracker.ExpensetrackerApp;
 import com.expensetracker.R;
 import com.expensetracker.data.AppDatabase;
 import com.expensetracker.ui.BaseActivity;
-import com.google.android.material.appbar.MaterialToolbar;
-import com.google.android.material.button.MaterialButton;
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 
 import java.io.ByteArrayOutputStream;
@@ -50,48 +48,22 @@ public final class BackupActivity extends BaseActivity {
         if (!requireSession()) {
             return;
         }
-        LinearLayout root = new LinearLayout(this);
-        root.setOrientation(LinearLayout.VERTICAL);
-        MaterialToolbar toolbar = new MaterialToolbar(this);
-        toolbar.setId(R.id.toolbar);
-        root.addView(toolbar);
-        LinearLayout body = new LinearLayout(this);
-        body.setOrientation(LinearLayout.VERTICAL);
-        int pad = getResources().getDimensionPixelSize(R.dimen.screen_padding);
-        body.setPadding(pad, pad, pad, pad);
+        setContentView(R.layout.activity_backup);
         boolean listing = getIntent().getBooleanExtra(EXTRA_LIST, false);
-        android.widget.ScrollView scroll = new android.widget.ScrollView(this);
-        scroll.addView(body);
-        root.addView(scroll);
-        setContentView(root);
         setUpToolbar(listing ? R.string.backup_restore : R.string.backup_title, true);
-        TextView about = new TextView(this);
-        about.setText(listing ? R.string.backup_list_about : R.string.backup_about);
-        body.addView(about);
+        ((TextView) findViewById(R.id.tv_about)).setText(
+                listing ? R.string.backup_list_about : R.string.backup_about);
+        View restore = findViewById(R.id.btn_restore);
         if (listing) {
-            withStorage(() -> showBackups(body));
+            ((View) findViewById(R.id.btn_save).getParent()).setVisibility(View.GONE);
+            withStorage(this::showBackups);
         } else {
-            addButton(body, getString(R.string.backup_save),
-                    () -> withStorage(() -> run(null, true)));
-            addButton(body, getString(R.string.backup_restore), () -> startActivity(
+            findViewById(R.id.btn_save).setOnClickListener(
+                    v -> withStorage(() -> run(null, true)));
+            restore.setOnClickListener(v -> startActivity(
                     new android.content.Intent(this, BackupActivity.class)
                             .putExtra(EXTRA_LIST, true)));
         }
-    }
-
-    private MaterialButton addButton(LinearLayout body, String label, Runnable action) {
-        MaterialButton button = new MaterialButton(this);
-        button.setText(label);
-        button.setOnClickListener(v -> action.run());
-        body.addView(button, spaced());
-        return button;
-    }
-
-    private LinearLayout.LayoutParams spaced() {
-        LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(
-                LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
-        params.topMargin = getResources().getDimensionPixelSize(R.dimen.space_lg);
-        return params;
     }
 
     /** Android 9 and older need permission to use the Download folder. */
@@ -107,7 +79,7 @@ public final class BackupActivity extends BaseActivity {
     }
 
     /** A drop-down of earlier backups, with one Restore button under it. */
-    private void showBackups(LinearLayout body) {
+    private void showBackups() {
         ExpensetrackerApp app = ExpensetrackerApp.from(this);
         app.getIoExecutor().execute(() -> {
             java.util.List<BackupFiles.Entry> entries = BackupFiles.list(app);
@@ -119,13 +91,13 @@ public final class BackupActivity extends BaseActivity {
                 }
                 // Backups made before a reinstall can only be reached through the file picker.
                 labels.add(getString(R.string.backup_other_file));
-                android.widget.Spinner choices = new android.widget.Spinner(this);
+                android.widget.Spinner choices = findViewById(R.id.spinner_backups);
                 android.widget.ArrayAdapter<String> adapter = new android.widget.ArrayAdapter<>(
                         this, R.layout.item_spinner, labels);
                 adapter.setDropDownViewResource(R.layout.item_spinner_dropdown);
                 choices.setAdapter(adapter);
-                body.addView(choices, spaced());
-                addButton(body, getString(R.string.backup_restore), () -> {
+                choices.setVisibility(View.VISIBLE);
+                findViewById(R.id.btn_restore).setOnClickListener(v -> {
                     int position = choices.getSelectedItemPosition();
                     if (position == 0) {
                         Toast.makeText(this, R.string.backup_choose, Toast.LENGTH_SHORT).show();
@@ -150,6 +122,9 @@ public final class BackupActivity extends BaseActivity {
     private void run(Uri uri, boolean saving) {
         ExpensetrackerApp app = ExpensetrackerApp.from(this);
         long userId = app.getSessionManager().getUserId();
+        View button = findViewById(saving ? R.id.btn_save : R.id.btn_restore);
+        View progress = findViewById(saving ? R.id.progress_save : R.id.progress_restore);
+        com.expensetracker.ui.LoadingButton.show(button, progress, true);
         app.getIoExecutor().execute(() -> {
             int message;
             try {
@@ -174,7 +149,10 @@ public final class BackupActivity extends BaseActivity {
                 message = saving ? R.string.backup_save_failed : R.string.backup_restore_failed;
             }
             int shown = message;
-            runOnUiThread(() -> Toast.makeText(app, shown, Toast.LENGTH_LONG).show());
+            runOnUiThread(() -> {
+                com.expensetracker.ui.LoadingButton.show(button, progress, false);
+                Toast.makeText(this, shown, Toast.LENGTH_LONG).show();
+            });
         });
     }
 }

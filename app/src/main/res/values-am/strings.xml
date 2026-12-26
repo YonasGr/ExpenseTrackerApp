@@ -1,0 +1,31 @@
+<resources>
+    <string name="label_email">ኢሜይል</string>
+    <string name="label_password">የይለፍ ቃል</string>
+    <string name="action_sign_in">ግባ</string>
+    <string name="action_save">አስቀምጥ</string>
+    <string name="action_cancel">ይቅር</string>
+    <string name="action_delete">ሰርዝ</string>
+    <string name="nav_dashboard">መነሻ</string>
+    <string name="nav_transactions">እንቅስቃሴ</string>
+    <string name="nav_budget">በጀት</string>
+    <string name="nav_reports">ሪፖርት</string>
+    <string name="profile_title">መገለጫ</string>
+    <string name="profile_language">ቋንቋ</string>
+    <string name="profile_notifications">ማሳወቂያዎች</string>
+    <string name="profile_sms_sync">የባንክ መልዕክት ማመሳሰል</string>
+    <string name="categories_title">ምድቦች</string>
+    <string name="goals_title">ግቦች</string>
+    <string name="loading">በመጫን ላይ</string>
+    <string name="pin_start">በፒን ጀምር</string>
+    <string name="pin_start_info">ኢሜይልና የይለፍ ቃል አያስፈልግም። የተረሳ ፒን ዳግም ማስጀመር አይቻልም፤ ቀድመው መጠባበቂያ ያስቀምጡ።</string>
+    <string name="backup_title">መጠባበቂያ እና መመለሻ</string>
+    <string name="backup_save">መጠባበቂያ አስቀምጥ</string>
+    <string name="backup_restore">መጠባበቂያ መልስ</string>
+    <string name="backup_choose">መጠባበቂያ ምረጥ</string>
+    <string name="backup_other_file">ሌላ ፋይል…</string>
+    <string name="backup_replace">መመለስ በዚህ መለያ የተመዘገበውን ሁሉ ይተካል።</string>
+    <string name="backup_saved">በ Download/ExTrack ተቀምጧል።</string>
+    <string name="backup_restored">መጠባበቂያው ተመልሷል።</string>
+    <string name="backup_save_failed">መጠባበቂያውን ማስቀመጥ አልተቻለም።</string>
+    <string name="backup_restore_failed">ፋይሉን መመለስ አልተቻለም። ምንም አልተለወጠም።</string>
+</resources>

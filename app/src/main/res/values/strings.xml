@@ -354,4 +354,6 @@
     <string name="backup_choose">Choose backup</string>
     <string name="pin_start">Start with a PIN</string>
     <string name="pin_no_reset">This PIN cannot be reset. Reinstall the app, then restore a backup.</string>
+    <string name="profile_language">Language</string>
+    <string name="pin_start_info">No email or password needed. A forgotten PIN cannot be reset, so save a backup early.</string>
 </resources>

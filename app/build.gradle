@@ -38,6 +38,11 @@ android {
         }
     }
 
+    lint {
+        // Amharic and Afaan Oromo are partial; anything missing shows in English.
+        disable 'MissingTranslation'
+    }
+
     buildTypes {
         release {
             minifyEnabled true

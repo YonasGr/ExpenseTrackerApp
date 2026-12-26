@@ -87,14 +87,14 @@ public class SmsSyncActivity extends BaseActivity {
     private void importPast() {
         ExpensetrackerApp app = (ExpensetrackerApp) getApplication();
         long userId = app.getSessionManager().getUserId();
-        importButton.setEnabled(false);
+        com.expensetracker.ui.LoadingButton.show(importButton, findViewById(R.id.progress_sms), true);
         app.getIoExecutor().execute(() -> {
             SmsImporter.Report counts = SmsImporter.importPast(getApplicationContext(), app.getRepository(), userId);
             runOnUiThread(() -> {
                 if (isDestroyed()) {
                     return;
                 }
-                importButton.setEnabled(true);
+                com.expensetracker.ui.LoadingButton.show(importButton, findViewById(R.id.progress_sms), false);
                 refresh();
                 Snackbar.make(toggle, SmsImporter.summary(this, counts),
                         Snackbar.LENGTH_LONG).show();

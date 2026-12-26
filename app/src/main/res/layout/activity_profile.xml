@@ -152,6 +152,10 @@
                     android:tag="appearance" />
 
                 <include
+                    android:id="@+id/row_language"
+                    layout="@layout/view_profile_row" />
+
+                <include
                     android:id="@+id/row_backup"
                     layout="@layout/view_profile_row" />
             </LinearLayout>

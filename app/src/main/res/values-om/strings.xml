@@ -1,0 +1,31 @@
+<resources>
+    <string name="label_email">Imeelii</string>
+    <string name="label_password">Jecha icciitii</string>
+    <string name="action_sign_in">Seeni</string>
+    <string name="action_save">Olkaa\'i</string>
+    <string name="action_cancel">Dhiisi</string>
+    <string name="action_delete">Haqi</string>
+    <string name="nav_dashboard">Jalqaba</string>
+    <string name="nav_transactions">Sochii</string>
+    <string name="nav_budget">Baajata</string>
+    <string name="nav_reports">Gabaasa</string>
+    <string name="profile_title">Piroofaayilii</string>
+    <string name="profile_language">Afaan</string>
+    <string name="profile_notifications">Beeksisa</string>
+    <string name="profile_sms_sync">Walsimsiisa ergaa baankii</string>
+    <string name="categories_title">Ramaddiiwwan</string>
+    <string name="goals_title">Galmawwan</string>
+    <string name="loading">Fe\'aa jira</string>
+    <string name="pin_start">PIN\'n jalqabi</string>
+    <string name="pin_start_info">Imeeliin fi jechi icciitii hin barbaachisu. PIN irraanfatame haaromsuun hin danda\'amu; dursaa kuusaa olkaa\'aa.</string>
+    <string name="backup_title">Kuusaa fi deebisuu</string>
+    <string name="backup_save">Kuusaa olkaa\'i</string>
+    <string name="backup_restore">Kuusaa deebisi</string>
+    <string name="backup_choose">Kuusaa filadhu</string>
+    <string name="backup_other_file">Faayilii biraa…</string>
+    <string name="backup_replace">Deebisuun waan herrega kana irratti galmaa\'e hunda bakka buusa.</string>
+    <string name="backup_saved">Download/ExTrack keessatti olkaa\'ameera.</string>
+    <string name="backup_restored">Kuusaan deebi\'eera.</string>
+    <string name="backup_save_failed">Kuusaa olkaa\'uun hin danda\'amne.</string>
+    <string name="backup_restore_failed">Faayilichi deebi\'uu hin dandeenye. Wanti jijjiirame hin jiru.</string>
+</resources>

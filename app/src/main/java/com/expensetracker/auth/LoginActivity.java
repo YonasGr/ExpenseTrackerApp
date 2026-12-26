@@ -54,7 +54,7 @@ public class LoginActivity extends AppCompatActivity {
         });
         Motion.attachTactilePress(btnSignIn);
         findViewById(R.id.btn_pin_start).setOnClickListener(v -> {
-            v.setEnabled(false);
+            com.expensetracker.ui.LoadingButton.show(v, findViewById(R.id.progress_pin), true);
             startWithPin();
         });
         findViewById(R.id.tv_register_link).setOnClickListener(
@@ -71,7 +71,8 @@ public class LoginActivity extends AppCompatActivity {
             runOnUiThread(() -> {
                 if (!result.isOk()) {
                     onResult(result);
-                    findViewById(R.id.btn_pin_start).setEnabled(true);
+                    com.expensetracker.ui.LoadingButton.show(findViewById(R.id.btn_pin_start),
+                            findViewById(R.id.progress_pin), false);
                     return;
                 }
                 app.getSessionManager().signIn(result.getUserId());

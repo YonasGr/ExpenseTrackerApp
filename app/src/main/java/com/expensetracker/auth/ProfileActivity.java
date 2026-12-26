@@ -56,6 +56,14 @@ public class ProfileActivity extends BaseActivity {
         refreshThemeIndicator();
         setRow(R.id.row_backup, R.drawable.ic_lock, R.string.backup_title,
                 () -> startActivity(new Intent(this, com.expensetracker.backup.BackupActivity.class)));
+        setRow(R.id.row_language, R.drawable.ic_categories, R.string.profile_language,
+                () -> new com.google.android.material.dialog.MaterialAlertDialogBuilder(this)
+                        .setTitle(R.string.profile_language)
+                        .setItems(new String[]{"English", "አማርኛ", "Afaan Oromoo"}, (d, which) ->
+                                androidx.appcompat.app.AppCompatDelegate.setApplicationLocales(
+                                        androidx.core.os.LocaleListCompat.forLanguageTags(
+                                                new String[]{"en", "am", "om"}[which])))
+                        .show());
         setRow(R.id.row_categories, R.drawable.ic_categories, R.string.categories_title,
                 () -> startActivity(new Intent(this, CategoryActivity.class)));
         setRow(R.id.row_goals, R.drawable.ic_goal, R.string.goals_title,
