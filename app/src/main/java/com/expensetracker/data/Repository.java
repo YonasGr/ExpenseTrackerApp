@@ -41,6 +41,17 @@ public class Repository {
 
     private final AppDatabase db;
 
+    /** Answers with the category name the person saved for a payee in this text, or null. */
+    public interface PayeeLookup {
+        String categoryName(long userId, String type, String text);
+    }
+
+    private PayeeLookup payeeLookup = (userId, type, text) -> null;
+
+    public void setPayeeLookup(PayeeLookup lookup) {
+        payeeLookup = lookup;
+    }
+
     public Repository(AppDatabase db) {
         this.db = db;
     }
@@ -322,7 +333,11 @@ public class Repository {
         // Remember the payee: reuse the category the person last filed them under.
         Long remembered = sms.counterparty == null ? null
                 : db.transactionDao().lastSmsCategory(userId, type, t.note);
-        t.categoryId = remembered != null ? remembered : other.id;
+        // A saved person or shop beats what was remembered; "Other" is the last resort.
+        String savedName = payeeLookup.categoryName(userId, type, t.note);
+        Category saved = savedName == null ? null
+                : db.categoryDao().findByName(userId, type, savedName);
+        t.categoryId = saved != null ? saved.id : remembered != null ? remembered : other.id;
         t.smsRef = key;
         saveTransaction(t);
         return SMS_ADDED;

@@ -36,6 +36,8 @@ public class ExpensetrackerApp extends Application {
         NotificationChannels.register(this);
         ioExecutor = Executors.newFixedThreadPool(2);
         repository = new Repository(AppDatabase.getInstance(this));
+        repository.setPayeeLookup((userId, type, text) ->
+                com.expensetracker.payee.PayeeRules.categoryFor(this, userId, type, text));
         planningRepository = new PlanningRepository(AppDatabase.getInstance(this));
         sessionManager = new SessionManager(this);
     }

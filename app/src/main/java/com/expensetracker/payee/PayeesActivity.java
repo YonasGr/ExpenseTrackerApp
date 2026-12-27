@@ -12,7 +12,7 @@ import com.expensetracker.ExpensetrackerApp;
 import com.expensetracker.R;
 import com.expensetracker.data.AppDatabase;
 import com.expensetracker.data.entity.Category;
-import com.expensetracker.data.entity.EntryType;
+import com.expensetracker.data.model.EntryType;
 import com.expensetracker.ui.BaseActivity;
 import com.expensetracker.ui.Notice;
 import com.google.android.material.button.MaterialButton;

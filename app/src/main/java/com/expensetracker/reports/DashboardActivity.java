@@ -308,6 +308,7 @@ public class DashboardActivity extends BaseActivity {
                 app.getRepository().addNewDefaultCategories(userId);
                 seen.edit().putBoolean("v2_" + userId, true).apply();
             }
+            com.expensetracker.payee.PayeeRules.apply(app, app.getRepository(), userId);
             int count = com.expensetracker.sms.ReviewActivity.pending(app, userId).size();
             runOnUiThread(() -> {
                 if (count > 0 && !isDestroyed()) {
