@@ -21,6 +21,7 @@ import com.expensetracker.data.model.TransactionWithCategory;
 import com.expensetracker.ui.CategoryIcons;
 import com.expensetracker.ui.Dates;
 import com.expensetracker.ui.MoneyFormatter;
+import com.expensetracker.ui.PaymentSourceMark;
 import com.expensetracker.ui.Rows;
 
 import java.util.ArrayList;
@@ -83,6 +84,7 @@ public class TransactionAdapter
                     && x.categoryId == y.categoryId
                     && x.type.equals(y.type)
                     && Objects.equals(x.note, y.note)
+                    && Objects.equals(x.smsRef, y.smsRef)
                     && Objects.equals(a.item.categoryName, b.item.categoryName)
                     && Objects.equals(a.item.categoryIcon, b.item.categoryIcon);
         }
@@ -99,11 +101,13 @@ public class TransactionAdapter
     public static List<Line> lines(List<TransactionWithCategory> items, boolean byDay) {
         List<Line> lines = new ArrayList<>();
         for (int i = 0; i < items.size(); i++) {
-            long day = items.get(i).transaction.date;
-            if (byDay && (i == 0 || items.get(i - 1).transaction.date != day)) {
+            long day = Dates.startOfDay(items.get(i).transaction.date);
+            if (byDay && (i == 0 || Dates.startOfDay(
+                    items.get(i - 1).transaction.date) != day)) {
                 double net = 0;
                 int count = 0;
-                for (int j = i; j < items.size() && items.get(j).transaction.date == day; j++) {
+                for (int j = i; j < items.size()
+                        && Dates.startOfDay(items.get(j).transaction.date) == day; j++) {
                     Transaction t = items.get(j).transaction;
                     net += EntryType.INCOME.equals(t.type) ? t.amount : -t.amount;
                     count++;
@@ -157,10 +161,11 @@ public class TransactionAdapter
         }
         Transaction t = line.item.transaction;
         boolean income = EntryType.INCOME.equals(t.type);
-        boolean noted = t.note != null && !t.note.isEmpty();
+        String note = PaymentSourceMark.entryNote(t);
+        boolean noted = note != null && !note.isEmpty();
         // What the person wrote identifies an entry better than its category does.
         ((TextView) view.findViewById(R.id.tv_category))
-                .setText(noted ? t.note : line.item.categoryName);
+                .setText(noted ? note : line.item.categoryName);
         String detail = noted ? line.item.categoryName : "";
         if (line.dated) {
             detail = detail.isEmpty() ? Dates.format(t.date)
@@ -177,6 +182,7 @@ public class TransactionAdapter
         ImageView icon = view.findViewById(R.id.iv_icon);
         icon.setBackgroundResource(income ? R.drawable.lg_circle : R.drawable.lg_squircle);
         CategoryIcons.show(icon, line.item.categoryIcon);
+        PaymentSourceMark.bind((TextView) view.findViewById(R.id.tv_source_mark), t.smsRef);
         view.setOnClickListener(v -> listener.onItemClick(line.item));
     }
 

@@ -7,8 +7,10 @@ import android.view.HapticFeedbackConstants;
 import android.view.MotionEvent;
 import android.view.View;
 import android.view.animation.DecelerateInterpolator;
+import android.widget.TextView;
 
 import androidx.annotation.NonNull;
+import androidx.interpolator.view.animation.FastOutSlowInInterpolator;
 
 /**
  * Motion and tactile feedback helpers. Respects the system "remove animations" setting
@@ -16,9 +18,10 @@ import androidx.annotation.NonNull;
  */
 public final class Motion {
 
-    private static final float PRESSED_SCALE = 0.97f;
+    private static final float PRESSED_SCALE = 0.96f;
     private static final long PRESS_DURATION_MS = 90L;
-    private static final long RELEASE_DURATION_MS = 160L;
+    private static final long RELEASE_DURATION_MS = 180L;
+    private static final long COUNT_DURATION_MS = 450L;
 
     private Motion() {
     }
@@ -50,6 +53,25 @@ public final class Motion {
             }
             return false;
         });
+    }
+
+    /** Smoothly counts up a currency amount on a TextView, falling back immediately when motion is off. */
+    public static void animateMoney(@NonNull TextView view, double targetAmount) {
+        Object tag = view.getTag(com.expensetracker.R.id.tv_hero);
+        double from = tag instanceof Double ? (Double) tag : 0.0;
+        view.setTag(com.expensetracker.R.id.tv_hero, targetAmount);
+        if (!enabled() || Math.abs(targetAmount - from) < 0.01) {
+            view.setText(MoneyFormatter.format(targetAmount));
+            return;
+        }
+        ValueAnimator animator = ValueAnimator.ofFloat((float) from, (float) targetAmount);
+        animator.setDuration(COUNT_DURATION_MS);
+        animator.setInterpolator(new FastOutSlowInInterpolator());
+        animator.addUpdateListener(a -> {
+            float current = (float) a.getAnimatedValue();
+            view.setText(MoneyFormatter.format(current));
+        });
+        animator.start();
     }
 
     public static void tapHaptic(@NonNull View view) {

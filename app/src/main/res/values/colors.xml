@@ -1,103 +1,105 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <!--
-        ExpenseTracker design system (Stitch): deep ink primary on a cool off-white canvas with white
-        elevated cards, warm apricot and soft periwinkle tints for featured metrics and charts, and
-        green / amber / red used only for income and budget health. values-night/colors.xml holds the
-        dark palette under the same names; ThemeColorsTest keeps the two in step and readable.
+        Cobalt & Coral Studio (Light): crisp warm-ivory canvas with pure white studio cards,
+        deep midnight cobalt hero surfaces, vibrant royal indigo primary, and electric coral accents.
+        values-night/colors.xml mirrors every token; ThemeColorsTest enforces >= 4.5:1 AA contrast.
     -->
-    <color name="primary">#00574B</color>
+    <color name="primary">#2B3595</color>
     <color name="on_primary">#FFFFFF</color>
-    <color name="primary_container">#9FF2DC</color>
-    <color name="nav_indicator">#00574B</color>
-    <color name="on_primary_container">#00201A</color>
-    <color name="accent">#00574B</color>
-    <color name="surface">#EEF7F3</color>
-    <color name="on_surface">#191C1F</color>
-    <color name="on_surface_variant">#45464C</color>
-    <color name="ripple">#1F080F1D</color>
+    <color name="primary_container">#DFE2FF</color>
+    <color name="nav_indicator">#DFE2FF</color>
+    <color name="on_primary_container">#0F1654</color>
+    <color name="accent">#2B3595</color>
+    <color name="surface">#FAF9F6</color>
+    <color name="on_surface">#12131A</color>
+    <color name="on_surface_variant">#4A4D5E</color>
+    <color name="ripple">#1A2B3595</color>
 
-    <color name="secondary">#934A29</color>
-    <color name="secondary_container">#FFDBCE</color>
-    <color name="on_secondary_container">#581D01</color>
-    <color name="tertiary_container">#DBE1FF</color>
-    <color name="on_tertiary_container">#102C6B</color>
-    <color name="outline">#76777D</color>
-    <color name="outline_variant">#C6C6CC</color>
-    <color name="scrim">#66080F1D</color>
+    <color name="secondary">#C8431D</color>
+    <color name="secondary_container">#FFE4DB</color>
+    <color name="on_secondary_container">#541604</color>
+    <color name="tertiary_container">#E3E6FA</color>
+    <color name="on_tertiary_container">#171E5C</color>
+    <color name="outline">#6E7185</color>
+    <color name="outline_variant">#E4E5EE</color>
+    <color name="scrim">#66101223</color>
 
-    <!-- Canvas. Flat, so both ends match; the names are kept so every screen can still refer to them. -->
-    <color name="bg_top">#EEF7F3</color>
-    <color name="bg_bottom">#EEF7F3</color>
-    <color name="glow_warm">#00FFDBCE</color>
-    <color name="glow_warm_end">#00FFDBCE</color>
+    <!-- Warm gallery ivory canvas -->
+    <color name="bg_top">#FAF9F6</color>
+    <color name="bg_bottom">#FAF9F6</color>
+    <color name="glow_warm">#00FFE4DB</color>
+    <color name="glow_warm_end">#00FFE4DB</color>
 
-    <!-- Elevated cards are opaque white with a soft hairline. -->
+    <!-- Crisp studio cards and soft cloud-lavender containers -->
     <color name="glass">#FFFFFF</color>
     <color name="glass_strong">#FFFFFF</color>
-    <color name="glass_stroke">#00FFFFFF</color>
-    <color name="tile">#E2F1EB</color>
-    <color name="track">#D4E8E0</color>
-    <color name="container_low">#E5F2ED</color>
-    <color name="container">#DCEDE6</color>
+    <color name="glass_stroke">#E4E5EE</color>
+    <color name="tile">#F1F2F8</color>
+    <color name="track">#E5E7F2</color>
+    <color name="container_low">#F4F4FA</color>
+    <color name="container">#ECEEF7</color>
     <color name="surface_container_lowest">#FFFFFF</color>
-    <color name="surface_container_high">#D4E8E0</color>
-    <color name="surface_container_highest">#CCE3DA</color>
-    <color name="shimmer_base">#ECEEF2</color>
-    <color name="shimmer_highlight">#F7F9FD</color>
+    <color name="surface_container_high">#E4E6F2</color>
+    <color name="surface_container_highest">#D9DCEF</color>
+    <color name="shimmer_base">#ECEDF5</color>
+    <color name="shimmer_highlight">#F7F8FC</color>
 
-    <color name="warm">#FFDBCE</color>
-    <color name="warm_light">#FFEDE6</color>
-    <color name="warm_deep">#FD9E77</color>
+    <color name="warm">#FFE9E2</color>
+    <color name="warm_light">#FFF4F0</color>
+    <color name="warm_deep">#FF7A56</color>
 
-    <!-- Text colors with a meaning; each keeps at least 4.5:1 contrast on the surfaces. -->
-    <color name="income">#137333</color>
-    <color name="negative">#BA1A1A</color>
-    <color name="budget_warn">#8F4D00</color>
-    <color name="income_container">#E6F4EA</color>
-    <color name="on_income_container">#0D5224</color>
-    <color name="warning_container">#FEF7E0</color>
-    <color name="on_warning_container">#7A4100</color>
-    <color name="error_container">#FFDAD6</color>
-    <color name="on_error_container">#93000A</color>
+    <!-- Semantic status colors (>= 4.5:1 on every light surface) -->
+    <color name="income">#0B6E41</color>
+    <color name="negative">#BA1A2C</color>
+    <color name="budget_warn">#8A4700</color>
+    <color name="income_container">#E2F6EC</color>
+    <color name="on_income_container">#064225</color>
+    <color name="warning_container">#FFF1D6</color>
+    <color name="on_warning_container">#663300</color>
+    <color name="error_container">#FFE3E6</color>
+    <color name="on_error_container">#7A0815</color>
 
-    <!-- Fills for bars and lines, never used for text. -->
-    <color name="bar_ok">#92A9EF</color>
-    <color name="bar_warn">#E0A03A</color>
-    <color name="bar_over">#D9534A</color>
-    <color name="chart_bar">#DBE1FF</color>
-    <color name="chart_income">#92A9EF</color>
-    <color name="chart_expense">#FD9E77</color>
+    <!-- Chart & bar fills -->
+    <color name="bar_ok">#4C59CC</color>
+    <color name="bar_warn">#E59424</color>
+    <color name="bar_over">#DC3545</color>
+    <color name="chart_bar">#DFE2FF</color>
+    <color name="chart_income">#1EA86B</color>
+    <color name="chart_expense">#FF6B4A</color>
 
-    <!-- Brand surfaces for the launcher icon and the splash screen. -->
-    <color name="ic_launcher_background">#0B1220</color>
-    <color name="splash_background">#0B1220</color>
+    <!-- Launcher & splash -->
+    <color name="ic_launcher_background">#171C4E</color>
+    <color name="splash_background">#171C4E</color>
 
-    <!-- ExTrack identity and illustration palette from the Stitch brand screens. -->
-    <color name="brand_launcher_background">#0B1220</color>
-    <color name="brand_teal">#00796B</color>
-    <color name="brand_text_accent">#00796B</color>
-    <color name="brand_mint">#00C896</color>
-    <color name="brand_canvas">#F8FAFC</color>
-    <color name="brand_icon_ink">#0B1220</color>
-    <color name="brand_icon_inactive">#475569</color>
-    <color name="brand_art_surface">#F1F5F9</color>
-    <color name="brand_art_border">#CBD5E1</color>
-    <color name="brand_art_muted">#94A3B8</color>
-    <color name="brand_art_line">#E2E8F0</color>
-    <color name="brand_art_wash">#E6F7F2</color>
-    <color name="brand_splash_primary">#0B1220</color>
-    <color name="curve_bar">#0F2E27</color>
-    <color name="curve_bubble">#7CF2C9</color>
-    <color name="curve_icon">#B8BAC0</color>
-    <color name="curve_icon_selected">#00201A</color>
-    <!-- Ledger: signed-in screens. Neutral paper, ink marks; red and green only for meaning. -->
-    <color name="paper">#F0F4F3</color>
-    <color name="rule">#E1E6E5</color>
-    <color name="mark">#31403C</color>
+    <!-- Brand & illustration tokens -->
+    <color name="brand_launcher_background">#171C4E</color>
+    <color name="brand_teal">#2B3595</color>
+    <color name="brand_text_accent">#2B3595</color>
+    <color name="brand_mint">#FF6B4A</color>
+    <color name="brand_canvas">#FAF9F6</color>
+    <color name="brand_icon_ink">#12131A</color>
+    <color name="brand_icon_inactive">#55586B</color>
+    <color name="brand_art_surface">#F1F2F8</color>
+    <color name="brand_art_border">#D5D7E5</color>
+    <color name="brand_art_muted">#8A8EA6</color>
+    <color name="brand_art_line">#E4E5EE</color>
+    <color name="brand_art_wash">#ECEEF9</color>
+    <color name="brand_splash_primary">#171C4E</color>
+
+    <!-- Floating capsule bottom nav -->
+    <color name="curve_bar">#FFFFFF</color>
+    <color name="curve_bubble">#DFE2FF</color>
+    <color name="curve_icon">#55586B</color>
+    <color name="curve_icon_selected">#2B3595</color>
+
+    <!-- Studio surface aliases -->
+    <color name="paper">#FAF9F6</color>
+    <color name="rule">#E4E5EE</color>
+    <color name="mark">#252A4A</color>
     <color name="card">#FFFFFF</color>
     <color name="hero_chip">#26FFFFFF</color>
-    <color name="hero_track">#40FFFFFF</color>
-    <color name="hero_fill">#00574B</color>
+    <color name="hero_track">#33FFFFFF</color>
+    <color name="hero_fill">#171C4E</color>
     <color name="on_hero">#FFFFFF</color>
 </resources>

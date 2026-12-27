@@ -30,6 +30,13 @@
             android:paddingEnd="@dimen/screen_padding"
             android:paddingBottom="@dimen/section_spacing">
 
+            <TextView
+                style="@style/Widget.ExpenseTracker.SectionTitle"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/section_spacing"
+                android:text="@string/profile_section_account" />
+
             <com.google.android.material.card.MaterialCardView
                 android:id="@+id/row_edit_profile"
                 android:layout_width="match_parent"
@@ -120,13 +127,6 @@
                 </LinearLayout>
             </com.google.android.material.card.MaterialCardView>
 
-            <TextView
-                style="@style/Widget.ExpenseTracker.SectionTitle"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="@dimen/section_spacing"
-                android:text="@string/profile_section_account" />
-
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
@@ -140,6 +140,23 @@
                     android:id="@+id/row_security"
                     layout="@layout/view_profile_row"
                     android:tag="security" />
+            </LinearLayout>
+
+            <TextView
+                style="@style/Widget.ExpenseTracker.SectionTitle"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/section_spacing"
+                android:text="@string/profile_section_preferences" />
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/item_spacing"
+                android:background="@drawable/bg_group"
+                android:divider="@drawable/divider_hairline"
+                android:orientation="vertical"
+                android:showDividers="middle">
 
                 <include
                     android:id="@+id/row_notifications"
@@ -152,15 +169,7 @@
                     android:tag="appearance" />
 
                 <include
-                    android:id="@+id/row_payees"
-                    layout="@layout/view_profile_row" />
-
-                <include
                     android:id="@+id/row_language"
-                    layout="@layout/view_profile_row" />
-
-                <include
-                    android:id="@+id/row_backup"
                     layout="@layout/view_profile_row" />
             </LinearLayout>
 
@@ -193,68 +202,56 @@
                     layout="@layout/view_profile_row"
                     android:tag="recurring" />
                 <include
-                    android:id="@+id/row_sms_sync"
-                    layout="@layout/view_profile_row"
-                    android:tag="sms_sync" />
-                <include
                     android:id="@+id/row_setup"
                     layout="@layout/view_profile_row"
                     android:tag="setup" />
             </LinearLayout>
 
-            <LinearLayout
+            <TextView
+                style="@style/Widget.ExpenseTracker.SectionTitle"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="@dimen/section_spacing"
-                android:gravity="center_vertical"
-                android:orientation="horizontal">
+                android:text="@string/profile_section_data" />
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/item_spacing"
+                android:background="@drawable/bg_group"
+                android:divider="@drawable/divider_hairline"
+                android:orientation="vertical"
+                android:showDividers="middle">
+
+                <include
+                    android:id="@+id/row_payees"
+                    layout="@layout/view_profile_row" />
+                <include
+                    android:id="@+id/row_sms_sync"
+                    layout="@layout/view_profile_row"
+                    android:tag="sms_sync" />
+                <include
+                    android:id="@+id/row_backup"
+                    layout="@layout/view_profile_row" />
+                <include
+                    android:id="@+id/row_about"
+                    layout="@layout/view_profile_row" />
+                <include
+                    android:id="@+id/row_terms"
+                    layout="@layout/view_profile_row" />
 
                 <TextView
                     android:id="@+id/tv_app_version"
                     style="@style/Widget.ExpenseTracker.SummaryLabel"
-                    android:layout_width="0dp"
+                    android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_weight="1"
-                    android:ellipsize="end"
-                    android:maxLines="1"
+                    android:paddingStart="@dimen/screen_padding"
+                    android:paddingTop="@dimen/item_spacing"
+                    android:paddingEnd="@dimen/screen_padding"
+                    android:paddingBottom="@dimen/item_spacing"
                     tools:text="ExTrack · version 0.1.0" />
-
-                <TextView
-                    android:id="@+id/row_about"
-                    style="@style/Widget.ExpenseTracker.Label"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:background="?attr/selectableItemBackground"
-                    android:gravity="center_vertical"
-                    android:minHeight="@dimen/min_touch_target"
-                    android:paddingStart="@dimen/item_spacing"
-                    android:paddingEnd="@dimen/item_spacing"
-                    android:textColor="@color/primary"
-                    android:text="@string/profile_about" />
-
-                <TextView
-                    android:id="@+id/row_terms"
-                    style="@style/Widget.ExpenseTracker.Label"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:background="?attr/selectableItemBackground"
-                    android:gravity="center_vertical"
-                    android:minHeight="@dimen/min_touch_target"
-                    android:paddingStart="@dimen/item_spacing"
-                    android:paddingEnd="@dimen/item_spacing"
-                    android:textColor="@color/primary"
-                    android:text="@string/profile_terms" />
             </LinearLayout>
 
-            <com.google.android.material.button.MaterialButton
-                android:id="@+id/btn_sign_out"
-                style="@style/Widget.ExpenseTracker.Button.Danger"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="@dimen/section_spacing"
-                android:text="@string/action_sign_out"
-                app:icon="@drawable/ic_logout"
-                app:iconGravity="textStart" />
         </LinearLayout>
     </ScrollView>
 </LinearLayout>

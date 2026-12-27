@@ -26,19 +26,22 @@
     <string name="sheet_entry_detail">%1$s · %2$s</string>
 
     <!-- Budgets -->
-    <string name="budget_summary_caption">%1$s budget</string>
+    <string name="budget_summary_caption">Spent in limited categories · %1$s</string>
+    <string name="budget_summary_limited">Combined limit: %1$s across categories with limits.</string>
     <string name="budget_summary_left">%1$s spent · %2$s left</string>
     <string name="budget_summary_over">%1$s spent · over by %2$s</string>
     <string name="budget_overall_none_short">No limits yet</string>
     <string name="budget_category_limits">Category limits</string>
 
     <!-- Profile -->
-    <string name="profile_section_plan">Plan &amp; data</string>
+    <string name="profile_section_plan">Plan</string>
     <string name="profile_redo_setup">Redo budget setup</string>
     <string name="sign_out_title">Sign out?</string>
     <string name="sign_out_message">Your data stays on this device. You can sign back in at any time.</string>
     <string name="profile_welcome">Your space</string>
-    <string name="profile_section_account">Account &amp; preferences</string>
+    <string name="profile_section_account">Account</string>
+    <string name="profile_section_preferences">Preferences</string>
+    <string name="profile_section_data">Data</string>
     <string name="profile_section_about">About ExTrack</string>
     <string name="profile_edit_title">Edit profile</string>
     <string name="profile_edit_action">Edit profile</string>

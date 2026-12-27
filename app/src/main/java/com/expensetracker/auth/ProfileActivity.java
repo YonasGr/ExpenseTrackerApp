@@ -3,6 +3,8 @@ package com.expensetracker.auth;
 import android.content.Intent;
 import android.net.Uri;
 import android.os.Bundle;
+import android.view.Menu;
+import android.view.MenuItem;
 import android.view.View;
 import android.widget.ImageView;
 import android.widget.TextView;
@@ -78,14 +80,30 @@ public class ProfileActivity extends BaseActivity {
                 () -> startActivity(new Intent(this, SetupActivity.class)
                         .putExtra(SetupActivity.EXTRA_FROM_PROFILE, true)));
 
-        findViewById(R.id.row_about).setOnClickListener(v -> showPlaceholder(R.string.profile_about));
-        findViewById(R.id.row_terms).setOnClickListener(v -> showPlaceholder(R.string.profile_terms));
+        setRow(R.id.row_about, R.drawable.ic_info, R.string.profile_about,
+                () -> showPlaceholder(R.string.profile_about));
+        setRow(R.id.row_terms, R.drawable.ic_info, R.string.profile_terms,
+                () -> showPlaceholder(R.string.profile_terms));
         ((TextView) findViewById(R.id.tv_app_version)).setText(getString(
                 R.string.profile_version, getAppVersion()));
-        findViewById(R.id.btn_sign_out).setOnClickListener(v -> confirmSignOut());
+    }
+
+    @Override
+    public boolean onCreateOptionsMenu(Menu menu) {
+        getMenuInflater().inflate(R.menu.menu_profile, menu);
         if (com.expensetracker.ExpensetrackerApp.from(this).getSessionManager().isLocal()) {
-            findViewById(R.id.btn_sign_out).setVisibility(View.GONE);
+            menu.findItem(R.id.action_sign_out).setVisible(false);
         }
+        return true;
+    }
+
+    @Override
+    public boolean onOptionsItemSelected(MenuItem item) {
+        if (item.getItemId() == R.id.action_sign_out) {
+            confirmSignOut();
+            return true;
+        }
+        return super.onOptionsItemSelected(item);
     }
 
     @Override

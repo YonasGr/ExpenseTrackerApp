@@ -12,6 +12,7 @@ import com.expensetracker.data.Repository;
 import com.expensetracker.notifications.AppNotifier;
 import com.expensetracker.notifications.NotificationChannels;
 import com.expensetracker.ui.Dates;
+import com.expensetracker.ui.MonthSelection;
 import com.expensetracker.ui.ThemeSetting;
 
 import java.util.concurrent.ExecutorService;
@@ -26,6 +27,7 @@ public class ExpensetrackerApp extends Application {
     private Repository repository;
     private PlanningRepository planningRepository;
     private SessionManager sessionManager;
+    private MonthSelection monthSelection;
 
     @Override
     public void onCreate() {
@@ -40,6 +42,7 @@ public class ExpensetrackerApp extends Application {
                 com.expensetracker.payee.PayeeRules.categoryFor(this, userId, type, text));
         planningRepository = new PlanningRepository(AppDatabase.getInstance(this));
         sessionManager = new SessionManager(this);
+        monthSelection = new MonthSelection(this, sessionManager);
     }
 
     @Override
@@ -84,5 +87,9 @@ public class ExpensetrackerApp extends Application {
 
     public SessionManager getSessionManager() {
         return sessionManager;
+    }
+
+    public MonthSelection getMonthSelection() {
+        return monthSelection;
     }
 }

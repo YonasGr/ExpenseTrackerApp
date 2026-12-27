@@ -46,10 +46,13 @@ public class TransactionListViewModel extends BaseViewModel {
     private final MutableLiveData<Filter> filter = new MutableLiveData<>(new Filter());
     private final LiveData<List<TransactionWithCategory>> transactions;
     private final LiveData<List<Category>> categories;
+    private final androidx.lifecycle.Observer<MonthPeriod> monthObserver = this::setMonth;
     private boolean searchOpen;
 
     public TransactionListViewModel(@NonNull Application application) {
         super(application);
+        filter.getValue().month = app.getMonthSelection().getSelectedMonth();
+        app.getMonthSelection().getMonth().observeForever(monthObserver);
         transactions = LiveDataUtil.switchMap(filter,
                 f -> LiveDataUtil.map(query(f), f.sort::apply));
         // Only re-query categories when the type changes, not on every other filter change.
@@ -83,6 +86,10 @@ public class TransactionListViewModel extends BaseViewModel {
 
     public MonthPeriod getMonth() {
         return filter.getValue().month;
+    }
+
+    public LiveData<MonthPeriod> getSelectedMonth() {
+        return app.getMonthSelection().getMonth();
     }
 
     /** The category filter, or 0 for all categories. */
@@ -126,6 +133,7 @@ public class TransactionListViewModel extends BaseViewModel {
     }
 
     public void setMonth(MonthPeriod month) {
+        app.getMonthSelection().select(month);
         if (!getMonth().equals(month)) {
             Filter next = filter.getValue().copy();
             next.month = month;
@@ -173,5 +181,11 @@ public class TransactionListViewModel extends BaseViewModel {
 
     public void undoDelete(Transaction transaction) {
         background(() -> repository.restoreTransaction(transaction));
+    }
+
+    @Override
+    protected void onCleared() {
+        app.getMonthSelection().getMonth().removeObserver(monthObserver);
+        super.onCleared();
     }
 }

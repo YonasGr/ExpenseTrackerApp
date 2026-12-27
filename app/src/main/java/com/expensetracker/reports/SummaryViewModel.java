@@ -36,7 +36,7 @@ public class SummaryViewModel extends BaseViewModel {
     private static final String TAG = "SummaryViewModel";
     private static final int RECENT_COUNT = 5;
 
-    private final MutableLiveData<MonthPeriod> month = new MutableLiveData<>(MonthPeriod.current());
+    private final LiveData<MonthPeriod> month;
     private final LiveData<PeriodTotals> totals;
     private final LiveData<List<CategoryTotal>> categoryTotals;
     private final LiveData<List<DayTotal>> trend;
@@ -51,6 +51,7 @@ public class SummaryViewModel extends BaseViewModel {
 
     public SummaryViewModel(@NonNull Application application) {
         super(application);
+        month = app.getMonthSelection().getMonth();
         totals = LiveDataUtil.switchMap(month, m ->
                 LiveDataUtil.map(repository.observeTotals(userId(), m), PeriodTotals::from));
         categoryTotals = LiveDataUtil.switchMap(month, m ->
@@ -110,9 +111,7 @@ public class SummaryViewModel extends BaseViewModel {
     }
 
     public void setMonth(MonthPeriod newMonth) {
-        if (!newMonth.equals(month.getValue())) {
-            month.setValue(newMonth);
-        }
+        app.getMonthSelection().select(newMonth);
     }
 
     public LiveData<PeriodTotals> getTotals() {

@@ -9,6 +9,22 @@
     <string name="label_balance">Available balance</string>
     <string name="dashboard_empty_title">Start with a transaction</string>
     <string name="dashboard_empty_message">Your income and expenses for the month will appear here.</string>
+    <string name="dashboard_expenses_recorded">Expenses recorded</string>
+    <string name="dashboard_recorded_scope">Recorded in %1$s</string>
+    <string name="dashboard_budget_glance">Budget check</string>
+    <string name="dashboard_budget_scope">%1$s spent in categories with limits, out of %2$s planned.</string>
+    <string name="dashboard_budget_none">No category limits are set. Add limits to compare planned amounts with spending.</string>
+    <string name="dashboard_view_budget">View budget</string>
+    <string name="dashboard_recent_activity">Recent activity</string>
+    <string name="reports_trend_title">Cumulative recorded spending</string>
+    <string name="reports_no_expenses">No recorded expenses in this period. Income is still included in the totals above.</string>
+    <string name="dashboard_recurring">Scheduled entries</string>
+    <string name="dashboard_goals">Savings goals</string>
+    <string name="payment_source_description">Imported from %1$s</string>
+    <plurals name="transactions_count">
+        <item quantity="one">%1$d entry</item>
+        <item quantity="other">%1$d entries</item>
+    </plurals>
     <string name="empty_add_transaction">Add transaction</string>
 
     <!-- Dashboard additions -->
@@ -46,7 +62,7 @@
     <string name="register_login_link">Already registered? Sign in</string>
 
     <!-- Profile -->
-    <string name="profile_title">Profile</string>
+    <string name="profile_title">Settings</string>
     <string name="label_current_password">Current password</string>
     <string name="label_new_password">New password</string>
     <string name="label_confirm_new_password">Confirm new password</string>
@@ -140,9 +156,12 @@
     <string name="budget_warning_message">%1$s would reach %2$s, which is %4$s above its %3$s monthly limit. You can still save it.</string>
 
     <!-- Budget and categories -->
-    <string name="budget_overall_none">Set category limits to see your overall monthly budget.</string>
+    <string name="budget_overall_none">No category limits are set. Recorded spending by category is still listed below.</string>
+    <string name="budget_show_more_default">Show more</string>
+    <string name="budget_show_more">Show %1$d more</string>
+    <string name="budget_show_less">Show less</string>
     <string name="budget_no_limit">No limit set</string>
-    <string name="budget_amounts">%1$s / %2$s</string>
+    <string name="budget_amounts">%1$s spent · %2$s limit</string>
     <string name="budget_percent_used">%1$d%% used</string>
     <string name="budget_over_by">Over budget by %1$s</string>
     <string name="budget_set_limit_title">Monthly limit</string>

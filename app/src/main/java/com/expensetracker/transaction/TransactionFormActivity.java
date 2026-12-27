@@ -137,10 +137,12 @@ public class TransactionFormActivity extends BaseActivity {
         showDate();
         typeToggle.check(EntryType.INCOME.equals(viewModel.getType().getValue())
                 ? R.id.btn_type_income : R.id.btn_type_expense);
+        updateAmountAccent(EntryType.INCOME.equals(viewModel.getType().getValue()));
         typeToggle.addOnButtonCheckedListener((group, checkedId, isChecked) -> {
             if (isChecked) {
-                viewModel.setType(checkedId == R.id.btn_type_income
-                        ? EntryType.INCOME : EntryType.EXPENSE);
+                boolean isIncome = checkedId == R.id.btn_type_income;
+                updateAmountAccent(isIncome);
+                viewModel.setType(isIncome ? EntryType.INCOME : EntryType.EXPENSE);
             }
         });
 
@@ -179,10 +181,17 @@ public class TransactionFormActivity extends BaseActivity {
         });
         categorySpinner = findViewById(R.id.sp_category);
         saveButton = findViewById(R.id.btn_save);
+        Motion.attachTactilePress(saveButton);
         setUpRepeat();
         dateButton.setOnClickListener(v -> pickDate());
         setUpAmount();
         saveButton.setOnClickListener(v -> attemptSave());
+    }
+
+    private void updateAmountAccent(boolean isIncome) {
+        int color = androidx.core.content.ContextCompat.getColor(
+                this, isIncome ? R.color.income : R.color.on_surface);
+        etAmount.setTextColor(color);
     }
 
     /** The phone's number keyboard types the amount; typing clears any earlier error. */
@@ -207,6 +216,10 @@ public class TransactionFormActivity extends BaseActivity {
             if (checked && repeatSpinner.getSelectedItemPosition() == 0) {
                 repeatSpinner.setSelection(Arrays.asList(FREQUENCIES)
                         .indexOf(Frequency.MONTHLY));
+            }
+            if (Motion.enabled()) {
+                androidx.transition.TransitionManager.beginDelayedTransition(
+                        findViewById(R.id.form_container));
             }
             repeatGroup.setVisibility(checked ? View.VISIBLE : View.GONE);
             showRepeatHint();
@@ -477,6 +490,7 @@ public class TransactionFormActivity extends BaseActivity {
         candidate.note = note.isEmpty() ? null : note;
 
         lastCandidate = candidate;
+        Motion.confirmHaptic(saveButton);
         viewModel.save(candidate, selectedFrequency(), false);
     }
 

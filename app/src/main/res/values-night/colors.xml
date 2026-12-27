@@ -1,97 +1,99 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <!--
-        Dark theme. Same names and meanings as values/colors.xml, taken from the Stitch dark palette:
-        a near-black canvas, lifted tonal cards, a soft periwinkle primary, and green, amber or red
-        only where they mean something.
+        Cobalt & Coral Studio (Dark): deep obsidian canvas with lifted slate-indigo cards,
+        luminous periwinkle-indigo primary, and soft coral accents.
     -->
-    <color name="primary">#6FDAC0</color>
-    <color name="on_primary">#00382E</color>
-    <color name="primary_container">#005143</color>
-    <color name="nav_indicator">#005143</color>
-    <color name="on_primary_container">#9FF2DC</color>
-    <color name="accent">#6FDAC0</color>
-    <color name="surface">#0C1311</color>
-    <color name="on_surface">#E0E3E6</color>
-    <color name="on_surface_variant">#C6C6CC</color>
+    <color name="primary">#9EA8FF</color>
+    <color name="on_primary">#101759</color>
+    <color name="primary_container">#293282</color>
+    <color name="nav_indicator">#293282</color>
+    <color name="on_primary_container">#E4E7FF</color>
+    <color name="accent">#9EA8FF</color>
+    <color name="surface">#0D0E14</color>
+    <color name="on_surface">#F0F1F7</color>
+    <color name="on_surface_variant">#B2B6CA</color>
     <color name="ripple">#24FFFFFF</color>
 
-    <color name="secondary">#FFB598</color>
-    <color name="secondary_container">#763314</color>
-    <color name="on_secondary_container">#FFDBCE</color>
-    <color name="tertiary_container">#2B4483</color>
-    <color name="on_tertiary_container">#DBE1FF</color>
-    <color name="outline">#909096</color>
-    <color name="outline_variant">#45464C</color>
+    <color name="secondary">#FF9678</color>
+    <color name="secondary_container">#662410</color>
+    <color name="on_secondary_container">#FFE4DB</color>
+    <color name="tertiary_container">#262D66</color>
+    <color name="on_tertiary_container">#E3E6FA</color>
+    <color name="outline">#8B8FA6</color>
+    <color name="outline_variant">#272A3A</color>
     <color name="scrim">#99000000</color>
 
-    <color name="bg_top">#0C1311</color>
-    <color name="bg_bottom">#0C1311</color>
-    <color name="glow_warm">#00763314</color>
-    <color name="glow_warm_end">#00763314</color>
+    <color name="bg_top">#0D0E14</color>
+    <color name="bg_bottom">#0D0E14</color>
+    <color name="glow_warm">#00662410</color>
+    <color name="glow_warm_end">#00662410</color>
 
-    <color name="glass">#182421</color>
-    <color name="glass_strong">#1D2B27</color>
-    <color name="glass_stroke">#00FFFFFF</color>
-    <color name="tile">#21322D</color>
-    <color name="track">#2F443E</color>
-    <color name="container_low">#141E1B</color>
-    <color name="container">#1D2B27</color>
-    <color name="surface_container_lowest">#14181B</color>
-    <color name="surface_container_high">#263833</color>
-    <color name="surface_container_highest">#2F443E</color>
-    <color name="shimmer_base">#1D2023</color>
-    <color name="shimmer_highlight">#2C3035</color>
+    <color name="glass">#161822</color>
+    <color name="glass_strong">#1C1F2D</color>
+    <color name="glass_stroke">#272A3A</color>
+    <color name="tile">#1E2130</color>
+    <color name="track">#2A2E42</color>
+    <color name="container_low">#13151F</color>
+    <color name="container">#1E2130</color>
+    <color name="surface_container_lowest">#12131C</color>
+    <color name="surface_container_high">#25283A</color>
+    <color name="surface_container_highest">#2E3247</color>
+    <color name="shimmer_base">#1C1E2A</color>
+    <color name="shimmer_highlight">#2A2D3E</color>
 
-    <color name="warm">#763314</color>
-    <color name="warm_light">#4A2310</color>
-    <color name="warm_deep">#FFB598</color>
+    <color name="warm">#4E2012</color>
+    <color name="warm_light">#36170D</color>
+    <color name="warm_deep">#FF9678</color>
 
-    <color name="income">#7DD99A</color>
+    <!-- Semantic status colors (>= 4.5:1 on every dark surface) -->
+    <color name="income">#6EE7A8</color>
     <color name="negative">#FFB4AB</color>
-    <color name="budget_warn">#F2B866</color>
-    <color name="income_container">#0D3A1C</color>
-    <color name="on_income_container">#BFEBCB</color>
-    <color name="warning_container">#4A3000</color>
-    <color name="on_warning_container">#FFDDB0</color>
-    <color name="error_container">#93000A</color>
-    <color name="on_error_container">#FFDAD6</color>
+    <color name="budget_warn">#F5B95B</color>
+    <color name="income_container">#0F3D25</color>
+    <color name="on_income_container">#C6F7DC</color>
+    <color name="warning_container">#4A2E00</color>
+    <color name="on_warning_container">#FFE0AD</color>
+    <color name="error_container">#6B101C</color>
+    <color name="on_error_container">#FFDAD9</color>
 
-    <color name="bar_ok">#8FA6EC</color>
-    <color name="bar_warn">#D9A24A</color>
-    <color name="bar_over">#E57A70</color>
-    <color name="chart_bar">#2B4483</color>
-    <color name="chart_income">#B3C5FF</color>
-    <color name="chart_expense">#FFB598</color>
+    <color name="bar_ok">#7E8BFF</color>
+    <color name="bar_warn">#EBAA44</color>
+    <color name="bar_over">#F06A76</color>
+    <color name="chart_bar">#293282</color>
+    <color name="chart_income">#5CE09B</color>
+    <color name="chart_expense">#FF8F70</color>
 
-    <color name="ic_launcher_background">#0B1220</color>
-    <color name="splash_background">#0B1220</color>
+    <color name="ic_launcher_background">#171C4E</color>
+    <color name="splash_background">#171C4E</color>
 
-    <!-- Fixed launcher identity; supporting UI tokens adapt to the dark surface. -->
-    <color name="brand_launcher_background">#0B1220</color>
-    <color name="brand_teal">#00796B</color>
-    <color name="brand_text_accent">#66DCC4</color>
-    <color name="brand_mint">#00C896</color>
-    <color name="brand_canvas">#101417</color>
-    <color name="brand_icon_ink">#F8FAFC</color>
-    <color name="brand_icon_inactive">#B2B9C4</color>
-    <color name="brand_art_surface">#272A2D</color>
-    <color name="brand_art_border">#45464C</color>
-    <color name="brand_art_muted">#A2A7B4</color>
-    <color name="brand_art_line">#45464C</color>
-    <color name="brand_art_wash">#103A33</color>
-    <color name="brand_splash_primary">#00796B</color>
-    <color name="curve_bar">#1D302B</color>
-    <color name="curve_bubble">#7CF2C9</color>
-    <color name="curve_icon">#B8BAC0</color>
-    <color name="curve_icon_selected">#00201A</color>
-    <!-- Ledger: signed-in screens. Neutral paper, ink marks; red and green only for meaning. -->
-    <color name="paper">#0F1312</color>
-    <color name="rule">#2C3432</color>
-    <color name="mark">#C9D5D1</color>
-    <color name="card">#1A211F</color>
-    <color name="hero_chip">#1FFFFFFF</color>
+    <color name="brand_launcher_background">#171C4E</color>
+    <color name="brand_teal">#2B3595</color>
+    <color name="brand_text_accent">#9EA8FF</color>
+    <color name="brand_mint">#FF8F70</color>
+    <color name="brand_canvas">#0D0E14</color>
+    <color name="brand_icon_ink">#F0F1F7</color>
+    <color name="brand_icon_inactive">#A5A9BE</color>
+    <color name="brand_art_surface">#1E2130</color>
+    <color name="brand_art_border">#32364A</color>
+    <color name="brand_art_muted">#8B8FA6</color>
+    <color name="brand_art_line">#2E3247</color>
+    <color name="brand_art_wash">#1E245C</color>
+    <color name="brand_splash_primary">#293282</color>
+
+    <!-- Floating capsule bottom nav -->
+    <color name="curve_bar">#181B28</color>
+    <color name="curve_bubble">#293282</color>
+    <color name="curve_icon">#A5A9BE</color>
+    <color name="curve_icon_selected">#E4E7FF</color>
+
+    <!-- Studio surface aliases -->
+    <color name="paper">#0D0E14</color>
+    <color name="rule">#272A3A</color>
+    <color name="mark">#C9CEEA</color>
+    <color name="card">#161822</color>
+    <color name="hero_chip">#24FFFFFF</color>
     <color name="hero_track">#33FFFFFF</color>
-    <color name="hero_fill">#005143</color>
-    <color name="on_hero">#C8F7EA</color>
+    <color name="hero_fill">#1E245C</color>
+    <color name="on_hero">#EEF0FF</color>
 </resources>

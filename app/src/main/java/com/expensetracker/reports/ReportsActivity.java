@@ -72,19 +72,13 @@ public class ReportsActivity extends BaseActivity {
         }
         setUpToolbar(R.string.reports_title, false);
         setUpBottomNav(R.id.nav_reports);
-        findViewById(R.id.btn_where).setOnClickListener(v -> {
-            View list = findViewById(R.id.list_categories);
-            boolean open = list.getVisibility() != View.VISIBLE;
-            list.setVisibility(open ? View.VISIBLE : View.GONE);
-            ((com.google.android.material.button.MaterialButton) v).setIconResource(
-                    open ? R.drawable.ic_expand_less : R.drawable.ic_expand_more);
-        });
         findViewById(R.id.btn_export).setOnClickListener(v -> chooseExport());
         viewModel = new ViewModelProvider(this).get(SummaryViewModel.class);
 
         MonthSelectorView selector = findViewById(R.id.month_selector);
         selector.setMonth(viewModel.getMonth().getValue());
         selector.setOnMonthChangeListener(viewModel::setMonth);
+        viewModel.getMonth().observe(this, selector::setMonth);
 
         incomeView = findViewById(R.id.tv_income);
         expenseView = findViewById(R.id.tv_expense);
@@ -189,11 +183,6 @@ public class ReportsActivity extends BaseActivity {
         incomeView.setTextColor(ContextCompat.getColor(this, R.color.income));
         balanceView.setTextColor(ContextCompat.getColor(this,
                 totals.balance() >= 0 ? R.color.on_surface : R.color.negative));
-        ((InsightChartView) findViewById(R.id.chart_flow)).bars(
-                new float[] {(float) totals.income, (float) totals.expense},
-                new String[] {getString(R.string.insight_in), getString(R.string.insight_out)},
-                ContextCompat.getColor(this, R.color.income),
-                ContextCompat.getColor(this, R.color.negative));
         contentGroup.setVisibility(totals.hasTransactions ? View.VISIBLE : View.GONE);
         emptyState.setVisibility(totals.hasTransactions ? View.GONE : View.VISIBLE);
     }
@@ -208,71 +197,18 @@ public class ReportsActivity extends BaseActivity {
         String against = compared < 31
                 ? getString(R.string.ledger_same_days, previous) : previous;
         TextView delta = findViewById(R.id.tv_headline);
-        delta.setVisibility(before > 0 ? View.VISIBLE : View.GONE);
-        String headline = getString(now >= before
-                ? R.string.ledger_delta_more : R.string.ledger_delta_less,
-                MoneyFormatter.format(Math.abs(now - before)), against);
+        String headline = before > 0
+                ? getString(now >= before ? R.string.ledger_delta_more : R.string.ledger_delta_less,
+                        MoneyFormatter.format(Math.abs(now - before)), against)
+                : getString(R.string.ledger_headline_plain, MoneyFormatter.format(now),
+                        month.label());
         delta.setText(headline);
+        delta.setVisibility(now > 0 || before > 0 ? View.VISIBLE : View.GONE);
         String legend = getString(R.string.ledger_legend, month.monthName(), previous);
         ((TextView) findViewById(R.id.tv_legend)).setText(legend);
         CumulativeChartView chart = findViewById(R.id.chart_cumulative);
         chart.set(trend, previousTrend, Math.min(compared, trend.size()));
         chart.setContentDescription(headline);
-        showDays(Math.min(compared, trend.size()));
-    }
-
-    /** Daily average, biggest day, days without spending and a bar for each week. */
-    private void showDays(int days) {
-        double peak = 0;
-        int quiet = 0;
-        float[] weeks = new float[(days + 6) / 7];
-        String[] labels = new String[weeks.length];
-        for (int d = 0; d < days; d++) {
-            double spent = trend.get(d).expense;
-            peak = Math.max(peak, spent);
-            quiet += spent <= 0 ? 1 : 0;
-            weeks[d / 7] += (float) spent;
-            labels[d / 7] = (d / 7 * 7 + 1) + "–" + (d + 1);
-        }
-        double total = CumulativeChartView.sum(trend, days);
-        ((TextView) findViewById(R.id.tv_avg))
-                .setText(MoneyFormatter.format(days > 0 ? total / days : 0));
-        ((TextView) findViewById(R.id.tv_peak)).setText(MoneyFormatter.format(peak));
-        ((TextView) findViewById(R.id.tv_quiet)).setText(String.valueOf(quiet));
-        ((InsightChartView) findViewById(R.id.chart_weeks)).bars(weeks, labels,
-                ContextCompat.getColor(this, R.color.primary));
-    }
-
-    /** The four largest categories and the rest, as a ring with a matching key. */
-    private void showShares(double total) {
-        int[] colors = {0xFF4C8DFF, 0xFFFF8A4C, 0xFF2BB8A3, 0xFFB36BFF, 0xFF9AA0A6};
-        float[] values = new float[5];
-        android.text.SpannableStringBuilder key = new android.text.SpannableStringBuilder();
-        double rest = total;
-        int used = 0;
-        for (CategoryTotal category : categories) {
-            if (used == 4 || category.total <= 0) {
-                break;
-            }
-            values[used] = (float) category.total;
-            rest -= category.total;
-            addKey(key, colors[used++], category.name, category.total / total);
-        }
-        if (rest > 0.005) {
-            values[4] = (float) rest;
-            addKey(key, colors[4], getString(R.string.insight_other), rest / total);
-        }
-        ((InsightChartView) findViewById(R.id.chart_donut)).donut(values, colors);
-        ((TextView) findViewById(R.id.tv_top)).setText(key);
-    }
-
-    private static void addKey(android.text.SpannableStringBuilder key, int color,
-            String name, double share) {
-        int start = key.length();
-        key.append("● ");
-        key.setSpan(new android.text.style.ForegroundColorSpan(color), start, key.length(), 0);
-        key.append(name).append("  ").append(String.valueOf(Math.round(share * 100)))
-                .append("%\n");
     }
 
     /** Ranked by amount; bar length is relative to the largest, the change is in words. */
@@ -283,10 +219,12 @@ public class ReportsActivity extends BaseActivity {
         for (CategoryTotal category : categories) {
             total += category.total;
         }
-        showShares(total > 0 ? total : 1);
+        TextView noExpenses = findViewById(R.id.tv_category_empty);
         if (total <= 0) {
+            noExpenses.setVisibility(View.VISIBLE);
             return;
         }
+        noExpenses.setVisibility(View.GONE);
         Map<Long, Double> before = new HashMap<>();
         for (CategoryTotal category : previousCategories) {
             before.put(category.categoryId, category.total);

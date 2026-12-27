@@ -10,7 +10,7 @@
 <ImageView android:tag="float" android:layout_width="36dp" android:layout_height="36dp" android:layout_gravity="top|center_horizontal" android:layout_marginTop="8dp" android:importantForAccessibility="no" android:src="@drawable/art_sparkles"/>
 <ImageView android:id="@+id/auth_logo" android:layout_width="132dp" android:layout_height="132dp" android:layout_gravity="center" android:contentDescription="@string/app_name" android:src="@mipmap/ic_launcher_round"/>
 </FrameLayout>
-<TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="@dimen/space_lg" android:fontFamily="@font/shrikhand" android:gravity="center" android:text="@string/auth_headline" android:textColor="?attr/colorPrimary" android:textSize="32sp"/>
+<TextView style="@style/Widget.ExpenseTracker.ScreenTitle" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="@dimen/space_lg" android:gravity="center" android:text="@string/auth_headline" android:textColor="?attr/colorPrimary" android:textSize="32sp"/>
 <TextView android:id="@+id/auth_benefit" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="@dimen/space_md" android:gravity="center" android:minLines="2" android:text="@string/auth_benefit_sms" android:textColor="?attr/colorOnSurface" android:textSize="16sp"/>
 <View android:layout_width="1dp" android:layout_height="0dp" android:layout_weight="1"/>
 <TextView android:id="@+id/tv_plan_ready" android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center" android:text="@string/plan_ready" android:textColor="?attr/colorPrimary" android:textSize="16sp" android:textStyle="bold" android:visibility="gone"/>

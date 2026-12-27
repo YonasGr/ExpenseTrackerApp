@@ -55,4 +55,22 @@ public final class EdgeToEdgeHelper {
         ViewCompat.requestApplyInsets(root);
     }
 
+    /** Adds the system navigation bar inset to a FAB's XML bottom margin so it clears the dock. */
+    public static void applyFabBottomInset(@NonNull View fab) {
+        if (!(fab.getLayoutParams() instanceof android.view.ViewGroup.MarginLayoutParams)) {
+            return;
+        }
+        final int initialBottom =
+                ((android.view.ViewGroup.MarginLayoutParams) fab.getLayoutParams()).bottomMargin;
+        ViewCompat.setOnApplyWindowInsetsListener(fab, (v, windowInsets) -> {
+            Insets bars = windowInsets.getInsets(WindowInsetsCompat.Type.systemBars());
+            android.view.ViewGroup.MarginLayoutParams lp =
+                    (android.view.ViewGroup.MarginLayoutParams) v.getLayoutParams();
+            lp.bottomMargin = initialBottom + bars.bottom;
+            v.setLayoutParams(lp);
+            return windowInsets;
+        });
+        ViewCompat.requestApplyInsets(fab);
+    }
+
 }

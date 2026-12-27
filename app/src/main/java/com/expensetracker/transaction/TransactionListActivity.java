@@ -124,6 +124,7 @@ public class TransactionListActivity extends BaseActivity {
             setUpMonthSelector();
             viewModel.getCategories().observe(this, this::showCategoryFilter);
             View addButton = findViewById(R.id.btn_add_transaction);
+            com.expensetracker.ui.EdgeToEdgeHelper.applyFabBottomInset(addButton);
             Motion.attachTactilePress(addButton);
             addButton.setOnClickListener(v -> {
                 Motion.tapHaptic(v);
@@ -204,6 +205,7 @@ public class TransactionListActivity extends BaseActivity {
         MonthSelectorView selector = findViewById(R.id.month_selector);
         selector.setMonth(viewModel.getMonth());
         selector.setOnMonthChangeListener(viewModel::setMonth);
+        viewModel.getSelectedMonth().observe(this, selector::setMonth);
     }
 
     // ---- Search and sorting ----
@@ -326,18 +328,9 @@ public class TransactionListActivity extends BaseActivity {
         // A search looks at every month, so the month control would be misleading.
         boolean showMonth = !singleCategory && !viewModel.coversEveryMonth();
         monthSelector.setVisibility(showMonth ? View.VISIBLE : View.GONE);
-        double in = 0;
-        double out = 0;
-        for (TransactionWithCategory item : items) {
-            if (EntryType.INCOME.equals(item.transaction.type)) {
-                in += item.transaction.amount;
-            } else {
-                out += item.transaction.amount;
-            }
-        }
         totalsView.setVisibility(items.isEmpty() ? View.GONE : View.VISIBLE);
-        totalsView.setText(getString(R.string.ledger_list_totals,
-                MoneyFormatter.format(out), MoneyFormatter.format(in)));
+        totalsView.setText(getResources().getQuantityString(
+                R.plurals.transactions_count, items.size(), items.size()));
     }
 
     /** Rebuilds the category filter ("All" plus the type's categories), keeping the selection. */

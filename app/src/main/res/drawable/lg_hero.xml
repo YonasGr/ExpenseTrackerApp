@@ -1,2 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
-<shape xmlns:android="http://schemas.android.com/apk/res/android"><solid android:color="@color/hero_fill"/><corners android:topLeftRadius="40dp" android:topRightRadius="16dp" android:bottomRightRadius="40dp" android:bottomLeftRadius="16dp"/></shape>
+<shape xmlns:android="http://schemas.android.com/apk/res/android">
+    <gradient
+        android:angle="135"
+        android:endColor="#29348A"
+        android:startColor="@color/hero_fill"
+        android:type="linear" />
+    <corners android:radius="@dimen/corner_hero" />
+</shape>
