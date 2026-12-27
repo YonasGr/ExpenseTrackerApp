@@ -194,12 +194,9 @@
     </style>
 
     <style name="TextAppearance.ExpenseTracker.Toolbar" parent="TextAppearance.Material3.TitleLarge">
-        <item name="android:fontFamily">@font/mulish</item>
-        <item name="fontFamily">@font/mulish</item>
-        <item name="android:textStyle">bold</item>
-        <item name="android:textSize">28sp</item>
+        <item name="android:fontFamily">@font/shrikhand</item>
+        <item name="fontFamily">@font/shrikhand</item>
         <item name="android:textColor">?attr/colorPrimary</item>
-        <item name="android:letterSpacing">-0.01</item>
     </style>
 
     <!-- Large page heading used by the sign-in and setup screens (headline-lg). -->
@@ -289,6 +286,7 @@
 
     <!-- Buttons: full-pill, 48dp, ink fill -->
     <style name="Widget.ExpenseTracker.Button" parent="Widget.Material3Expressive.Button">
+        <item name="cornerRadius">28dp</item>
         <item name="android:insetTop">0dp</item>
         <item name="android:insetBottom">0dp</item>
         <item name="android:minHeight">@dimen/button_height</item>

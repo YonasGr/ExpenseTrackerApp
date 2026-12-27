@@ -371,4 +371,11 @@
     <string name="perm_storage">Files: needed on this phone to save your backups.</string>
     <string name="perm_allow">Allow and continue</string>
     <string name="perm_later">Not now</string>
+    <string name="payees_title">People and shops</string>
+    <string name="payees_about">Save who you pay or who pays you. Their payments are filed in the category you choose.</string>
+    <string name="payee_name">Name as it appears in messages</string>
+    <string name="payee_expense">Expense</string>
+    <string name="payee_income">Income</string>
+    <string name="payee_saved">Saved.</string>
+    <string name="payee_too_short">Enter at least 3 letters and pick a category.</string>
 </resources>

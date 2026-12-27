@@ -42,4 +42,11 @@
     <string name="perm_storage">ፋይሎች፦ መጠባበቂያ ለማስቀመጥ ያስፈልጋል።</string>
     <string name="perm_allow">ፍቀድ እና ቀጥል</string>
     <string name="perm_later">አሁን አይደለም</string>
+    <string name="payees_title">ሰዎች እና ሱቆች</string>
+    <string name="payees_about">የሚከፍሏቸውን ወይም የሚከፍሉዎትን ያስቀምጡ። ክፍያዎቻቸው በመረጡት ምድብ ይመዘገባሉ።</string>
+    <string name="payee_name">በመልዕክቱ ላይ እንደሚታየው ስም</string>
+    <string name="payee_expense">ወጪ</string>
+    <string name="payee_income">ገቢ</string>
+    <string name="payee_saved">ተቀምጧል።</string>
+    <string name="payee_too_short">ቢያንስ 3 ፊደላት ያስገቡ እና ምድብ ይምረጡ።</string>
 </resources>

@@ -14,6 +14,9 @@ import java.util.List;
 
 @Dao
 public interface CategoryDao {
+    @androidx.room.Query("SELECT * FROM categories WHERE userId = :userId AND type = :type ORDER BY name")
+    java.util.List<com.expensetracker.data.entity.Category> categoriesForPayees(long userId, String type);
+
 
     @Insert
     long insertCategory(Category category);

@@ -64,6 +64,8 @@ public class ProfileActivity extends BaseActivity {
                                         androidx.core.os.LocaleListCompat.forLanguageTags(
                                                 new String[]{"en", "am", "om"}[which])))
                         .show());
+        setRow(R.id.row_payees, R.drawable.ic_categories, R.string.payees_title,
+                () -> startActivity(new Intent(this, com.expensetracker.payee.PayeesActivity.class)));
         setRow(R.id.row_categories, R.drawable.ic_categories, R.string.categories_title,
                 () -> startActivity(new Intent(this, CategoryActivity.class)));
         setRow(R.id.row_goals, R.drawable.ic_goal, R.string.goals_title,

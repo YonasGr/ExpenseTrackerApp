@@ -42,4 +42,11 @@
     <string name="perm_storage">Faayilii: kuusaa olkaa\'uuf barbaachisa.</string>
     <string name="perm_allow">Hayyami, itti fufi</string>
     <string name="perm_later">Amma miti</string>
+    <string name="payees_title">Namootaa fi suuqiiwwan</string>
+    <string name="payees_about">Nama kaffaltuuf yookaan isiniif kaffalu olkaa\'aa. Kaffaltiin isaanii ramaddii filattan keessatti galmaa\'a.</string>
+    <string name="payee_name">Maqaa akka ergaa irratti mul\'atu</string>
+    <string name="payee_expense">Baasii</string>
+    <string name="payee_income">Galii</string>
+    <string name="payee_saved">Olkaa\'ameera.</string>
+    <string name="payee_too_short">Qubee 3 ol galchaa, ramaddii filadhaa.</string>
 </resources>

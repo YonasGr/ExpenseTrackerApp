@@ -72,6 +72,7 @@ public final class SmsImporter {
             report.error = e.toString();
         }
         SmsSyncPrefs.setLastSync(context, System.currentTimeMillis());
+        com.expensetracker.payee.PayeeRules.apply(context, repo, userId);
         return report;
     }
 

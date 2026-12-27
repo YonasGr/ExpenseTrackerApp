@@ -16,7 +16,7 @@
     <dimen name="section_spacing">20dp</dimen>
 
     <!-- Shapes: xl 24 bento containers, lg 20 cards and rows, md 16, DEFAULT 12 fields and icon badges. -->
-    <dimen name="corner_card">28dp</dimen>
+    <dimen name="corner_card">24dp</dimen>
     <dimen name="corner_tile">24dp</dimen>
     <dimen name="corner_field">16dp</dimen>
     <dimen name="corner_icon">12dp</dimen>

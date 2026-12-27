@@ -161,6 +161,22 @@ public class TransactionFormActivity extends BaseActivity {
         etAmount = findViewById(R.id.et_amount);
         dateButton = findViewById(R.id.btn_date);
         etNote = findViewById(R.id.et_note);
+        etNote.addTextChangedListener(new android.text.TextWatcher() {
+            @Override
+            public void beforeTextChanged(CharSequence s, int start, int count, int after) {
+            }
+
+            @Override
+            public void onTextChanged(CharSequence s, int start, int before, int count) {
+            }
+
+            @Override
+            public void afterTextChanged(android.text.Editable s) {
+                if (etNote.hasFocus()) {
+                    pickSavedCategory(s.toString());
+                }
+            }
+        });
         categorySpinner = findViewById(R.id.sp_category);
         saveButton = findViewById(R.id.btn_save);
         setUpRepeat();
@@ -290,6 +306,19 @@ public class TransactionFormActivity extends BaseActivity {
         viewModel.setType(transaction.type);
         // The list may have arrived first and will not be sent again if the type did not change.
         showCategories(categories);
+    }
+
+    /** A saved name typed into the note picks its category. */
+    private void pickSavedCategory(String note) {
+        long userId = com.expensetracker.ExpensetrackerApp.from(this).getSessionManager().getUserId();
+        for (int i = 0; i < categories.size(); i++) {
+            if (categories.get(i).name.equals(com.expensetracker.payee.PayeeRules.categoryFor(
+                    this, userId, categories.get(i).type, note))) {
+                categorySpinner.setSelection(i);
+                showCategoryChips(i);
+                return;
+            }
+        }
     }
 
     /** Fills the spinner, selecting the pending category if it is in this list, else the same one as before. */

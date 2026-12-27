@@ -31,6 +31,7 @@ public class ExpensetrackerApp extends Application {
     public void onCreate() {
         super.onCreate();
         com.expensetracker.ui.Notice.register(this);
+        com.expensetracker.ui.Entrance.register(this);
         ThemeSetting.apply(this);
         NotificationChannels.register(this);
         ioExecutor = Executors.newFixedThreadPool(2);

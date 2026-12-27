@@ -35,6 +35,8 @@ public final class SmsReceiver extends BroadcastReceiver {
                 if (parsed != null && app.getSessionManager().isSignedIn()) {
                     app.getRepository().importSms(
                             app.getSessionManager().getUserId(), parsed, received);
+                    com.expensetracker.payee.PayeeRules.apply(app, app.getRepository(),
+                            app.getSessionManager().getUserId());
                 }
             } finally {
                 pending.finish();
