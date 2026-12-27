@@ -49,4 +49,6 @@
     <string name="payee_income">ገቢ</string>
     <string name="payee_saved">ተቀምጧል።</string>
     <string name="payee_too_short">ቢያንስ 3 ፊደላት ያስገቡ እና ምድብ ይምረጡ።</string>
+    <string name="payee_pick">ከመልዕክቶችዎ ይምረጡ</string>
+    <string name="payee_none_found">አዲስ ስም አልተገኘም። ከታች ይጻፉ።</string>
 </resources>

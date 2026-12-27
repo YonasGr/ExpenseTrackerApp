@@ -29,6 +29,16 @@ public final class PayeesActivity extends BaseActivity {
     private Spinner type;
     private Spinner category;
     private long userId;
+    /** Category to preselect for a name picked from messages. */
+    private String suggested;
+
+    /** A name found in imported messages, with how often and how it was last filed. */
+    private static final class Found {
+        String name;
+        String type;
+        String category;
+        int times;
+    }
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -53,6 +63,7 @@ public final class PayeesActivity extends BaseActivity {
             public void onNothingSelected(AdapterView<?> parent) {
             }
         });
+        findViewById(R.id.btn_pick_payee).setOnClickListener(v -> pickFromMessages());
         findViewById(R.id.btn_add_payee).setOnClickListener(v -> add());
         showSaved();
     }
@@ -76,8 +87,82 @@ public final class PayeesActivity extends BaseActivity {
                     .categoriesForPayees(userId, wanted)) {
                 names.add(c.name);
             }
-            runOnUiThread(() -> fill(category, names.toArray(new String[0])));
+            runOnUiThread(() -> {
+                fill(category, names.toArray(new String[0]));
+                if (names.contains(suggested)) {
+                    category.setSelection(names.indexOf(suggested));
+                }
+            });
         });
+    }
+
+    /** Lists unsaved names from bank messages, most frequent first. */
+    private void pickFromMessages() {
+        ExpensetrackerApp app = ExpensetrackerApp.from(this);
+        java.util.Set<String> saved = new java.util.HashSet<>();
+        for (String key : PayeeRules.prefs(this, userId).getAll().keySet()) {
+            saved.add(key.toLowerCase(java.util.Locale.ROOT));
+        }
+        app.getIoExecutor().execute(() -> {
+            AppDatabase db = AppDatabase.getInstance(app);
+            Map<String, Found> byName = new java.util.LinkedHashMap<>();
+            for (com.expensetracker.data.entity.Transaction t
+                    : db.transactionDao().smsImports(userId)) {
+                int split = t.note == null ? -1 : t.note.indexOf(" · ");
+                if (split < 0) {
+                    continue;
+                }
+                String who = t.note.substring(split + 3).trim();
+                String key = who.toLowerCase(java.util.Locale.ROOT);
+                // Skip account and phone numbers, and anyone already saved.
+                if (who.length() < 3 || !who.matches(".*\\p{L}.*") || saved.contains(key)) {
+                    continue;
+                }
+                Found found = byName.get(key);
+                if (found == null) {
+                    found = new Found();
+                    found.name = who;
+                    found.type = t.type;
+                    byName.put(key, found);
+                }
+                found.times++;
+                Category c = db.categoryDao().findById(t.categoryId);
+                if (found.category == null && found.type.equals(t.type)
+                        && c != null && !"Other".equals(c.name)) {
+                    found.category = c.name;
+                }
+            }
+            List<Found> choices = new ArrayList<>(byName.values());
+            java.util.Collections.sort(choices, (a, b) -> b.times - a.times);
+            runOnUiThread(() -> showChoices(choices));
+        });
+    }
+
+    private void showChoices(List<Found> choices) {
+        if (isFinishing() || isDestroyed()) {
+            return;
+        }
+        if (choices.isEmpty()) {
+            Notice.post(this, R.string.payee_none_found);
+            return;
+        }
+        String[] labels = new String[choices.size()];
+        for (int i = 0; i < labels.length; i++) {
+            Found f = choices.get(i);
+            labels[i] = f.name + "  ·  " + getString(EntryType.INCOME.equals(f.type)
+                    ? R.string.payee_income : R.string.payee_expense) + "  ×" + f.times;
+        }
+        new MaterialAlertDialogBuilder(this)
+                .setTitle(R.string.payee_pick)
+                .setItems(labels, (dialog, which) -> {
+                    Found f = choices.get(which);
+                    name.setText(f.name);
+                    suggested = f.category;
+                    type.setSelection(EntryType.INCOME.equals(f.type) ? 1 : 0);
+                    loadCategories();
+                })
+                .setNegativeButton(android.R.string.cancel, null)
+                .show();
     }
 
     private void add() {

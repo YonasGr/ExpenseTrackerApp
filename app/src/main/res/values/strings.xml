@@ -378,4 +378,6 @@
     <string name="payee_income">Income</string>
     <string name="payee_saved">Saved.</string>
     <string name="payee_too_short">Enter at least 3 letters and pick a category.</string>
+    <string name="payee_pick">Choose from your messages</string>
+    <string name="payee_none_found">No new names found yet. Type one below.</string>
 </resources>

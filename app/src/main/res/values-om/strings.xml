@@ -49,4 +49,6 @@
     <string name="payee_income">Galii</string>
     <string name="payee_saved">Olkaa\'ameera.</string>
     <string name="payee_too_short">Qubee 3 ol galchaa, ramaddii filadhaa.</string>
+    <string name="payee_pick">Ergaa keessan keessaa filadhaa</string>
+    <string name="payee_none_found">Maqaan haaraan hin argamne. Gadiitti barreessaa.</string>
 </resources>

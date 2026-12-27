@@ -112,6 +112,10 @@ public interface TransactionDao {
     @Query("SELECT COUNT(*) FROM transactions WHERE userId = :userId AND smsRef = :ref")
     int countBySmsRef(long userId, String ref);
 
+    @Query("SELECT * FROM transactions WHERE userId = :userId AND smsRef IS NOT NULL "
+            + "ORDER BY date DESC")
+    java.util.List<Transaction> smsImports(long userId);
+
     /** Imported entries still filed under the fallback category, newest first. */
     @Query("SELECT t.* FROM transactions t JOIN categories c ON c.id = t.categoryId "
             + "WHERE t.userId = :userId AND t.smsRef IS NOT NULL AND c.isDefault = 1 "
