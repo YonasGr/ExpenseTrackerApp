@@ -304,9 +304,9 @@ public class DashboardActivity extends BaseActivity {
         app.getIoExecutor().execute(() -> {
             // Once per account, so a category the person later deletes stays deleted.
             android.content.SharedPreferences seen = getSharedPreferences("categories", MODE_PRIVATE);
-            if (!seen.getBoolean("v2_" + userId, false)) {
+            if (!seen.getBoolean("v3_" + userId, false)) {
                 app.getRepository().addNewDefaultCategories(userId);
-                seen.edit().putBoolean("v2_" + userId, true).apply();
+                seen.edit().putBoolean("v3_" + userId, true).apply();
             }
             com.expensetracker.payee.PayeeRules.apply(app, app.getRepository(), userId);
             int count = com.expensetracker.sms.ReviewActivity.pending(app, userId).size();

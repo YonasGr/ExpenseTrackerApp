@@ -70,7 +70,7 @@ public interface TransactionDao {
             long userId, long start, long end, int limit);
 
     @Query("SELECT type, SUM(amount) AS total FROM transactions "
-            + "WHERE userId = :userId AND date BETWEEN :start AND :end GROUP BY type")
+            + "WHERE userId = :userId AND date BETWEEN :start AND :end" + com.expensetracker.data.CategoryFamilies.COUNTED + "GROUP BY type")
     LiveData<List<TypeTotal>> observeTotals(long userId, long start, long end);
 
     /** Every expense category, including those with no spending (total 0), biggest first. */
@@ -78,17 +78,18 @@ public interface TransactionDao {
             + "COALESCE(SUM(t.amount), 0) AS total "
             + "FROM categories c LEFT JOIN transactions t ON t.categoryId = c.id "
             + "AND t.type = 'EXPENSE' AND t.date BETWEEN :start AND :end "
-            + "WHERE c.userId = :userId AND c.type = 'EXPENSE' "
+            + "WHERE c.userId = :userId AND c.type = 'EXPENSE' AND c.name NOT IN "
+            + com.expensetracker.data.CategoryFamilies.NEUTRAL + " "
             + "GROUP BY c.id ORDER BY total DESC, c.name COLLATE NOCASE")
     LiveData<List<CategoryTotal>> observeExpenseByCategory(long userId, long start, long end);
 
     @Query("SELECT CAST(strftime('%d', date / 1000, 'unixepoch', 'localtime') AS INTEGER) AS day, "
             + "type, SUM(amount) AS total FROM transactions "
-            + "WHERE userId = :userId AND date BETWEEN :start AND :end GROUP BY day, type")
+            + "WHERE userId = :userId AND date BETWEEN :start AND :end" + com.expensetracker.data.CategoryFamilies.COUNTED + "GROUP BY day, type")
     LiveData<List<DayTypeTotal>> observeDaily(long userId, long start, long end);
 
     @Query("SELECT COALESCE(SUM(amount), 0) FROM transactions "
-            + "WHERE userId = :userId AND type = 'EXPENSE' AND date BETWEEN :start AND :end")
+            + "WHERE userId = :userId AND type = 'EXPENSE' AND date BETWEEN :start AND :end" + com.expensetracker.data.CategoryFamilies.COUNTED)
     LiveData<Double> observeExpenseTotal(long userId, long start, long end);
 
     /** Oldest first, for the exported file. */

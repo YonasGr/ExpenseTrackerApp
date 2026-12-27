@@ -57,6 +57,22 @@ public final class DefaultCategories {
         List<Category> categories = new ArrayList<>();
         add(categories, userId, EntryType.EXPENSE, EXPENSE);
         add(categories, userId, EntryType.INCOME, INCOME);
+                java.util.Set<String> have = new java.util.HashSet<>();
+        for (Category c : categories) {
+            have.add(c.type + c.name);
+        }
+        for (String type : new String[]{"EXPENSE", "INCOME"}) {
+            String[][] families = "INCOME".equals(type)
+                    ? CategoryFamilies.INCOME : CategoryFamilies.EXPENSE;
+            for (int i = 0; i < families.length; i++) {
+                for (String name : families[i][2].split(",")) {
+                    if (have.add(type + name)) {
+                        categories.add(Category.create(userId, name, type,
+                                CategoryFamilies.COLORS[i], families[i][1], true));
+                    }
+                }
+            }
+        }
         return categories;
     }
 

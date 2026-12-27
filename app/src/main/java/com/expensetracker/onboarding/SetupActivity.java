@@ -132,6 +132,7 @@ public class SetupActivity extends AppCompatActivity {
             }
         });
         showStep();
+        askWhoYouAre();
     }
 
     @Override
@@ -326,6 +327,35 @@ public class SetupActivity extends AppCompatActivity {
         }
         AmountParser.Result result = AmountParser.parse(text);
         return result.isValid() ? result.value : 0;
+    }
+
+    private void askWhoYouAre() {
+        android.content.SharedPreferences about = getSharedPreferences("about_me", MODE_PRIVATE);
+        if (about.contains("typical")) {
+            return;
+        }
+        String[] typical = {
+                "Family allowance,Cost-sharing cash,Scholarship,Tutoring,Dorm and printing,School supplies",
+                "Salary,Overtime,Per diem,Bonus,Transport,Rent",
+                "Sales,Service fees,Stock to resell,Delivery costs,Money held for others,Seller share",
+                "Crop sales,Livestock sales,Dairy and eggs,Seed and fertiliser,Animal feed",
+                "Side hustle,Resale commission,Freelance,Money held for others,Seller share",
+                "Pension,Rental income,Household money,Medicine,Iddir"};
+        boolean[] picked = new boolean[typical.length];
+        new com.google.android.material.dialog.MaterialAlertDialogBuilder(this)
+                .setTitle(R.string.about_you_title)
+                .setMultiChoiceItems(R.array.about_you, picked,
+                        (dialog, which, checked) -> picked[which] = checked)
+                .setPositiveButton(R.string.action_save, (dialog, which) -> {
+                    java.util.Set<String> names = new java.util.HashSet<>();
+                    for (int i = 0; i < picked.length; i++) {
+                        if (picked[i]) {
+                            java.util.Collections.addAll(names, typical[i].split(","));
+                        }
+                    }
+                    about.edit().putStringSet("typical", names).apply();
+                })
+                .show();
     }
 
     private void skip() {

@@ -51,4 +51,5 @@
     <string name="payee_too_short">ቢያንስ 3 ፊደላት ያስገቡ እና ምድብ ይምረጡ።</string>
     <string name="payee_pick">ከመልዕክቶችዎ ይምረጡ</string>
     <string name="payee_none_found">አዲስ ስም አልተገኘም። ከታች ይጻፉ።</string>
+    <string name="about_you_title">የትኛው እርስዎን ይገልጻል?</string>
 </resources>

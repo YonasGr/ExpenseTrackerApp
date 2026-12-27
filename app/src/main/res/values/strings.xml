@@ -380,4 +380,13 @@
     <string name="payee_too_short">Enter at least 3 letters and pick a category.</string>
     <string name="payee_pick">Choose from your messages</string>
     <string name="payee_none_found">No new names found yet. Type one below.</string>
+    <string name="about_you_title">Which of these describe you?</string>
+    <string-array name="about_you">
+        <item>Student</item>
+        <item>Employed</item>
+        <item>Trader or business owner</item>
+        <item>Farmer or herder</item>
+        <item>Side hustler or reseller</item>
+        <item>Retired or at home</item>
+    </string-array>
 </resources>

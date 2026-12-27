@@ -51,4 +51,5 @@
     <string name="payee_too_short">Qubee 3 ol galchaa, ramaddii filadhaa.</string>
     <string name="payee_pick">Ergaa keessan keessaa filadhaa</string>
     <string name="payee_none_found">Maqaan haaraan hin argamne. Gadiitti barreessaa.</string>
+    <string name="about_you_title">Isaan kana keessaa kamtu isin ibsa?</string>
 </resources>

@@ -325,6 +325,8 @@ public class TransactionFormActivity extends BaseActivity {
     private void showCategories(List<Category> list) {
         long target = pendingCategoryId != 0 ? pendingCategoryId : selectedCategoryId();
         categories = new ArrayList<>(list);
+        android.content.SharedPreferences about = getSharedPreferences("about_me", MODE_PRIVATE);
+        java.util.Collections.sort(categories, (a, b) -> rank(about, a.name) - rank(about, b.name));
         List<String> names = new ArrayList<>();
         int selection = 0;
         for (int i = 0; i < categories.size(); i++) {
@@ -342,6 +344,54 @@ public class TransactionFormActivity extends BaseActivity {
         categorySpinner.setAdapter(adapter);
         categorySpinner.setSelection(selection);
         showCategoryChips(selection);
+    }
+
+    /** Recently chosen, then typical for this person, then the rest, with "Other" last. */
+    private static int rank(android.content.SharedPreferences about, String name) {
+        if ("Other".equals(name)) {
+            return 3;
+        }
+        if (about.getStringSet("recent", java.util.Collections.emptySet()).contains(name)) {
+            return 0;
+        }
+        return about.getStringSet("typical", java.util.Collections.emptySet()).contains(name) ? 1 : 2;
+    }
+
+    /** Two short lists: pick a family, then a category inside it. */
+    private void browseFamilies() {
+        java.util.Map<String, List<Integer>> families = new java.util.LinkedHashMap<>();
+        for (int i = 0; i < categories.size(); i++) {
+            Category c = categories.get(i);
+            families.computeIfAbsent(com.expensetracker.data.CategoryFamilies
+                    .familyOf(c.type, c.name), key -> new ArrayList<>()).add(i);
+        }
+        String[] titles = families.keySet().toArray(new String[0]);
+        new com.google.android.material.dialog.MaterialAlertDialogBuilder(this)
+                .setTitle(R.string.label_category)
+                .setItems(titles, (dialog, which) -> {
+                    List<Integer> members = families.get(titles[which]);
+                    String[] names = new String[members.size()];
+                    for (int i = 0; i < names.length; i++) {
+                        names[i] = categories.get(members.get(i)).name;
+                    }
+                    new com.google.android.material.dialog.MaterialAlertDialogBuilder(this)
+                            .setTitle(titles[which])
+                            .setItems(names, (d, picked) -> {
+                                android.content.SharedPreferences about =
+                                        getSharedPreferences("about_me", MODE_PRIVATE);
+                                java.util.Set<String> recent = new java.util.HashSet<>(about
+                                        .getStringSet("recent", new java.util.HashSet<>()));
+                                if (recent.size() >= 6) {
+                                    recent.clear();
+                                }
+                                recent.add(names[picked]);
+                                about.edit().putStringSet("recent", recent).apply();
+                                categorySpinner.setSelection(members.get(picked));
+                                showCategoryChips(members.get(picked));
+                            })
+                            .show();
+                })
+                .show();
     }
 
     /** Mirrors the (hidden) spinner as a grid of icon chips; tapping a chip selects the spinner row. */
@@ -369,10 +419,7 @@ public class TransactionFormActivity extends BaseActivity {
             more.setId(View.generateViewId());
             more.setText(R.string.ledger_all_categories_chip);
             more.setCheckable(false);
-            more.setOnClickListener(v -> {
-                allCategories = true;
-                showCategoryChips(categorySpinner.getSelectedItemPosition());
-            });
+            more.setOnClickListener(v -> browseFamilies());
             group.addView(more);
         }
         group.setOnCheckedStateChangeListener((g, ids) -> {
