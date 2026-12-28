@@ -226,10 +226,7 @@
                 <include
                     android:id="@+id/row_payees"
                     layout="@layout/view_profile_row" />
-                <include
-                    android:id="@+id/row_sms_sync"
-                    layout="@layout/view_profile_row"
-                    android:tag="sms_sync" />
+                <include layout="@layout/view_profile_sms_sync" />
                 <include
                     android:id="@+id/row_backup"
                     layout="@layout/view_profile_row" />

@@ -333,9 +333,7 @@
     <string name="building_limit">%1$s: %2$s</string>
     <string name="splash_slogan">Track. Control. Grow.</string>
     <string name="profile_sms_sync">Bank message sync</string>
-    <string name="sms_sync_title">Bank message sync</string>
-    <string name="sms_sync_headline">Add transactions from your bank texts</string>
-    <string name="sms_sync_explain">ExTrack reads telebirr and CBE transaction texts on this phone and adds them as entries. Messages are read and understood on the phone only and are never uploaded. Entries go to the Other category; change them any time.</string>
+    <string name="sms_sync_title">Add transactions from your SMS</string>
     <string name="sms_sync_switch">Read bank messages</string>
     <string name="sms_sync_on">On. New transactions are added automatically.</string>
     <string name="sms_sync_off">Off.</string>
@@ -344,7 +342,9 @@
     <string name="sms_sync_done">Added %1$d</string>
     <string name="sms_sync_failed">Added %1$d, could not add %2$d</string>
     <string name="sms_sync_read_failed">Could not read your messages</string>
-    <string name="sms_sync_restricted">If the permission is greyed out: Settings, Apps, ExTrack, three-dot menu, Allow restricted settings. Android blocks it for apps installed outside Google Play until you do this.</string>
+    <string name="sms_sync_last">Last sync: %1$s at %2$s</string>
+    <string name="sms_sync_last_never">Last sync: not yet</string>
+    <string name="sms_sync_importing">Syncing bank messages…</string>
     <string name="insight_average">Daily average</string>
     <string name="insight_peak">Biggest day</string>
     <string name="insight_quiet">No-spend days</string>
@@ -392,13 +392,18 @@
     <string name="perm_later">Not now</string>
     <string name="payees_title">People and shops</string>
     <string name="payees_about">Save who you pay or who pays you. Their payments are filed in the category you choose.</string>
-    <string name="payee_name">Name as it appears in messages</string>
+    <string name="payee_name">Choose a name</string>
     <string name="payee_expense">Expense</string>
     <string name="payee_income">Income</string>
     <string name="payee_saved">Saved.</string>
     <string name="payee_too_short">Enter at least 3 letters and pick a category.</string>
-    <string name="payee_pick">Choose from your messages</string>
     <string name="payee_none_found">No new names found yet. Type one below.</string>
+    <plurals name="category_family_count">
+        <item quantity="one">%1$d category</item>
+        <item quantity="other">%1$d categories</item>
+    </plurals>
+    <string name="category_family_expand">Show categories in %1$s</string>
+    <string name="category_family_collapse">Hide categories in %1$s</string>
     <string name="about_you_title">Which of these describe you?</string>
     <string-array name="about_you">
         <item>Student</item>

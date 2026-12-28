@@ -110,7 +110,6 @@ public class SecurityActivity extends BaseActivity {
     private void onBiometricToggled(boolean wantEnabled) {
         if (!wantEnabled) {
             BiometricLockPrefs.setEnabled(this, userId, false);
-            Motion.tapHaptic(biometricSwitch);
             com.expensetracker.ui.Notice.post(this, R.string.biometric_disabled_message);
             return;
         }

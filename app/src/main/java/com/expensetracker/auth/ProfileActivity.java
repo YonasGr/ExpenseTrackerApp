@@ -1,5 +1,7 @@
 package com.expensetracker.auth;
 
+import android.Manifest;
+import android.content.pm.PackageManager;
 import android.content.Intent;
 import android.net.Uri;
 import android.os.Bundle;
@@ -10,6 +12,9 @@ import android.widget.ImageView;
 import android.widget.TextView;
 
 import androidx.lifecycle.ViewModelProvider;
+import androidx.activity.result.ActivityResultLauncher;
+import androidx.activity.result.contract.ActivityResultContracts;
+import androidx.core.content.ContextCompat;
 
 import com.expensetracker.R;
 import com.expensetracker.budget.CategoryActivity;
@@ -24,6 +29,9 @@ import com.expensetracker.ui.Navigator;
 import com.expensetracker.ui.BaseActivity;
 import com.expensetracker.ui.ThemeSetting;
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
+import com.google.android.material.materialswitch.MaterialSwitch;
+
+import java.util.Date;
 
 /** A compact account hub; each setting opens its own focused screen. */
 public class ProfileActivity extends BaseActivity {
@@ -31,6 +39,18 @@ public class ProfileActivity extends BaseActivity {
     private ProfileViewModel viewModel;
     private ImageView profilePhoto;
     private TextView profileInitials;
+    private MaterialSwitch smsSwitch;
+    private TextView smsLastSync;
+    private boolean updatingSmsSwitch;
+    private final ActivityResultLauncher<String[]> smsPermission = registerForActivityResult(
+            new ActivityResultContracts.RequestMultiplePermissions(), result -> {
+                if (hasSmsPermission()) {
+                    enableAndSyncSms();
+                } else {
+                    setSmsSwitch(false);
+                    com.expensetracker.ui.Notice.post(this, R.string.sms_sync_denied);
+                }
+            });
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -74,8 +94,7 @@ public class ProfileActivity extends BaseActivity {
                 () -> startActivity(new Intent(this, GoalsActivity.class)));
         setRow(R.id.row_recurring, R.drawable.ic_repeat, R.string.recurring_title,
                 () -> startActivity(new Intent(this, RecurringActivity.class)));
-        setRow(R.id.row_sms_sync, R.drawable.ic_repeat, R.string.profile_sms_sync,
-                () -> startActivity(new Intent(this, com.expensetracker.sms.SmsSyncActivity.class)));
+        setUpSmsSync();
         setRow(R.id.row_setup, R.drawable.ic_extrack_settings, R.string.profile_redo_setup,
                 () -> startActivity(new Intent(this, SetupActivity.class)
                         .putExtra(SetupActivity.EXTRA_FROM_PROFILE, true)));
@@ -110,6 +129,78 @@ public class ProfileActivity extends BaseActivity {
     protected void onResume() {
         super.onResume();
         showPhoto();
+        refreshSmsSync();
+    }
+
+    private void setUpSmsSync() {
+        smsSwitch = findViewById(R.id.switch_sms_sync_profile);
+        smsLastSync = findViewById(R.id.tv_sms_last_sync);
+        smsSwitch.setOnCheckedChangeListener((button, enabled) -> {
+            if (updatingSmsSwitch) {
+                return;
+            }
+            if (!enabled) {
+                com.expensetracker.sms.SmsSyncPrefs.setEnabled(this, false);
+            } else if (hasSmsPermission()) {
+                enableAndSyncSms();
+            } else {
+                setSmsSwitch(false);
+                smsPermission.launch(new String[] {
+                        Manifest.permission.RECEIVE_SMS, Manifest.permission.READ_SMS});
+            }
+        });
+        findViewById(R.id.row_sms_sync).setOnClickListener(v -> smsSwitch.toggle());
+        refreshSmsSync();
+    }
+
+    private boolean hasSmsPermission() {
+        return ContextCompat.checkSelfPermission(this, Manifest.permission.READ_SMS)
+                == PackageManager.PERMISSION_GRANTED
+                && ContextCompat.checkSelfPermission(this, Manifest.permission.RECEIVE_SMS)
+                == PackageManager.PERMISSION_GRANTED;
+    }
+
+    private void refreshSmsSync() {
+        if (smsSwitch == null) {
+            return;
+        }
+        setSmsSwitch(com.expensetracker.sms.SmsSyncPrefs.isEnabled(this) && hasSmsPermission());
+        long last = com.expensetracker.sms.SmsSyncPrefs.lastSync(this);
+        if (last <= 0L) {
+            smsLastSync.setText(R.string.sms_sync_last_never);
+        } else {
+            Date date = new Date(last);
+            String day = android.text.format.DateFormat.getMediumDateFormat(this).format(date);
+            String time = android.text.format.DateFormat.getTimeFormat(this).format(date);
+            smsLastSync.setText(getString(R.string.sms_sync_last, day, time));
+        }
+    }
+
+    private void setSmsSwitch(boolean checked) {
+        updatingSmsSwitch = true;
+        smsSwitch.setChecked(checked);
+        updatingSmsSwitch = false;
+    }
+
+    private void enableAndSyncSms() {
+        com.expensetracker.sms.SmsSyncPrefs.setEnabled(this, true);
+        setSmsSwitch(true);
+        smsLastSync.setText(R.string.sms_sync_importing);
+        com.expensetracker.ExpensetrackerApp app =
+                com.expensetracker.ExpensetrackerApp.from(this);
+        long userId = app.getSessionManager().getUserId();
+        app.getIoExecutor().execute(() -> {
+            com.expensetracker.sms.SmsImporter.Report report =
+                    com.expensetracker.sms.SmsImporter.importPast(this, app.getRepository(), userId);
+            runOnUiThread(() -> {
+                if (isFinishing() || isDestroyed()) {
+                    return;
+                }
+                refreshSmsSync();
+                com.expensetracker.ui.Notice.post(this,
+                        com.expensetracker.sms.SmsImporter.summary(this, report));
+            });
+        });
     }
 
     @Override

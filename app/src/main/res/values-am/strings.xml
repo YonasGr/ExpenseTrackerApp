@@ -72,12 +72,20 @@
     <string name="perm_later">አሁን አይደለም</string>
     <string name="payees_title">ሰዎች እና ሱቆች</string>
     <string name="payees_about">የሚከፍሏቸውን ወይም የሚከፍሉዎትን ያስቀምጡ። ክፍያዎቻቸው በመረጡት ምድብ ይመዘገባሉ።</string>
-    <string name="payee_name">በመልዕክቱ ላይ እንደሚታየው ስም</string>
+    <string name="payee_name">ስም ይምረጡ</string>
+    <string name="sms_sync_last">መጨረሻ የተመሳሰለው፦ %1$s በ %2$s</string>
+    <string name="sms_sync_last_never">መጨረሻ የተመሳሰለው፦ ገና አይደለም</string>
+    <string name="sms_sync_importing">የባንክ መልዕክቶች በማመሳሰል ላይ…</string>
     <string name="payee_expense">ወጪ</string>
     <string name="payee_income">ገቢ</string>
     <string name="payee_saved">ተቀምጧል።</string>
     <string name="payee_too_short">ቢያንስ 3 ፊደላት ያስገቡ እና ምድብ ይምረጡ።</string>
-    <string name="payee_pick">ከመልዕክቶችዎ ይምረጡ</string>
     <string name="payee_none_found">አዲስ ስም አልተገኘም። ከታች ይጻፉ።</string>
     <string name="about_you_title">የትኛው እርስዎን ይገልጻል?</string>
+    <string name="category_family_expand">በ%1$s ያሉ ምድቦችን አሳይ</string>
+    <string name="category_family_collapse">በ%1$s ያሉ ምድቦችን ደብቅ</string>
+    <plurals name="category_family_count">
+        <item quantity="one">%1$d ምድብ</item>
+        <item quantity="other">%1$d ምድቦች</item>
+    </plurals>
 </resources>

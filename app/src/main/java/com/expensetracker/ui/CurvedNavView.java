@@ -45,6 +45,7 @@ public final class CurvedNavView extends FrameLayout {
     private final float dp = getResources().getDisplayMetrics().density;
     private float position;
     private int bottomInset;
+    private boolean actionReserved;
     private ValueAnimator animator;
 
     public CurvedNavView(Context context, Menu menu, IntConsumer onTab) {
@@ -122,6 +123,19 @@ public final class CurvedNavView extends FrameLayout {
         animator.start();
     }
 
+    /** Keeps room for a separate primary action beside the navigation capsule. */
+    public void reserveActionArea(boolean reserved) {
+        actionReserved = reserved;
+        if (reserved) {
+            for (TextView label : labels) {
+                label.setTextSize(9f);
+                label.setEllipsize(android.text.TextUtils.TruncateAt.END);
+            }
+        }
+        requestLayout();
+        invalidate();
+    }
+
     private int px(int value) {
         return Math.round(value * dp);
     }
@@ -136,7 +150,8 @@ public final class CurvedNavView extends FrameLayout {
 
     private float centerX(float index) {
         float side = horizontalMargin() + 10 * dp;
-        float cell = (getWidth() - 2 * side) / tabs.length;
+        float right = getWidth() - side - (actionReserved ? 64 * dp : 0);
+        float cell = (right - side) / tabs.length;
         float x = side + cell * (index + 0.5f);
         return getLayoutDirection() == View.LAYOUT_DIRECTION_RTL ? getWidth() - x : x;
     }
@@ -166,8 +181,12 @@ public final class CurvedNavView extends FrameLayout {
         int dockTop = px(6);
         for (int i = 0; i < tabs.length; i++) {
             int x = Math.round(centerX(i));
-            tabs[i].layout(x - px(24), dockTop + px(6), x + px(24), dockTop + px(40));
-            labels[i].layout(x - px(38), dockTop + px(41), x + px(38), dockTop + px(59));
+            int iconHalf = px(actionReserved ? 20 : 24);
+            int labelHalf = px(actionReserved ? 30 : 38);
+            tabs[i].layout(x - iconHalf, dockTop + px(7), x + iconHalf,
+                    dockTop + px(actionReserved ? 37 : 40));
+            labels[i].layout(x - labelHalf, dockTop + px(41), x + labelHalf,
+                    dockTop + px(59));
         }
     }
 
@@ -178,7 +197,8 @@ public final class CurvedNavView extends FrameLayout {
         float dockBottom = getHeight() - bottomMargin();
         float radius = (dockBottom - dockTop) / 2f;
 
-        dockRect.set(margin, dockTop, getWidth() - margin, dockBottom);
+        dockRect.set(margin, dockTop,
+                getWidth() - margin - (actionReserved ? 64 * dp : 0), dockBottom);
         canvas.drawRoundRect(dockRect, radius, radius, dockPaint);
         canvas.drawRoundRect(dockRect, radius, radius, strokePaint);
 

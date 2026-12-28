@@ -3,6 +3,7 @@ package com.expensetracker.ui;
 import android.animation.ValueAnimator;
 import android.annotation.SuppressLint;
 import android.os.Build;
+import android.os.SystemClock;
 import android.view.HapticFeedbackConstants;
 import android.view.MotionEvent;
 import android.view.View;
@@ -22,6 +23,7 @@ public final class Motion {
     private static final long PRESS_DURATION_MS = 90L;
     private static final long RELEASE_DURATION_MS = 180L;
     private static final long COUNT_DURATION_MS = 450L;
+    private static long lastHapticAt;
 
     private Motion() {
     }
@@ -75,7 +77,17 @@ public final class Motion {
     }
 
     public static void tapHaptic(@NonNull View view) {
-        view.performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP);
+        feedback(view, HapticFeedbackConstants.KEYBOARD_TAP);
+    }
+
+    /** Plays one tactile response, suppressing a second callback from the same physical tap. */
+    public static void feedback(@NonNull View view, int constant) {
+        long now = SystemClock.uptimeMillis();
+        if (now - lastHapticAt < 100L) {
+            return;
+        }
+        lastHapticAt = now;
+        view.performHapticFeedback(constant);
     }
 
     public static void confirmHaptic(@NonNull View view) {

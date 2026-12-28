@@ -124,20 +124,20 @@ public class TransactionListActivity extends BaseActivity {
             setUpMonthSelector();
             viewModel.getCategories().observe(this, this::showCategoryFilter);
             View addButton = findViewById(R.id.btn_add_transaction);
-            com.expensetracker.ui.EdgeToEdgeHelper.applyFabBottomInset(addButton);
-            Motion.attachTactilePress(addButton);
-            addButton.setOnClickListener(v -> {
-                Motion.tapHaptic(v);
-                Intent form = new Intent(this, TransactionFormActivity.class)
-                        .putExtra(TransactionFormActivity.EXTRA_TYPE, viewModel.getType());
-                TransitionHelper.startWithContainer(this, form, addButton,
-                        TransitionHelper.TRANSITION_TRANSACTION_FORM);
-            });
+            addButton.setVisibility(View.GONE);
         }
         viewModel.getTransactions().observe(this, this::showTransactions);
         if (savedInstanceState == null && getIntent().getBooleanExtra(EXTRA_SEARCH, false)) {
             showSearch(true);
         }
+    }
+
+    private void openTransactionForm(View source) {
+        Motion.tapHaptic(source);
+        Intent form = new Intent(this, TransactionFormActivity.class)
+                .putExtra(TransactionFormActivity.EXTRA_TYPE, viewModel.getType());
+        TransitionHelper.startWithContainer(this, form, source,
+                TransitionHelper.TRANSITION_TRANSACTION_FORM);
     }
 
     @Override

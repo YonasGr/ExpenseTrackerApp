@@ -9,13 +9,13 @@ import android.view.animation.OvershootInterpolator;
 
 import androidx.activity.OnBackPressedCallback;
 import androidx.annotation.NonNull;
-import androidx.appcompat.app.AppCompatActivity;
 import androidx.constraintlayout.motion.widget.MotionLayout;
 import androidx.viewpager2.widget.ViewPager2;
 
 import com.expensetracker.R;
 import com.expensetracker.ui.EdgeToEdgeHelper;
 import com.expensetracker.ui.Motion;
+import com.expensetracker.ui.HapticActivity;
 import com.expensetracker.ui.Navigator;
 import com.google.android.material.button.MaterialButton;
 
@@ -23,7 +23,7 @@ import com.google.android.material.button.MaterialButton;
  * Three interactive welcome pages powered by ViewPager2 + scroll-linked MotionLayout header
  * choreography, animated page indicators, and stateful CTA transitions.
  */
-public class OnboardingActivity extends AppCompatActivity {
+public class OnboardingActivity extends HapticActivity {
 
     private static final String STATE_PAGE = "page";
     private static final int PAGES = 3;

@@ -11,7 +11,6 @@ import android.widget.Toast;
 
 import androidx.activity.OnBackPressedCallback;
 import androidx.annotation.Nullable;
-import androidx.appcompat.app.AppCompatActivity;
 
 import com.expensetracker.ExpensetrackerApp;
 import com.expensetracker.R;
@@ -21,6 +20,7 @@ import com.expensetracker.ui.CategoryIcons;
 import com.expensetracker.ui.EdgeToEdgeHelper;
 import com.expensetracker.ui.InputDialog;
 import com.expensetracker.ui.Motion;
+import com.expensetracker.ui.HapticActivity;
 import com.expensetracker.ui.Navigator;
 import com.google.android.material.button.MaterialButton;
 import com.google.android.material.textfield.TextInputEditText;
@@ -38,7 +38,7 @@ import java.util.Set;
  * areas and a savings target. Every step can be skipped; finishing hands the answers to
  * {@link BuildingPlanActivity}, which creates the categories, limits and goal.
  */
-public class SetupActivity extends AppCompatActivity {
+public class SetupActivity extends HapticActivity {
 
     /** Set when opened from Profile: Back and Skip return there instead of continuing into the app. */
     public static final String EXTRA_FROM_PROFILE = "from_profile";

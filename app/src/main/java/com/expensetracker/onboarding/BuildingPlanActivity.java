@@ -7,7 +7,6 @@ import android.view.View;
 import android.widget.TextView;
 
 import androidx.activity.OnBackPressedCallback;
-import androidx.appcompat.app.AppCompatActivity;
 
 import com.expensetracker.ExpensetrackerApp;
 import com.expensetracker.R;
@@ -16,6 +15,7 @@ import com.expensetracker.ui.EdgeToEdgeHelper;
 import com.expensetracker.ui.MoneyFormatter;
 import com.expensetracker.ui.MonthPeriod;
 import com.expensetracker.ui.Motion;
+import com.expensetracker.ui.HapticActivity;
 import com.expensetracker.ui.Navigator;
 import com.google.android.material.button.MaterialButton;
 
@@ -25,7 +25,7 @@ import java.util.ArrayList;
  * Applies the setup answers on a background thread, then reveals what was created one line at a
  * time. Nothing leaves the device. Back is ignored while the plan is being written.
  */
-public class BuildingPlanActivity extends AppCompatActivity {
+public class BuildingPlanActivity extends HapticActivity {
 
     public static final String EXTRA_GOAL = "goal";
     public static final String EXTRA_PAY = "pay";

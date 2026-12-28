@@ -5,19 +5,19 @@ import android.view.View;
 import android.widget.Button;
 import android.widget.TextView;
 
-import androidx.appcompat.app.AppCompatActivity;
 import androidx.lifecycle.ViewModelProvider;
 
 import com.expensetracker.R;
 import com.expensetracker.ui.EdgeToEdgeHelper;
 import com.expensetracker.ui.LoadingButton;
 import com.expensetracker.ui.Motion;
+import com.expensetracker.ui.HapticActivity;
 import com.expensetracker.ui.Navigator;
 import com.google.android.material.textfield.TextInputEditText;
 import com.google.android.material.textfield.TextInputLayout;
 
 /** S3: create an account, then sign in automatically. */
-public class RegisterActivity extends AppCompatActivity {
+public class RegisterActivity extends HapticActivity {
 
     private AuthViewModel viewModel;
     private TextInputLayout tilName;

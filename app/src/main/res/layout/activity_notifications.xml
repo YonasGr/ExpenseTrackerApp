@@ -226,15 +226,6 @@
                 </LinearLayout>
             </LinearLayout>
 
-            <com.google.android.material.button.MaterialButton
-                android:id="@+id/btn_test_notification"
-                style="@style/Widget.ExpenseTracker.Button.Secondary"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="@dimen/section_spacing"
-                android:text="@string/notifications_test_button"
-                app:icon="@drawable/ic_extrack_notifications"
-                app:iconGravity="textStart" />
         </LinearLayout>
     </ScrollView>
 </LinearLayout>

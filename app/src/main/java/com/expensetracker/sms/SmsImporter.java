@@ -71,7 +71,9 @@ public final class SmsImporter {
         } catch (RuntimeException e) {
             report.error = e.toString();
         }
-        SmsSyncPrefs.setLastSync(context, System.currentTimeMillis());
+        if (report.error.isEmpty() && report.failed == 0) {
+            SmsSyncPrefs.setLastSync(context, System.currentTimeMillis());
+        }
         com.expensetracker.payee.PayeeRules.apply(context, repo, userId);
         return report;
     }

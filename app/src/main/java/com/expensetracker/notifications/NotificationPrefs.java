@@ -60,12 +60,24 @@ public final class NotificationPrefs {
     }
 
     public static boolean shouldNotifyBudget(Context context, long userId, String token) {
-        String last = prefs(context).getString(key(KEY_BUDGET_DEDUP, userId), "");
-        return !token.equals(last);
+        return !prefs(context).getBoolean(budgetTokenKey(userId, token), false);
     }
 
     public static void markBudgetNotified(Context context, long userId, String token) {
-        prefs(context).edit().putString(key(KEY_BUDGET_DEDUP, userId), token).apply();
+        SharedPreferences preferences = prefs(context);
+        String prefix = key(KEY_BUDGET_DEDUP, userId) + "_";
+        String monthPrefix = prefix + token.substring(0, token.indexOf(':')) + "_";
+        SharedPreferences.Editor edit = preferences.edit();
+        for (String existing : preferences.getAll().keySet()) {
+            if (existing.startsWith(prefix) && !existing.startsWith(monthPrefix)) {
+                edit.remove(existing);
+            }
+        }
+        edit.putBoolean(budgetTokenKey(userId, token), true).apply();
+    }
+
+    private static String budgetTokenKey(long userId, String token) {
+        return key(KEY_BUDGET_DEDUP, userId) + "_" + token;
     }
 
     private static String key(String name, long userId) {

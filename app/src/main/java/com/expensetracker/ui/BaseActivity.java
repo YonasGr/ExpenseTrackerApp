@@ -14,7 +14,6 @@ import android.widget.TextView;
 
 import androidx.annotation.IdRes;
 import androidx.annotation.StringRes;
-import androidx.appcompat.app.AppCompatActivity;
 import androidx.appcompat.content.res.AppCompatResources;
 import androidx.lifecycle.ViewModelProvider;
 
@@ -30,10 +29,13 @@ import com.expensetracker.budget.BudgetActivity;
 import com.expensetracker.reports.DashboardActivity;
 import com.expensetracker.reports.ReportsActivity;
 import com.expensetracker.transaction.TransactionListActivity;
+import com.expensetracker.transaction.TransactionFormActivity;
+import com.expensetracker.data.model.EntryType;
 import com.google.android.material.appbar.MaterialToolbar;
 import com.google.android.material.bottomnavigation.BottomNavigationView;
 import com.google.android.material.navigation.NavigationBarView;
 import com.google.android.material.navigationrail.NavigationRailView;
+import com.google.android.material.floatingactionbutton.FloatingActionButton;
 import com.google.android.material.shape.ShapeAppearanceModel;
 
 /**
@@ -41,7 +43,7 @@ import com.google.android.material.shape.ShapeAppearanceModel;
  * between the four top-level screens. The Dashboard is the root of the back stack;
  * switching between the other tabs replaces the current screen so Back always returns to it.
  */
-public abstract class BaseActivity extends AppCompatActivity {
+public abstract class BaseActivity extends HapticActivity {
 
     private NavigationBarView bottomNav;
     @IdRes
@@ -50,6 +52,7 @@ public abstract class BaseActivity extends AppCompatActivity {
     private boolean pinPromptShown;
     private ImageView profileAvatar;
     private TextView profileInitials;
+    private FloatingActionButton bottomAction;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -99,6 +102,7 @@ public abstract class BaseActivity extends AppCompatActivity {
             host.setLayoutParams(new FrameLayout.LayoutParams(
                     ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT,
                     android.view.Gravity.BOTTOM));
+            installBottomAction(host);
             return;
         }
         bottomNav = expanded ? new NavigationRailView(this) : new BottomNavigationView(this);
@@ -154,6 +158,39 @@ public abstract class BaseActivity extends AppCompatActivity {
             navigateTo(item.getItemId());
             return true;
         });
+        installBottomAction(host);
+    }
+
+    /** Keeps the add action available beside navigation on every main tab. */
+    private void installBottomAction(FrameLayout host) {
+        if (curvedNav != null) {
+            curvedNav.reserveActionArea(true);
+        }
+        bottomAction = new FloatingActionButton(this);
+        bottomAction.setId(R.id.btn_add_transaction);
+        bottomAction.setImageResource(R.drawable.ic_add);
+        bottomAction.setContentDescription(getString(R.string.cd_add_transaction));
+        bottomAction.setBackgroundTintList(AppCompatResources.getColorStateList(this,
+                R.color.curve_bubble));
+        bottomAction.setImageTintList(AppCompatResources.getColorStateList(this,
+                R.color.curve_icon_selected));
+        bottomAction.setOnClickListener(v -> {
+            Motion.tapHaptic(v);
+            startActivity(new Intent(this, TransactionFormActivity.class)
+                    .putExtra(TransactionFormActivity.EXTRA_TYPE, EntryType.EXPENSE));
+        });
+        FrameLayout.LayoutParams params = new FrameLayout.LayoutParams(
+                getResources().getDimensionPixelSize(R.dimen.min_touch_target),
+                getResources().getDimensionPixelSize(R.dimen.min_touch_target),
+                curvedNav != null ? android.view.Gravity.END | android.view.Gravity.TOP
+                        : android.view.Gravity.BOTTOM | android.view.Gravity.CENTER_HORIZONTAL);
+        int margin = getResources().getDimensionPixelSize(R.dimen.space_sm);
+        if (curvedNav != null) {
+            params.setMargins(0, margin, margin * 2, 0);
+        } else {
+            params.bottomMargin = margin * 2;
+        }
+        host.addView(bottomAction, params);
     }
 
     /**

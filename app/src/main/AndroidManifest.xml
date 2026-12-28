@@ -1,7 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
 
-    <!-- Deliberately no INTERNET permission: the app is fully offline (NFR-1, NFR-3). -->
+    <!-- Network is used for Google sign-in and the account profile image; ledger data stays local. -->
+    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
     <uses-permission android:name="android.permission.INTERNET" />
     <uses-permission android:name="android.permission.USE_BIOMETRIC" />
@@ -125,6 +126,15 @@
         <receiver
             android:name=".notifications.DailyReminderReceiver"
             android:exported="false" />
+        <receiver
+            android:name=".notifications.ReminderRescheduleReceiver"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+                <action android:name="android.intent.action.TIME_SET" />
+                <action android:name="android.intent.action.TIMEZONE_CHANGED" />
+            </intent-filter>
+        </receiver>
             <activity
             android:name=".onboarding.PermissionsActivity"
             android:theme="@style/Theme.ExpenseTracker.Ledger"

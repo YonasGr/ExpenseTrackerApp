@@ -36,7 +36,6 @@ public class NotificationSettingsActivity extends BaseActivity {
     private MaterialSwitch dailySwitch;
     private View dailyTimeRow;
     private TextView dailyTimeView;
-    private MaterialButton testButton;
     private boolean updating;
 
     private final ActivityResultLauncher<String> permissionLauncher = registerForActivityResult(
@@ -60,7 +59,6 @@ public class NotificationSettingsActivity extends BaseActivity {
         dailySwitch = findViewById(R.id.switch_daily_reminder);
         dailyTimeRow = findViewById(R.id.row_daily_time);
         dailyTimeView = findViewById(R.id.tv_daily_time);
-        testButton = findViewById(R.id.btn_test_notification);
 
         allowButton.setOnClickListener(v -> requestOrOpenSettings());
         findViewById(R.id.row_budget_alerts).setOnClickListener(v -> budgetSwitch.toggle());
@@ -71,7 +69,6 @@ public class NotificationSettingsActivity extends BaseActivity {
             if (updating) {
                 return;
             }
-            Motion.tapHaptic(buttonView);
             NotificationPrefs.setBudgetAlertsEnabled(this, userId, isChecked);
         });
 
@@ -79,7 +76,6 @@ public class NotificationSettingsActivity extends BaseActivity {
             if (updating) {
                 return;
             }
-            Motion.tapHaptic(buttonView);
             NotificationPrefs.setRecurringAlertsEnabled(this, userId, isChecked);
         });
 
@@ -87,7 +83,6 @@ public class NotificationSettingsActivity extends BaseActivity {
             if (updating) {
                 return;
             }
-            Motion.tapHaptic(buttonView);
             if (isChecked && !NotificationPermissionHelper.hasPermission(this)) {
                 setSwitchSilently(dailySwitch, false);
                 requestOrOpenSettings();
@@ -105,16 +100,6 @@ public class NotificationSettingsActivity extends BaseActivity {
         });
 
         dailyTimeRow.setOnClickListener(v -> pickDailyTime());
-        Motion.attachTactilePress(testButton);
-        testButton.setOnClickListener(v -> {
-            Motion.tapHaptic(v);
-            if (!NotificationPermissionHelper.hasPermission(this)) {
-                requestOrOpenSettings();
-                return;
-            }
-            AppNotifier.sendTestNotification(this);
-            com.expensetracker.ui.Notice.post(this, R.string.notifications_test_sent);
-        });
     }
 
     @Override
@@ -140,10 +125,14 @@ public class NotificationSettingsActivity extends BaseActivity {
         updating = false;
 
         dailyTimeRow.setVisibility(daily ? View.VISIBLE : View.GONE);
+        if (daily) {
+            DailyReminderScheduler.schedule(this,
+                    NotificationPrefs.getDailyHour(this, userId),
+                    NotificationPrefs.getDailyMinute(this, userId));
+        }
         dailyTimeView.setText(formatTime(
                 NotificationPrefs.getDailyHour(this, userId),
                 NotificationPrefs.getDailyMinute(this, userId)));
-        testButton.setEnabled(granted);
     }
 
     private void requestOrOpenSettings() {

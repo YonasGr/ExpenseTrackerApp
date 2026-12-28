@@ -4,7 +4,6 @@ import android.os.Bundle;
 import android.view.View;
 import android.widget.AdapterView;
 import android.widget.ArrayAdapter;
-import android.widget.EditText;
 import android.widget.LinearLayout;
 import android.widget.Spinner;
 
@@ -17,6 +16,7 @@ import com.expensetracker.ui.BaseActivity;
 import com.expensetracker.ui.Notice;
 import com.google.android.material.button.MaterialButton;
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
+import com.google.android.material.textfield.MaterialAutoCompleteTextView;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -25,7 +25,7 @@ import java.util.Map;
 /** Add or remove the people and shops whose payments file themselves. */
 public final class PayeesActivity extends BaseActivity {
 
-    private EditText name;
+    private MaterialAutoCompleteTextView name;
     private Spinner type;
     private Spinner category;
     private long userId;
@@ -63,9 +63,17 @@ public final class PayeesActivity extends BaseActivity {
             public void onNothingSelected(AdapterView<?> parent) {
             }
         });
-        findViewById(R.id.btn_pick_payee).setOnClickListener(v -> pickFromMessages());
+        name.setThreshold(0);
+        name.setOnClickListener(v -> {
+            if (name.getAdapter() != null && name.getAdapter().getCount() > 0) {
+                name.showDropDown();
+            } else {
+                loadMessageSuggestions();
+            }
+        });
         findViewById(R.id.btn_add_payee).setOnClickListener(v -> add());
         showSaved();
+        loadMessageSuggestions();
     }
 
     private String selectedType() {
@@ -96,8 +104,8 @@ public final class PayeesActivity extends BaseActivity {
         });
     }
 
-    /** Lists unsaved names from bank messages, most frequent first. */
-    private void pickFromMessages() {
+    /** Loads names from bank messages into the searchable payee field. */
+    private void loadMessageSuggestions() {
         ExpensetrackerApp app = ExpensetrackerApp.from(this);
         java.util.Set<String> saved = new java.util.HashSet<>();
         for (String key : PayeeRules.prefs(this, userId).getAll().keySet()) {
@@ -142,27 +150,26 @@ public final class PayeesActivity extends BaseActivity {
         if (isFinishing() || isDestroyed()) {
             return;
         }
-        if (choices.isEmpty()) {
-            Notice.post(this, R.string.payee_none_found);
-            return;
+        List<String> labels = new ArrayList<>();
+        for (Found found : choices) {
+            labels.add(found.name);
         }
-        String[] labels = new String[choices.size()];
-        for (int i = 0; i < labels.length; i++) {
-            Found f = choices.get(i);
-            labels[i] = f.name + "  ·  " + getString(EntryType.INCOME.equals(f.type)
-                    ? R.string.payee_income : R.string.payee_expense) + "  ×" + f.times;
+        ArrayAdapter<String> adapter = new ArrayAdapter<>(this,
+                R.layout.item_spinner_dropdown, labels);
+        name.setAdapter(adapter);
+        Map<String, Found> byName = new java.util.HashMap<>();
+        for (Found found : choices) {
+            byName.put(found.name, found);
         }
-        new MaterialAlertDialogBuilder(this)
-                .setTitle(R.string.payee_pick)
-                .setItems(labels, (dialog, which) -> {
-                    Found f = choices.get(which);
-                    name.setText(f.name);
-                    suggested = f.category;
-                    type.setSelection(EntryType.INCOME.equals(f.type) ? 1 : 0);
-                    loadCategories();
-                })
-                .setNegativeButton(android.R.string.cancel, null)
-                .show();
+        name.setOnItemClickListener((parent, row, position, id) -> {
+            Found found = byName.get(parent.getItemAtPosition(position).toString());
+            if (found == null) {
+                return;
+            }
+            suggested = found.category;
+            type.setSelection(EntryType.INCOME.equals(found.type) ? 1 : 0);
+            loadCategories();
+        });
     }
 
     private void add() {

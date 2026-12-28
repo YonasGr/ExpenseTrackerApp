@@ -72,12 +72,20 @@
     <string name="perm_later">Amma miti</string>
     <string name="payees_title">Namootaa fi suuqiiwwan</string>
     <string name="payees_about">Nama kaffaltuuf yookaan isiniif kaffalu olkaa\'aa. Kaffaltiin isaanii ramaddii filattan keessatti galmaa\'a.</string>
-    <string name="payee_name">Maqaa akka ergaa irratti mul\'atu</string>
+    <string name="payee_name">Maqaa filadhu</string>
+    <string name="sms_sync_last">Yeroo dhumaaf kan walsime: %1$s saatii %2$s</string>
+    <string name="sms_sync_last_never">Yeroo dhumaaf kan walsime: amma hin taane</string>
+    <string name="sms_sync_importing">Ergaa baankii walsimsiisaa jira…</string>
     <string name="payee_expense">Baasii</string>
     <string name="payee_income">Galii</string>
     <string name="payee_saved">Olkaa\'ameera.</string>
     <string name="payee_too_short">Qubee 3 ol galchaa, ramaddii filadhaa.</string>
-    <string name="payee_pick">Ergaa keessan keessaa filadhaa</string>
     <string name="payee_none_found">Maqaan haaraan hin argamne. Gadiitti barreessaa.</string>
+    <string name="category_family_expand">Ramaddiiwwan %1$s keessatti argaman agarsiisi</string>
+    <string name="category_family_collapse">Ramaddiiwwan %1$s keessatti argaman dhoksi</string>
+    <plurals name="category_family_count">
+        <item quantity="one">Ramaddii %1$d</item>
+        <item quantity="other">Ramaddiiwwan %1$d</item>
+    </plurals>
     <string name="about_you_title">Isaan kana keessaa kamtu isin ibsa?</string>
 </resources>

@@ -7,7 +7,6 @@ import android.view.View;
 import android.widget.ProgressBar;
 
 import androidx.annotation.Nullable;
-import androidx.appcompat.app.AppCompatActivity;
 import androidx.activity.OnBackPressedCallback;
 import androidx.activity.result.ActivityResultLauncher;
 import androidx.activity.result.contract.ActivityResultContracts;
@@ -16,12 +15,13 @@ import com.expensetracker.ExpensetrackerApp;
 import com.expensetracker.R;
 import com.expensetracker.ui.EdgeToEdgeHelper;
 import com.expensetracker.ui.Motion;
+import com.expensetracker.ui.HapticActivity;
 import com.expensetracker.ui.Navigator;
 import com.google.android.material.textfield.TextInputEditText;
 import com.google.android.material.textfield.TextInputLayout;
 
 /** Required gate when returning to ExTrack after it has been backgrounded. */
-public class PinUnlockActivity extends AppCompatActivity {
+public class PinUnlockActivity extends HapticActivity {
 
     private final ActivityResultLauncher<Intent> pinRecovery = registerForActivityResult(
             new ActivityResultContracts.StartActivityForResult(), result -> {

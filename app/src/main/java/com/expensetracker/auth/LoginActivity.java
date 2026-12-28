@@ -1,6 +1,7 @@
 package com.expensetracker.auth;
 
 import android.os.Bundle;
+import android.net.Uri;
 import com.expensetracker.onboarding.SetupPrefs;
 import com.google.android.material.button.MaterialButton;
 import com.expensetracker.ui.Motion;
@@ -174,8 +175,9 @@ public class LoginActivity extends BaseActivity {
                         if (credential instanceof CustomCredential
                                 && GoogleIdTokenCredential.TYPE_GOOGLE_ID_TOKEN_CREDENTIAL
                                 .equals(credential.getType())) {
-                            finishSignIn(GoogleIdTokenCredential.createFrom(
-                                    ((CustomCredential) credential).getData()).getIdToken(), nonce);
+                            GoogleIdTokenCredential google = GoogleIdTokenCredential.createFrom(
+                                    ((CustomCredential) credential).getData());
+                            finishSignIn(google.getIdToken(), nonce, google.getProfilePictureUri());
                         } else {
                             fail(R.string.google_failed);
                         }
@@ -193,7 +195,7 @@ public class LoginActivity extends BaseActivity {
                 });
     }
 
-    private void finishSignIn(String idToken, String nonce) {
+    private void finishSignIn(String idToken, String nonce, Uri profilePictureUri) {
         ExpensetrackerApp app = ExpensetrackerApp.from(this);
         app.getIoExecutor().execute(() -> {
             try {
@@ -223,6 +225,7 @@ public class LoginActivity extends BaseActivity {
                 }
                 session.signIn(userId);
                 session.markLocal(-1);
+                ProfilePhotoStore.saveGooglePhoto(app, profilePictureUri);
                 AppPinLockState.unlock();
                 boolean isNew = created;
                 runOnUiThread(() -> LoadingButton.finish(this, button, progress, () -> {

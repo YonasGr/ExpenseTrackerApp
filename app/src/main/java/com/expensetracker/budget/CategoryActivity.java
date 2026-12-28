@@ -12,6 +12,7 @@ import androidx.recyclerview.widget.RecyclerView;
 
 import com.expensetracker.R;
 import com.expensetracker.data.entity.Category;
+import com.expensetracker.data.CategoryFamilies;
 import com.expensetracker.data.model.CategoryUsage;
 import com.expensetracker.data.model.EntryType;
 import com.expensetracker.transaction.TransactionListActivity;
@@ -24,7 +25,9 @@ import com.google.android.material.textfield.MaterialAutoCompleteTextView;
 import com.google.android.material.textfield.TextInputLayout;
 
 import java.util.ArrayList;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 
 /** S9: create, edit, merge and delete categories (FR-4.2, FR-4.3, FR-4.9 to FR-4.11). */
 public class CategoryActivity extends BaseActivity {
@@ -55,11 +58,11 @@ public class CategoryActivity extends BaseActivity {
             }
         });
 
-        CategoryAdapter adapter = new CategoryAdapter(this::onCategoryClicked);
+        CategoryFamilyAdapter adapter = new CategoryFamilyAdapter(this::onCategoryClicked);
         ((RecyclerView) findViewById(R.id.rv_categories)).setAdapter(adapter);
         viewModel.getCategories().observe(this, list -> {
             current = new ArrayList<>(list);
-            adapter.submitList(list);
+            adapter.submitGroups(group(list));
         });
         viewModel.getOutcome().observe(this, this::onOutcome);
 
@@ -69,6 +72,30 @@ public class CategoryActivity extends BaseActivity {
         if (savedInstanceState == null && getIntent().getBooleanExtra(EXTRA_ADD, false)) {
             findViewById(R.id.fab_add).performClick();
         }
+    }
+
+    private List<CategoryFamilyAdapter.Group> group(List<CategoryUsage> categories) {
+        String[][] families = EntryType.INCOME.equals(viewModel.getType())
+                ? CategoryFamilies.INCOME : CategoryFamilies.EXPENSE;
+        Map<String, List<CategoryUsage>> members = new LinkedHashMap<>();
+        Map<String, String> icons = new LinkedHashMap<>();
+        for (String[] family : families) {
+            members.put(family[0], new ArrayList<>());
+            icons.put(family[0], family[1]);
+        }
+        for (CategoryUsage category : categories) {
+            String family = CategoryFamilies.familyOf(viewModel.getType(), category.category.name);
+            members.computeIfAbsent(family, ignored -> new ArrayList<>()).add(category);
+            icons.putIfAbsent(family, category.category.iconKey);
+        }
+        List<CategoryFamilyAdapter.Group> result = new ArrayList<>();
+        for (Map.Entry<String, List<CategoryUsage>> entry : members.entrySet()) {
+            if (!entry.getValue().isEmpty()) {
+                result.add(new CategoryFamilyAdapter.Group(entry.getKey(),
+                        icons.get(entry.getKey()), entry.getValue()));
+            }
+        }
+        return result;
     }
 
     /** Offers what can be done with this category; "Other" and unused ones allow less. */

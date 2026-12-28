@@ -2,10 +2,10 @@ package com.expensetracker.auth;
 
 import android.os.Bundle;
 
-import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.splashscreen.SplashScreen;
 
 import com.expensetracker.ui.Motion;
+import com.expensetracker.ui.HapticActivity;
 
 import com.expensetracker.ExpensetrackerApp;
 import com.expensetracker.onboarding.SetupPrefs;
@@ -14,7 +14,7 @@ import com.expensetracker.ui.Navigator;
 /**
  * S1: restores the session and routes to the Dashboard or Login (FR-1.7). An animated name and slogan play first.
  */
-public class SplashActivity extends AppCompatActivity {
+public class SplashActivity extends HapticActivity {
 
     private SplashView splash;
 

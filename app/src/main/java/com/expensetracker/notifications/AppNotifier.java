@@ -24,7 +24,6 @@ public final class AppNotifier {
     private static final int ID_BUDGET_BASE = 2000;
     private static final int ID_DAILY = 3001;
     private static final int ID_RECURRING = 4001;
-    private static final int ID_TEST = 9001;
 
     private AppNotifier() {
     }
@@ -113,25 +112,6 @@ public final class AppNotifier {
                 .setContentIntent(tapIntent)
                 .build();
         NotificationManagerCompat.from(context).notify(ID_DAILY, notification);
-    }
-
-    @SuppressLint("MissingPermission")
-    public static void sendTestNotification(@NonNull Context context) {
-        if (!NotificationPermissionHelper.hasPermission(context)) {
-            return;
-        }
-        PendingIntent tapIntent = PendingIntent.getActivity(
-                context,
-                ID_TEST,
-                new Intent(context, NotificationSettingsActivity.class),
-                PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
-
-        Notification notification = baseBuilder(context, NotificationChannels.CHANNEL_DAILY)
-                .setContentTitle(context.getString(R.string.notif_daily_title))
-                .setContentText(context.getString(R.string.notif_daily_body))
-                .setContentIntent(tapIntent)
-                .build();
-        NotificationManagerCompat.from(context).notify(ID_TEST, notification);
     }
 
     private static NotificationCompat.Builder baseBuilder(

@@ -5,19 +5,19 @@ import android.view.View;
 import android.widget.ProgressBar;
 import android.widget.Toast;
 
-import androidx.appcompat.app.AppCompatActivity;
 
 import com.expensetracker.ExpensetrackerApp;
 import com.expensetracker.R;
 import com.expensetracker.data.entity.User;
 import com.expensetracker.ui.EdgeToEdgeHelper;
 import com.expensetracker.ui.Navigator;
+import com.expensetracker.ui.HapticActivity;
 import com.google.android.material.appbar.MaterialToolbar;
 import com.google.android.material.textfield.TextInputEditText;
 import com.google.android.material.textfield.TextInputLayout;
 
 /** Allows account-password recovery without clearing the user's local records. */
-public class PinRecoveryActivity extends AppCompatActivity {
+public class PinRecoveryActivity extends HapticActivity {
 
     private TextInputLayout passwordLayout;
     private TextInputEditText passwordInput;
