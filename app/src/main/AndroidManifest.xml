@@ -123,6 +123,22 @@
             android:theme="@style/Theme.ExpenseTracker.Ledger"
             android:exported="false" />
 
+        <activity
+            android:name=".reports.ShareActivity"
+            android:theme="@style/Theme.ExpenseTracker.Ledger"
+            android:exported="false" />
+
+        <!-- Hands the month card image to the app chosen in the share sheet. -->
+        <provider
+            android:name="androidx.core.content.FileProvider"
+            android:authorities="${applicationId}.share"
+            android:exported="false"
+            android:grantUriPermissions="true">
+            <meta-data
+                android:name="android.support.FILE_PROVIDER_PATHS"
+                android:resource="@xml/share_paths" />
+        </provider>
+
         <receiver
             android:name=".notifications.DailyReminderReceiver"
             android:exported="false" />
@@ -135,10 +151,6 @@
                 <action android:name="android.intent.action.TIMEZONE_CHANGED" />
             </intent-filter>
         </receiver>
-            <activity
-            android:name=".onboarding.PermissionsActivity"
-            android:theme="@style/Theme.ExpenseTracker.Ledger"
-            android:exported="false" />
         <activity
             android:name=".payee.PayeesActivity"
             android:theme="@style/Theme.ExpenseTracker.Ledger"

@@ -114,17 +114,19 @@ public interface TransactionDao {
     int countBySmsRef(long userId, String ref);
 
     @Query("SELECT * FROM transactions WHERE userId = :userId AND smsRef IS NOT NULL "
-            + "ORDER BY date DESC")
+            + "AND smsRef NOT LIKE '%:manual:%' ORDER BY date DESC")
     java.util.List<Transaction> smsImports(long userId);
 
     /** Imported entries still filed under the fallback category, newest first. */
     @Query("SELECT t.* FROM transactions t JOIN categories c ON c.id = t.categoryId "
             + "WHERE t.userId = :userId AND t.smsRef IS NOT NULL AND c.isDefault = 1 "
+            + "AND t.smsRef NOT LIKE '%:manual:%' "
             + "AND c.name = 'Other' ORDER BY t.date DESC")
     java.util.List<Transaction> unsortedImports(long userId);
 
     /** The category last used for imported entries with this note, or null. */
     @Query("SELECT categoryId FROM transactions WHERE userId = :userId AND type = :type "
-            + "AND note = :note AND smsRef IS NOT NULL ORDER BY date DESC, id DESC LIMIT 1")
+            + "AND note = :note AND smsRef IS NOT NULL "
+            + "AND smsRef NOT LIKE '%:manual:%' ORDER BY date DESC, id DESC LIMIT 1")
     Long lastSmsCategory(long userId, String type, String note);
 }

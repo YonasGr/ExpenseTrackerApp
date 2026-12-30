@@ -5,8 +5,6 @@ import android.content.pm.PackageManager;
 import android.content.Intent;
 import android.net.Uri;
 import android.os.Bundle;
-import android.view.Menu;
-import android.view.MenuItem;
 import android.view.View;
 import android.widget.ImageView;
 import android.widget.TextView;
@@ -59,7 +57,14 @@ public class ProfileActivity extends BaseActivity {
             return;
         }
         setContentView(R.layout.activity_profile);
-        setUpToolbar(R.string.profile_title, true);
+        setTitle(R.string.profile_title);
+        setUpHeader(findViewById(R.id.header), true);
+        findViewById(R.id.btn_back).setOnClickListener(v -> finish());
+        View signOut = findViewById(R.id.btn_sign_out);
+        signOut.setOnClickListener(v -> confirmSignOut());
+        signOut.setVisibility(com.expensetracker.ExpensetrackerApp.from(this).getSessionManager()
+                .isLocal() ? View.GONE : View.VISIBLE);
+        showHistory();
 
         profilePhoto = findViewById(R.id.iv_profile_photo);
         profileInitials = findViewById(R.id.tv_profile_avatar);
@@ -76,9 +81,9 @@ public class ProfileActivity extends BaseActivity {
         setRow(R.id.row_appearance, R.drawable.ic_extrack_settings, R.string.profile_appearance,
                 this::cycleTheme);
         refreshThemeIndicator();
-        setRow(R.id.row_backup, R.drawable.ic_lock, R.string.backup_title,
+        setRow(R.id.row_backup, R.drawable.ic_extrack_reports, R.string.backup_title,
                 () -> startActivity(new Intent(this, com.expensetracker.backup.BackupActivity.class)));
-        setRow(R.id.row_language, R.drawable.ic_categories, R.string.profile_language,
+        setRow(R.id.row_language, R.drawable.ic_extrack_filter, R.string.profile_language,
                 () -> new com.google.android.material.dialog.MaterialAlertDialogBuilder(this)
                         .setTitle(R.string.profile_language)
                         .setItems(new String[]{"English", "አማርኛ", "Afaan Oromoo"}, (d, which) ->
@@ -86,43 +91,80 @@ public class ProfileActivity extends BaseActivity {
                                         androidx.core.os.LocaleListCompat.forLanguageTags(
                                                 new String[]{"en", "am", "om"}[which])))
                         .show());
-        setRow(R.id.row_payees, R.drawable.ic_categories, R.string.payees_title,
+        setRow(R.id.row_payees, R.drawable.ic_extrack_accounts, R.string.payees_title,
                 () -> startActivity(new Intent(this, com.expensetracker.payee.PayeesActivity.class)));
-        setRow(R.id.row_categories, R.drawable.ic_categories, R.string.categories_title,
+        setRow(R.id.row_categories, R.drawable.ic_extrack_categories, R.string.categories_title,
                 () -> startActivity(new Intent(this, CategoryActivity.class)));
-        setRow(R.id.row_goals, R.drawable.ic_goal, R.string.goals_title,
+        setRow(R.id.row_goals, R.drawable.ic_extrack_savings, R.string.goals_title,
                 () -> startActivity(new Intent(this, GoalsActivity.class)));
-        setRow(R.id.row_recurring, R.drawable.ic_repeat, R.string.recurring_title,
+        setRow(R.id.row_recurring, R.drawable.ic_extrack_recurring, R.string.recurring_title,
                 () -> startActivity(new Intent(this, RecurringActivity.class)));
         setUpSmsSync();
-        setRow(R.id.row_setup, R.drawable.ic_extrack_settings, R.string.profile_redo_setup,
+        setRow(R.id.row_setup, R.drawable.ic_extrack_dashboard, R.string.profile_redo_setup,
                 () -> startActivity(new Intent(this, SetupActivity.class)
                         .putExtra(SetupActivity.EXTRA_FROM_PROFILE, true)));
 
-        setRow(R.id.row_about, R.drawable.ic_info, R.string.profile_about,
+        setRow(R.id.row_about, R.drawable.ic_extrack_accounts, R.string.profile_about,
                 () -> showPlaceholder(R.string.profile_about));
-        setRow(R.id.row_terms, R.drawable.ic_info, R.string.profile_terms,
+        setRow(R.id.row_terms, R.drawable.ic_extrack_reports, R.string.profile_terms,
                 () -> showPlaceholder(R.string.profile_terms));
         ((TextView) findViewById(R.id.tv_app_version)).setText(getString(
                 R.string.profile_version, getAppVersion()));
     }
 
-    @Override
-    public boolean onCreateOptionsMenu(Menu menu) {
-        getMenuInflater().inflate(R.menu.menu_profile, menu);
-        if (com.expensetracker.ExpensetrackerApp.from(this).getSessionManager().isLocal()) {
-            menu.findItem(R.id.action_sign_out).setVisible(false);
-        }
-        return true;
+    /** Twelve weeks of days, lime where the person confirmed spending nothing. */
+    private void showHistory() {
+        com.expensetracker.ExpensetrackerApp app =
+                com.expensetracker.ExpensetrackerApp.from(this);
+        long userId = app.getSessionManager().getUserId();
+        app.getRepository().observeBetween(userId, 0, Long.MAX_VALUE).observe(this, entries -> {
+            java.util.Set<String> spent = new java.util.HashSet<>();
+            java.util.Set<String> months = new java.util.HashSet<>();
+            long first = 0;
+            for (com.expensetracker.data.model.TransactionWithCategory item : entries) {
+                String day = com.expensetracker.ui.QuietDays.key(item.transaction.date);
+                months.add(day.substring(0, 6));
+                if ("EXPENSE".equalsIgnoreCase(item.transaction.type)) {
+                    spent.add(day);
+                }
+                first = first == 0 ? item.transaction.date : Math.min(first, item.transaction.date);
+            }
+            java.util.Set<String> quiet = com.expensetracker.ui.QuietDays.load(this, userId);
+            quiet.removeAll(spent);
+            boolean[] lit = new boolean[84];
+            java.util.Calendar c = java.util.Calendar.getInstance();
+            String thisMonth = com.expensetracker.ui.QuietDays.key(c.getTimeInMillis())
+                    .substring(0, 6);
+            c.add(java.util.Calendar.DAY_OF_MONTH, -83);
+            for (int i = 0; i < lit.length; i++) {
+                lit[i] = quiet.contains(com.expensetracker.ui.QuietDays.key(c.getTimeInMillis()));
+                c.add(java.util.Calendar.DAY_OF_MONTH, 1);
+            }
+            com.expensetracker.ui.GridDotsView grid = findViewById(R.id.grid_quiet);
+            grid.set(lit, 12);
+            int inMonth = 0;
+            for (String day : quiet) {
+                inMonth += day.startsWith(thisMonth) ? 1 : 0;
+            }
+            grid.setContentDescription(getString(R.string.ex_quiet_grid, inMonth));
+            stat(R.id.tv_stat_quiet, R.id.tv_stat_quiet_label, inMonth,
+                    getString(R.string.ex_stat_quiet));
+            stat(R.id.tv_stat_entries, R.id.tv_stat_entries_label, entries.size(),
+                    getString(R.string.ex_stat_entries));
+            stat(R.id.tv_stat_months, R.id.tv_stat_months_label, months.size(),
+                    getString(R.string.ex_stat_months));
+            TextView since = findViewById(R.id.tv_profile_since);
+            since.setVisibility(first == 0 ? View.GONE : View.VISIBLE);
+            if (first != 0) {
+                since.setText(getString(R.string.ex_since, android.text.format.DateFormat
+                        .format("MMMM yyyy", first)));
+            }
+        });
     }
 
-    @Override
-    public boolean onOptionsItemSelected(MenuItem item) {
-        if (item.getItemId() == R.id.action_sign_out) {
-            confirmSignOut();
-            return true;
-        }
-        return super.onOptionsItemSelected(item);
+    private void stat(int value, int label, int number, String name) {
+        ((TextView) findViewById(value)).setText(String.valueOf(number));
+        ((TextView) findViewById(label)).setText(name);
     }
 
     @Override
@@ -240,6 +282,7 @@ public class ProfileActivity extends BaseActivity {
     private void setRow(int rowId, int iconId, int titleId, Runnable action) {
         View row = findViewById(rowId);
         ((ImageView) row.findViewById(R.id.iv_row_icon)).setImageResource(iconId);
+        row.findViewById(R.id.iv_row_icon).setVisibility(View.VISIBLE);
         row.findViewById(R.id.iv_row_trailing).setVisibility(View.VISIBLE);
         ((TextView) row.findViewById(R.id.tv_row_title)).setText(titleId);
         row.setOnClickListener(v -> action.run());

@@ -1,15 +1,23 @@
 package com.expensetracker.auth;
 
 import android.os.Bundle;
+import android.Manifest;
+import android.content.Intent;
+import android.content.pm.PackageManager;
+import android.os.Build;
+import androidx.activity.result.ActivityResultLauncher;
+import androidx.activity.result.contract.ActivityResultContracts;
+import com.expensetracker.sms.SmsImporter;
+import com.expensetracker.sms.SmsSyncPrefs;
+import com.expensetracker.ui.Notice;
+import java.util.ArrayList;
+import java.util.List;
 import android.net.Uri;
 import com.expensetracker.onboarding.SetupPrefs;
 import com.google.android.material.button.MaterialButton;
 import com.expensetracker.ui.Motion;
 import android.view.animation.OvershootInterpolator;
-import android.view.animation.AccelerateDecelerateInterpolator;
 import android.view.ViewGroup;
-import android.animation.ValueAnimator;
-import android.animation.ObjectAnimator;
 import android.os.CancellationSignal;
 import android.util.Log;
 import android.view.View;
@@ -52,6 +60,8 @@ public class LoginActivity extends BaseActivity {
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_login);
+        com.expensetracker.ui.EdgeToEdgeHelper.paintedHeader(this,
+                findViewById(R.id.auth_hero), 0.5f);
         button = findViewById(R.id.btn_sign_in);
         progress = findViewById(R.id.progress);
         error = findViewById(R.id.tv_error);
@@ -67,7 +77,6 @@ public class LoginActivity extends BaseActivity {
 
     private static final int[] BENEFITS = {
             R.string.auth_benefit_sms, R.string.auth_benefit_budget, R.string.auth_benefit_goal};
-    private final java.util.List<ObjectAnimator> floating = new java.util.ArrayList<>();
     private int benefit;
 
     private final Runnable nextBenefit = new Runnable() {
@@ -95,7 +104,7 @@ public class LoginActivity extends BaseActivity {
         }
     }
 
-    /** Logo pops in, the icons burst out around it and then drift, the rest rises into place. */
+    /** Logo pops in and the rest rises into place. */
     private void playEntrance() {
         float dp = getResources().getDisplayMetrics().density;
         View logo = findViewById(R.id.auth_logo);
@@ -104,27 +113,6 @@ public class LoginActivity extends BaseActivity {
         logo.setAlpha(0f);
         logo.animate().scaleX(1f).scaleY(1f).alpha(1f).setDuration(600)
                 .setInterpolator(new OvershootInterpolator(2f)).start();
-        ViewGroup hero = findViewById(R.id.auth_hero);
-        int order = 0;
-        for (int i = 0; i < hero.getChildCount(); i++) {
-            View icon = hero.getChildAt(i);
-            if (!"float".equals(icon.getTag())) {
-                continue;
-            }
-            icon.setScaleX(0f);
-            icon.setScaleY(0f);
-            icon.animate().scaleX(1f).scaleY(1f).setStartDelay(250 + order * 90L)
-                    .setDuration(450).setInterpolator(new OvershootInterpolator()).start();
-            ObjectAnimator drift = ObjectAnimator.ofFloat(icon, View.TRANSLATION_Y,
-                    -7 * dp, 7 * dp);
-            drift.setDuration(1800 + order * 230L);
-            drift.setRepeatCount(ValueAnimator.INFINITE);
-            drift.setRepeatMode(ValueAnimator.REVERSE);
-            drift.setInterpolator(new AccelerateDecelerateInterpolator());
-            drift.start();
-            floating.add(drift);
-            order++;
-        }
         ViewGroup content = findViewById(R.id.auth_content);
         for (int i = 1; i < content.getChildCount(); i++) {
             View item = content.getChildAt(i);
@@ -138,18 +126,12 @@ public class LoginActivity extends BaseActivity {
     @Override
     protected void onStart() {
         super.onStart();
-        for (ObjectAnimator drift : floating) {
-            drift.resume();
-        }
         findViewById(R.id.auth_benefit).postDelayed(nextBenefit, 3000);
     }
 
     @Override
     protected void onStop() {
         findViewById(R.id.auth_benefit).removeCallbacks(nextBenefit);
-        for (ObjectAnimator drift : floating) {
-            drift.pause();
-        }
         super.onStop();
     }
 
@@ -235,16 +217,69 @@ public class LoginActivity extends BaseActivity {
                     } else if (!setup.hasPending()) {
                         setup.markSetupDone(userIdNow());
                     }
-                    startActivity(new android.content.Intent(
-                            this, com.expensetracker.onboarding.PermissionsActivity.class)
-                            .addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK
-                                    | android.content.Intent.FLAG_ACTIVITY_CLEAR_TASK));
+                    askPermissions();
                 }));
             } catch (Exception e) {
                 Log.w("LoginActivity", "Could not finish sign-in", e);
                 runOnUiThread(() -> fail(R.string.google_failed));
             }
         });
+    }
+
+    private final ActivityResultLauncher<String[]> permissions = registerForActivityResult(
+            new ActivityResultContracts.RequestMultiplePermissions(), result -> {
+                if (granted(Manifest.permission.READ_SMS)
+                        && granted(Manifest.permission.RECEIVE_SMS)) {
+                    startSync();
+                }
+                continueToPlan();
+            });
+
+    /** The system dialogs appear right here, once; there is no screen of our own first. */
+    private void askPermissions() {
+        if (new SetupPrefs(this).werePermissionsAsked()) {
+            continueToPlan();
+            return;
+        }
+        List<String> wanted = new ArrayList<>();
+        wanted.add(Manifest.permission.RECEIVE_SMS);
+        wanted.add(Manifest.permission.READ_SMS);
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            wanted.add(Manifest.permission.POST_NOTIFICATIONS);
+        }
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q) {
+            wanted.add(Manifest.permission.WRITE_EXTERNAL_STORAGE);
+        }
+        permissions.launch(wanted.toArray(new String[0]));
+    }
+
+    private boolean granted(String permission) {
+        return checkSelfPermission(permission) == PackageManager.PERMISSION_GRANTED;
+    }
+
+    private void startSync() {
+        SmsSyncPrefs.setEnabled(this, true);
+        ExpensetrackerApp app = ExpensetrackerApp.from(this);
+        long userId = app.getSessionManager().getUserId();
+        app.getIoExecutor().execute(() -> {
+            SmsImporter.Report report =
+                    SmsImporter.importPast(app, app.getRepository(), userId);
+            Notice.post(app, SmsImporter.summary(app, report));
+        });
+    }
+
+    private void continueToPlan() {
+        SetupPrefs prefs = new SetupPrefs(this);
+        prefs.markPermissionsAsked();
+        SmsSyncPrefs.setAskOnHome(this, false); // the home screen must not ask a second time
+        Intent plan = prefs.takePending(this);
+        if (plan != null) {
+            startActivity(plan.addFlags(
+                    Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK));
+            finish();
+        } else {
+            Navigator.openDashboard(this);
+        }
     }
 
     private long userIdNow() {

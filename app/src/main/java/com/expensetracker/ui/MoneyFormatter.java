@@ -26,6 +26,18 @@ public final class MoneyFormatter {
     }
 
     /** Short form for chart labels, without currency: {@code 950}, {@code 1.2k}, {@code 3M}. */
+    /** "12,480" or "99.50": for screens that show the currency once beside the figure. */
+    public static String plain(double amount) {
+        BigDecimal rounded = BigDecimal.valueOf(amount).setScale(2, RoundingMode.HALF_UP);
+        String digits = String.format(Locale.US, "%,.2f", rounded);
+        return digits.endsWith(".00") ? digits.substring(0, digits.length() - 3) : digits;
+    }
+
+    /** Text size for a headline figure, so long amounts stay on one line. */
+    public static float heroSize(String figure) {
+        return figure.length() > 11 ? 34 : figure.length() > 8 ? 44 : 56;
+    }
+
     public static String formatCompact(double amount) {
         double abs = Math.abs(amount);
         String sign = amount < 0 ? "-" : "";

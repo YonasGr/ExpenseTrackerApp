@@ -4,8 +4,6 @@ import android.content.Context;
 import android.content.Intent;
 import android.os.Bundle;
 import android.text.Editable;
-import android.view.Menu;
-import android.view.MenuItem;
 import android.view.View;
 import android.view.inputmethod.InputMethodManager;
 import android.widget.EditText;
@@ -102,7 +100,7 @@ public class TransactionListActivity extends BaseActivity {
         }
         setContentView(R.layout.activity_transactions);
         singleCategory = getIntent().hasExtra(EXTRA_CATEGORY_ID);
-        setUpToolbar(R.string.nav_transactions, singleCategory);
+        setTitle(R.string.nav_transactions);
         viewModel = new ViewModelProvider(this).get(TransactionListViewModel.class);
         emptyState = findViewById(R.id.empty_state);
         emptyIllustration = findViewById(R.id.iv_empty_illustration);
@@ -116,6 +114,8 @@ public class TransactionListActivity extends BaseActivity {
 
         setUpList();
         setUpSearch();
+        findViewById(R.id.btn_search).setOnClickListener(v -> showSearch(!viewModel.isSearchOpen()));
+        findViewById(R.id.btn_sort).setOnClickListener(v -> chooseSort());
         if (singleCategory) {
             showSingleCategory();
         } else {
@@ -123,56 +123,116 @@ public class TransactionListActivity extends BaseActivity {
             setUpTabs();
             setUpMonthSelector();
             viewModel.getCategories().observe(this, this::showCategoryFilter);
-            View addButton = findViewById(R.id.btn_add_transaction);
-            addButton.setVisibility(View.GONE);
+            setUpDots();
         }
+        setUpHeader(findViewById(R.id.header), true);
         viewModel.getTransactions().observe(this, this::showTransactions);
         if (savedInstanceState == null && getIntent().getBooleanExtra(EXTRA_SEARCH, false)) {
             showSearch(true);
         }
     }
 
-    private void openTransactionForm(View source) {
-        Motion.tapHaptic(source);
-        Intent form = new Intent(this, TransactionFormActivity.class)
-                .putExtra(TransactionFormActivity.EXTRA_TYPE, viewModel.getType());
-        TransitionHelper.startWithContainer(this, form, source,
-                TransitionHelper.TRANSITION_TRANSACTION_FORM);
+    /** The fortnight ending today (or at the end of a past month). */
+    private void setUpDots() {
+        com.expensetracker.ui.DotChartView chart = findViewById(R.id.chart_dots);
+        chart.setOnDayClick(this::jumpTo);
+        com.expensetracker.ExpensetrackerApp app =
+                com.expensetracker.ExpensetrackerApp.from(this);
+        long userId = app.getSessionManager().getUserId();
+        com.expensetracker.ui.LiveDataUtil.switchMap(viewModel.getSelectedMonth(), month -> {
+            long end = month.endMillis() > System.currentTimeMillis()
+                    ? Dates.today() : Dates.startOfDay(month.endMillis());
+            java.util.Calendar c = java.util.Calendar.getInstance();
+            c.setTimeInMillis(end);
+            c.add(java.util.Calendar.DAY_OF_MONTH, -13);
+            long start = c.getTimeInMillis();
+            c.add(java.util.Calendar.DAY_OF_MONTH, 14);
+            return com.expensetracker.ui.LiveDataUtil.map(
+                    app.getRepository().observeBetween(userId, start, c.getTimeInMillis() - 1),
+                    items -> fortnight(start, items));
+        }).observe(this, chart::set);
     }
 
-    @Override
-    public boolean onCreateOptionsMenu(Menu menu) {
-        getMenuInflater().inflate(R.menu.menu_transactions, menu);
-        if (singleCategory) {
-            menu.findItem(R.id.action_profile).setVisible(false);
-        } else {
-            bindProfileAction(menu);
+    private List<com.expensetracker.ui.DotChartView.Day> fortnight(long start,
+            List<TransactionWithCategory> items) {
+        List<com.expensetracker.ui.DotChartView.Day> days = new ArrayList<>();
+        java.util.Calendar c = java.util.Calendar.getInstance();
+        c.setTimeInMillis(start);
+        double total = 0;
+        for (int i = 0; i < 14; i++) {
+            long day = Dates.startOfDay(c.getTimeInMillis());
+            com.expensetracker.ui.DotChartView.Day column =
+                    new com.expensetracker.ui.DotChartView.Day(day,
+                            String.valueOf(c.get(java.util.Calendar.DAY_OF_MONTH)));
+            for (TransactionWithCategory item : items) {
+                if (EntryType.EXPENSE.equals(item.transaction.type)
+                        && Dates.startOfDay(item.transaction.date) == day) {
+                    column.add(item.transaction.amount, getColor(dotColor(item.categoryName)));
+                    total += item.transaction.amount;
+                }
+            }
+            days.add(column);
+            c.add(java.util.Calendar.DAY_OF_MONTH, 1);
         }
-        return true;
+        findViewById(R.id.chart_dots).setContentDescription(getString(R.string.ex_dots_description,
+                MoneyFormatter.plain(total)));
+        return days;
     }
 
-    @Override
-    public boolean onOptionsItemSelected(MenuItem item) {
-        if (item.getItemId() == R.id.action_search) {
-            showSearch(!viewModel.isSearchOpen());
-            return true;
+    /** Dark category colours would disappear on the green header. */
+    private static int dotColor(String category) {
+        int color = com.expensetracker.ui.CategoryColors.of(category);
+        if (color == R.color.cat_food) {
+            return R.color.lime;
         }
-        if (item.getItemId() == R.id.action_sort) {
-            chooseSort();
-            return true;
+        return color == R.color.cat_groceries ? R.color.on_green : color;
+    }
+
+    private void jumpTo(long day) {
+        RecyclerView list = findViewById(R.id.rv_transactions);
+        for (int i = 0; i < adapter.getItemCount(); i++) {
+            TransactionWithCategory item = adapter.getItemAt(i);
+            if (item != null && Dates.startOfDay(item.transaction.date) == day) {
+                ((androidx.recyclerview.widget.LinearLayoutManager) list.getLayoutManager())
+                        .scrollToPositionWithOffset(Math.max(0, i - 1), 0);
+                return;
+            }
         }
-        return super.onOptionsItemSelected(item);
+        if (day <= Dates.today()) {
+            offerQuietDay(day);
+        }
+    }
+
+    /** Nothing is recorded that day; it only counts as a no-spend day if the person says so. */
+    private void offerQuietDay(long day) {
+        long userId = com.expensetracker.ExpensetrackerApp.from(this)
+                .getSessionManager().getUserId();
+        if (com.expensetracker.ui.QuietDays.load(this, userId)
+                .contains(com.expensetracker.ui.QuietDays.key(day))) {
+            return;
+        }
+        new MaterialAlertDialogBuilder(this)
+                .setTitle(Dates.format(day))
+                .setMessage(R.string.ex_quiet_question)
+                .setPositiveButton(R.string.ex_quiet_yes, (d, w) ->
+                        com.expensetracker.ui.QuietDays.confirm(this, userId,
+                                java.util.Collections.singletonList(day)))
+                .setNegativeButton(R.string.action_cancel, null)
+                .show();
     }
 
     private void showSingleCategory() {
         Intent intent = getIntent();
-        setTitle(intent.getStringExtra(EXTRA_CATEGORY_NAME));
-        for (int id : new int[] {R.id.chips_scroll, R.id.filter_row, R.id.bottom_nav,
-                R.id.btn_add_transaction}) {
+        ((TextView) findViewById(R.id.tv_title))
+                .setText(intent.getStringExtra(EXTRA_CATEGORY_NAME));
+        for (int id : new int[] {R.id.filter_row, R.id.bottom_nav,
+                R.id.chart_dots, R.id.tv_dots_caption}) {
             findViewById(id).setVisibility(View.GONE);
         }
         monthSelector.setVisibility(View.GONE);
-        getSupportActionBar().setDisplayShowTitleEnabled(true);
+        View back = findViewById(R.id.btn_back);
+        back.setVisibility(View.VISIBLE);
+        back.setOnClickListener(v -> finish());
         viewModel.showOnlyCategory(intent.getStringExtra(EXTRA_CATEGORY_TYPE),
                 intent.getLongExtra(EXTRA_CATEGORY_ID, 0));
     }
@@ -408,7 +468,7 @@ public class TransactionListActivity extends BaseActivity {
         ((TextView) content.findViewById(R.id.tv_sheet_title)).setText(item.categoryName);
         ((TextView) content.findViewById(R.id.tv_sheet_detail)).setText(getString(
                 R.string.sheet_entry_detail, (income ? "+" : "-")
-                        + MoneyFormatter.format(item.transaction.amount),
+                        + MoneyFormatter.plain(item.transaction.amount),
                 Dates.format(item.transaction.date)));
         content.findViewById(R.id.btn_sheet_edit).setOnClickListener(v -> {
             sheet.dismiss();

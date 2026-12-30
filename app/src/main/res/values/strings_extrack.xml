@@ -1,0 +1,78 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="nav_home">Home</string>
+    <string name="nav_activity">Activity</string>
+    <string name="ex_left">%1$s left</string>
+    <string name="ex_over">%1$s over</string>
+    <string name="ex_spent_budget">spent. %1$s of your %2$s budget</string>
+    <string name="ex_spent_no_budget">spent. Set a budget ›</string>
+    <string name="ex_in_net">Received %1$s  ·  Net %2$s ETB</string>
+    <string name="ex_days_chart">Daily spending for %1$s, %2$s ETB in total</string>
+    <string name="ex_first_day">1 %1$s</string>
+    <plurals name="ex_review">
+        <item quantity="one">%d message needs a category ›</item>
+        <item quantity="other">%d messages need a category ›</item>
+    </plurals>
+    <string name="ex_day_spent">%1$s spent</string>
+    <string name="ex_back">Back</string>
+    <string name="ex_dots_caption">Every dot is a payment. Bigger dot, bigger spend.</string>
+    <string name="ex_dots_description">Payments over 14 days, %1$s ETB spent. Tap a day to jump to it.</string>
+    <string name="ex_quiet_question">Nothing is recorded for this day. Did you spend nothing?</string>
+    <string name="ex_quiet_yes">I spent nothing</string>
+    <string name="ex_etb_left">ETB left of %1$s</string>
+    <string name="ex_etb_over">ETB over your %1$s limit</string>
+    <string name="ex_forecast_under">At this pace you finish about %1$s under</string>
+    <string name="ex_forecast_over">At this pace you finish about %1$s over</string>
+    <string name="ex_forecast_early">A forecast appears from the 5th of the month</string>
+    <string name="ex_month_under">The month finished within budget</string>
+    <string name="ex_month_over">The month finished over budget</string>
+    <string name="ex_pace_chart">%1$s of %2$s ETB spent. %3$s</string>
+    <string name="ex_even_pace">┄ even pace</string>
+    <string name="ex_tick_hint">Tall tick: where an even pace is today</string>
+    <string name="ex_left_of">%1$s left of %2$s</string>
+    <string name="ex_over_of">%1$s over %2$s</string>
+    <string name="ex_spent_set_limit">%1$s spent · set limit</string>
+    <string name="ex_add_category">Add category</string>
+    <string name="ex_manage_categories">Manage categories</string>
+    <string name="ex_reports_empty">Nothing to chart this month yet</string>
+    <string name="ex_average">A day, on average</string>
+    <string name="ex_quiet_days">No-spend days</string>
+    <string name="ex_vs">vs %1$s</string>
+    <string name="ex_vs_none">vs last month</string>
+    <string name="ex_waffle_budget">Your budget in 100 squares</string>
+    <string name="ex_waffle_spending">Your spending in 100 squares</string>
+    <string name="ex_waffle_scale">1 square = %1$s ETB · %2$d unspent</string>
+    <string name="ex_waffle_share">1 square = %1$s ETB</string>
+    <string name="ex_waffle_over">1 square = %1$s ETB · over budget by %2$s ETB</string>
+    <string name="ex_what_changed">What changed</string>
+    <string name="ex_where_it_went">Where it went</string>
+    <string name="ex_no_expenses">No expenses this month</string>
+    <string name="ex_share_title">Share my month</string>
+    <string name="ex_quiet_pick">Which days did you spend nothing?</string>
+    <string name="ex_quiet_none">Every past day is already logged or confirmed.</string>
+    <string name="ex_confirm">Confirm</string>
+    <string name="ex_close">Close</string>
+    <string name="ex_duplicate">Duplicate entry</string>
+    <string name="ex_save_expense">Save expense</string>
+    <string name="ex_save_income">Save income</string>
+    <string name="ex_after_this">%1$s after this</string>
+    <string name="ex_more">More</string>
+    <string name="ex_edit_profile">Edit profile</string>
+    <string name="ex_quiet_grid">%1$d no-spend days this month</string>
+    <string name="ex_stat_quiet">no-spend days this month</string>
+    <string name="ex_stat_entries">entries</string>
+    <string name="ex_stat_months">months</string>
+    <string name="ex_since">Tracking since %1$s</string>
+    <string name="ex_share_kicker">My %1$s on ExTrack</string>
+    <plurals name="ex_share_quiet">
+        <item quantity="one">%d day I spent nothing.</item>
+        <item quantity="other">%d days I spent nothing.</item>
+    </plurals>
+    <string name="ex_share_plain">My month, tracked.</string>
+    <string name="ex_share_used">of budget used by day %1$d</string>
+    <string name="ex_share_of">%1$d of %2$d</string>
+    <string name="ex_share_pace">categories on pace</string>
+    <string name="ex_share_logged">days with spending logged</string>
+    <string name="ex_share_hidden">Amounts are hidden on shared cards</string>
+    <string name="ex_note_optional">Note (optional)</string>
+</resources>

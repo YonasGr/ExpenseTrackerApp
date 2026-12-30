@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ExTrack — Phase 4: Android Icons &amp; Splash Screens</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+  <style>
+    body { font-family: 'Inter', sans-serif; background-color: #F8FAFC; color: #0B1220; margin: 0; }
+    .font-brand { font-family: 'Plus Jakarta Sans', sans-serif; }
+    .font-mono-num { font-family: 'JetBrains Mono', monospace; }
+    .checkerboard {
+      background-image: linear-gradient(45deg, #E2E8F0 25%, transparent 25%),
+        linear-gradient(-45deg, #E2E8F0 25%, transparent 25%),
+        linear-gradient(45deg, transparent 75%, #E2E8F0 75%),
+        linear-gradient(-45deg, transparent 75%, #E2E8F0 75%);
+      background-size: 16px 16px;
+      background-position: 0 0, 0 8px, 8px -8px, -8px 0;
+    }
+  </style>
+</head>
+<body class="p-8 bg-[#F8FAFC] text-[#0B1220]">
+  <div class="max-w-[1076px] mx-auto flex flex-col gap-10">
+
+    <!-- Header -->
+    <header class="flex items-end justify-between border-b border-[#E2E8F0] pb-6">
+      <div class="flex flex-col gap-1.5">
+        <span class="text-xs font-semibold uppercase tracking-[0.14em] text-[#00796B]">Phase 4 · Android Identity</span>
+        <h1 class="font-brand text-3xl font-bold tracking-tight text-[#0B1220]">Launcher Icons, Adaptive Layers &amp; Splash</h1>
+        <p class="text-sm text-[#475569]">108dp adaptive icon architecture with 66dp safe-zone verification, mask tests, themed monochrome, and Android 12+ splash screens.</p>
+      </div>
+      <span class="font-mono-num text-xs px-3 py-1.5 rounded-full bg-[#0B1220] text-[#00C896]">02_Android_Icons · 03_Splash_Screens</span>
+    </header>
+
+    <!-- SECTION 1: Primary 512x512 & Adaptive Layers -->
+    <section class="flex flex-col gap-4">
+      <h2 class="font-brand text-lg font-bold text-[#0B1220]">01 · Primary 512×512 &amp; Adaptive Icon Layers (108dp)</h2>
+      <div class="grid grid-cols-4 gap-5">
+
+        <!-- A. Primary 512x512 -->
+        <div class="rounded-2xl bg-white border border-[#E2E8F0] p-5 flex flex-col items-center gap-4">
+          <div class="w-36 h-36 rounded-2xl bg-[#0B1220] flex items-center justify-center shadow-md">
+            <svg width="88" height="88" viewBox="0 0 64 64" fill="none">
+              <path d="M10 16C10 12.6863 12.6863 10 16 10H36.5L30.5 21H21V27H42V37H21V43H54V54H16C12.6863 54 10 51.3137 10 48V16Z" fill="#00796B"/>
+              <path d="M39.5 10H54V21H33.5L39.5 10Z" fill="#00C896"/>
+            </svg>
+          </div>
+          <div class="text-center">
+            <p class="text-xs font-bold text-[#0B1220]">Primary Launcher (512px)</p>
+            <p class="font-mono-num text-[11px] text-[#64748B]">ic_launcher_512</p>
+          </div>
+        </div>
+
+        <!-- B. Adaptive Foreground + Safe Zone -->
+        <div class="rounded-2xl bg-white border border-[#E2E8F0] p-5 flex flex-col items-center gap-4">
+          <div class="w-36 h-36 rounded-2xl checkerboard border border-[#CBD5E1] flex items-center justify-center relative">
+            <svg width="144" height="144" viewBox="0 0 108 108" fill="none">
+              <!-- 66dp Safe Zone Circle -->
+              <circle cx="54" cy="54" r="33" stroke="#00C896" stroke-width="0.9" stroke-dasharray="3 2"/>
+              <rect x="18" y="18" width="72" height="72" rx="12" stroke="#94A3B8" stroke-width="0.6" stroke-dasharray="2 2"/>
+              <g transform="translate(32, 32) scale(0.6875)">
+                <path d="M10 16C10 12.6863 12.6863 10 16 10H36.5L30.5 21H21V27H42V37H21V43H54V54H16C12.6863 54 10 51.3137 10 48V16Z" fill="#00796B"/>
+                <path d="M39.5 10H54V21H33.5L39.5 10Z" fill="#00C896"/>
+              </g>
+            </svg>
+          </div>
+          <div class="text-center">
+            <p class="text-xs font-bold text-[#0B1220]">Adaptive Foreground</p>
+            <p class="font-mono-num text-[11px] text-[#64748B]">108dp · 66dp safe zone</p>
+          </div>
+        </div>
+
+        <!-- C. Adaptive Background -->
+        <div class="rounded-2xl bg-white border border-[#E2E8F0] p-5 flex flex-col items-center gap-4">
+          <div class="w-36 h-36 rounded-2xl bg-[#0B1220] flex items-center justify-center relative">
+            <span class="font-mono-num text-xs text-[#94A3B8]">#0B1220</span>
+          </div>
+          <div class="text-center">
+            <p class="text-xs font-bold text-[#0B1220]">Adaptive Background</p>
+            <p class="font-mono-num text-[11px] text-[#64748B]">ic_launcher_background</p>
+          </div>
+        </div>
+
+        <!-- D. Monochrome Themed Icon -->
+        <div class="rounded-2xl bg-white border border-[#E2E8F0] p-5 flex flex-col items-center gap-4">
+          <div class="w-36 h-36 rounded-2xl bg-[#D7F5EA] flex items-center justify-center">
+            <div class="w-20 h-20 rounded-full bg-[#00796B]/15 flex items-center justify-center">
+              <svg width="44" height="44" viewBox="0 0 64 64" fill="none">
+                <path d="M10 16C10 12.6863 12.6863 10 16 10H36.5L30.5 21H21V27H42V37H21V43H54V54H16C12.6863 54 10 51.3137 10 48V16Z" fill="#004D40"/>
+                <path d="M39.5 10H54V21H33.5L39.5 10Z" fill="#004D40"/>
+              </svg>
+            </div>
+          </div>
+          <div class="text-center">
+            <p class="text-xs font-bold text-[#0B1220]">Monochrome Themed</p>
+            <p class="font-mono-num text-[11px] text-[#64748B]">Android 13+ Material You</p>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- SECTION 2: Mask Tests & Alternative Variations -->
+    <section class="grid grid-cols-2 gap-6">
+      <!-- Mask Tests -->
+      <div class="rounded-2xl bg-white border border-[#E2E8F0] p-6 flex flex-col gap-4">
+        <div class="flex items-center justify-between">
+          <h2 class="font-brand text-base font-bold text-[#0B1220]">02 · Launcher Mask Tests</h2>
+          <span class="text-xs text-[#64748B]">Circle · Squircle · Rounded · Square</span>
+        </div>
+        <div class="grid grid-cols-4 gap-4 pt-2">
+          <!-- Circle -->
+          <div class="flex flex-col items-center gap-2">
+            <div class="w-16 h-16 rounded-full bg-[#0B1220] flex items-center justify-center shadow-sm">
+              <svg width="34" height="34" viewBox="0 0 64 64" fill="none">
+                <path d="M10 16C10 12.6863 12.6863 10 16 10H36.5L30.5 21H21V27H42V37H21V43H54V54H16C12.6863 54 10 51.3137 10 48V16Z" fill="#00796B"/>
+                <path d="M39.5 10H54V21H33.5L39.5 10Z" fill="#00C896"/>
+              </svg>
+            </div>
+            <span class="text-xs text-[#475569]">Circle</span>
+          </div>
+          <!-- Squircle -->
+          <div class="flex flex-col items-center gap-2">
+            <div class="w-16 h-16 rounded-[20px] bg-[#0B1220] flex items-center justify-center shadow-sm">
+              <svg width="34" height="34" viewBox="0 0 64 64" fill="none">
+                <path d="M10 16C10 12.6863 12.6863 10 16 10H36.5L30.5 21H21V27H42V37H21V43H54V54H16C12.6863 54 10 51.3137 10 48V16Z" fill="#00796B"/>
+                <path d="M39.5 10H54V21H33.5L39.5 10Z" fill="#00C896"/>
+              </svg>
+            </div>
+            <span class="text-xs text-[#475569]">Squircle</span>
+          </div>
+          <!-- Rounded Square -->
+          <div class="flex flex-col items-center gap-2">
+            <div class="w-16 h-16 rounded-xl bg-[#0B1220] flex items-center justify-center shadow-sm">
+              <svg width="34" height="34" viewBox="0 0 64 64" fill="none">
+                <path d="M10 16C10 12.6863 12.6863 10 16 10H36.5L30.5 21H21V27H42V37H21V43H54V54H16C12.6863 54 10 51.3137 10 48V16Z" fill="#00796B"/>
+                <path d="M39.5 10H54V21H33.5L39.5 10Z" fill="#00C896"/>
+              </svg>
+            </div>
+            <span class="text-xs text-[#475569]">Rounded</span>
+          </div>
+          <!-- Standard Square -->
+          <div class="flex flex-col items-center gap-2">
+            <div class="w-16 h-16 rounded-none bg-[#0B1220] flex items-center justify-center shadow-sm">
+              <svg width="34" height="34" viewBox="0 0 64 64" fill="none">
+                <path d="M10 16C10 12.6863 12.6863 10 16 10H36.5L30.5 21H21V27H42V37H21V43H54V54H16C12.6863 54 10 51.3137 10 48V16Z" fill="#00796B"/>
+                <path d="M39.5 10H54V21H33.5L39.5 10Z" fill="#00C896"/>
+              </svg>
+            </div>
+            <span class="text-xs text-[#475569]">Square</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Alternative Icon Variations (E) -->
+      <div class="rounded-2xl bg-white border border-[#E2E8F0] p-6 flex flex-col gap-4">
+        <div class="flex items-center justify-between">
+          <h2 class="font-brand text-base font-bold text-[#0B1220]">03 · Alternative Icon Variations</h2>
+          <span class="text-xs text-[#64748B]">Light · Dark · Brand-Color</span>
+        </div>
+        <div class="grid grid-cols-3 gap-4 pt-2">
+          <!-- Light -->
+          <div class="flex flex-col items-center gap-2">
+            <div class="w-16 h-16 rounded-[18px] bg-[#F8FAFC] border border-[#CBD5E1] flex items-center justify-center shadow-sm">
+              <svg width="34" height="34" viewBox="0 0 64 64" fill="none">
+                <path d="M10 16C10 12.6863 12.6863 10 16 10H36.5L30.5 21H21V27H42V37H21V43H54V54H16C12.6863 54 10 51.3137 10 48V16Z" fill="#0B1220"/>
+                <path d="M39.5 10H54V21H33.5L39.5 10Z" fill="#00C896"/>
+              </svg>
+            </div>
+            <span class="text-xs text-[#475569]">Light</span>
+          </div>
+          <!-- Dark -->
+          <div class="flex flex-col items-center gap-2">
+            <div class="w-16 h-16 rounded-[18px] bg-[#0B1220] flex items-center justify-center shadow-sm">
+              <svg width="34" height="34" viewBox="0 0 64 64" fill="none">
+                <path d="M10 16C10 12.6863 12.6863 10 16 10H36.5L30.5 21H21V27H42V37H21V43H54V54H16C12.6863 54 10 51.3137 10 48V16Z" fill="#F8FAFC"/>
+                <path d="M39.5 10H54V21H33.5L39.5 10Z" fill="#00C896"/>
+              </svg>
+            </div>
+            <span class="text-xs text-[#475569]">Dark</span>
+          </div>
+          <!-- Brand Green -->
+          <div class="flex flex-col items-center gap-2">
+            <div class="w-16 h-16 rounded-[18px] bg-[#00C896] flex items-center justify-center shadow-sm">
+              <svg width="34" height="34" viewBox="0 0 64 64" fill="none">
+                <path d="M10 16C10 12.6863 12.6863 10 16 10H36.5L30.5 21H21V27H42V37H21V43H54V54H16C12.6863 54 10 51.3137 10 48V16Z" fill="#0B1220"/>
+                <path d="M39.5 10H54V21H33.5L39.5 10Z" fill="#F8FAFC"/>
+              </svg>
+            </div>
+            <span class="text-xs text-[#475569]">Brand Accent</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 3: Android 12+ Splash Screens -->
+    <section class="flex flex-col gap-4">
+      <div class="flex items-center justify-between">
+        <h2 class="font-brand text-lg font-bold text-[#0B1220]">04 · Application Splash Screens (Android 12+ Safe-Circle Spec)</h2>
+        <span class="text-xs text-[#64748B]">No fake loaders · Centered 192dp icon zone</span>
+      </div>
+      <div class="grid grid-cols-3 gap-6">
+
+        <!-- Dark Splash -->
+        <div class="rounded-2xl bg-[#0B1220] h-[340px] p-6 flex flex-col items-center justify-between border border-[#1E293B]">
+          <span class="text-[11px] font-semibold uppercase tracking-wider text-[#94A3B8]">Dark Splash (#0B1220)</span>
+          <div class="w-24 h-24 rounded-full border border-dashed border-[#00C896]/25 flex items-center justify-center">
+            <svg width="56" height="56" viewBox="0 0 64 64" fill="none">
+              <path d="M10 16C10 12.6863 12.6863 10 16 10H36.5L30.5 21H21V27H42V37H21V43H54V54H16C12.6863 54 10 51.3137 10 48V16Z" fill="#00796B"/>
+              <path d="M39.5 10H54V21H33.5L39.5 10Z" fill="#00C896"/>
+            </svg>
+          </div>
+          <span class="font-brand text-sm font-bold tracking-tight text-[#F8FAFC]">ExTrack</span>
+        </div>
+
+        <!-- Light Splash -->
+        <div class="rounded-2xl bg-[#F8FAFC] h-[340px] p-6 flex flex-col items-center justify-between border border-[#E2E8F0]">
+          <span class="text-[11px] font-semibold uppercase tracking-wider text-[#64748B]">Light Splash (#F8FAFC)</span>
+          <div class="w-24 h-24 rounded-full border border-dashed border-[#00796B]/25 flex items-center justify-center">
+            <svg width="56" height="56" viewBox="0 0 64 64" fill="none">
+              <path d="M10 16C10 12.6863 12.6863 10 16 10H36.5L30.5 21H21V27H42V37H21V43H54V54H16C12.6863 54 10 51.3137 10 48V16Z" fill="#0B1220"/>
+              <path d="M39.5 10H54V21H33.5L39.5 10Z" fill="#00C896"/>
+            </svg>
+          </div>
+          <span class="font-brand text-sm font-bold tracking-tight text-[#0B1220]">ExTrack</span>
+        </div>
+
+        <!-- Compact Emblem-Only (Android 12+ AnimatedIcon) -->
+        <div class="rounded-2xl bg-white h-[340px] p-6 flex flex-col items-center justify-between border border-[#E2E8F0]">
+          <span class="text-[11px] font-semibold uppercase tracking-wider text-[#64748B]">Emblem-Only (288dp Vector)</span>
+          <div class="w-32 h-32 rounded-full bg-[#F1F5F9] border border-[#CBD5E1] flex items-center justify-center">
+            <svg width="64" height="64" viewBox="0 0 64 64" fill="none">
+              <path d="M10 16C10 12.6863 12.6863 10 16 10H36.5L30.5 21H21V27H42V37H21V43H54V54H16C12.6863 54 10 51.3137 10 48V16Z" fill="#00796B"/>
+              <path d="M39.5 10H54V21H33.5L39.5 10Z" fill="#00C896"/>
+            </svg>
+          </div>
+          <span class="font-mono-num text-[11px] text-[#64748B]">ic_splash_emblem.svg</span>
+        </div>
+
+      </div>
+    </section>
+
+  </div>
+</body>
+</html>

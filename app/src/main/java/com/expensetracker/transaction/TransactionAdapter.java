@@ -4,7 +4,6 @@ import android.content.Context;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
-import android.widget.ImageView;
 import android.widget.TextView;
 
 import androidx.annotation.NonNull;
@@ -18,7 +17,6 @@ import com.expensetracker.R;
 import com.expensetracker.data.entity.Transaction;
 import com.expensetracker.data.model.EntryType;
 import com.expensetracker.data.model.TransactionWithCategory;
-import com.expensetracker.ui.CategoryIcons;
 import com.expensetracker.ui.Dates;
 import com.expensetracker.ui.MoneyFormatter;
 import com.expensetracker.ui.PaymentSourceMark;
@@ -109,10 +107,10 @@ public class TransactionAdapter
                 for (int j = i; j < items.size()
                         && Dates.startOfDay(items.get(j).transaction.date) == day; j++) {
                     Transaction t = items.get(j).transaction;
-                    net += EntryType.INCOME.equals(t.type) ? t.amount : -t.amount;
+                    net += EntryType.INCOME.equals(t.type) ? 0 : t.amount;
                     count++;
                 }
-                lines.add(new Line(day, count > 1 ? net : Double.NaN, null, false));
+                lines.add(new Line(day, net > 0 ? net : Double.NaN, null, false));
             }
             lines.add(new Line(day, 0, items.get(i), !byDay));
         }
@@ -154,8 +152,8 @@ public class TransactionAdapter
                     : Dates.format(line.day);
             ((TextView) view.findViewById(R.id.tv_day)).setText(day);
             ((TextView) view.findViewById(R.id.tv_day_total)).setText(
-                    Double.isNaN(line.net) ? ""
-                    : (line.net > 0 ? "+" : "") + MoneyFormatter.format(line.net));
+                    Double.isNaN(line.net) ? "" : context.getString(R.string.ex_day_spent,
+                            MoneyFormatter.plain(line.net)));
             androidx.core.view.ViewCompat.setAccessibilityHeading(view, true);
             return;
         }
@@ -166,24 +164,45 @@ public class TransactionAdapter
         // What the person wrote identifies an entry better than its category does.
         ((TextView) view.findViewById(R.id.tv_category))
                 .setText(noted ? note : line.item.categoryName);
-        String detail = noted ? line.item.categoryName : "";
+        String detail = noted || income ? line.item.categoryName : "";
+        String source = PaymentSourceMark.sourceName(t.smsRef);
+        if (source != null) {
+            detail = detail.isEmpty() ? source : detail + " · " + source;
+        }
         if (line.dated) {
-            detail = detail.isEmpty() ? Dates.format(t.date)
-                    : detail + ", " + Dates.format(t.date);
+            detail = detail + " · " + Dates.format(t.date);
         }
         TextView details = view.findViewById(R.id.tv_details);
         details.setText(detail);
         details.setVisibility(detail.isEmpty() ? View.GONE : View.VISIBLE);
         TextView amount = view.findViewById(R.id.tv_amount);
-        amount.setText((income ? "+" : "-") + MoneyFormatter.format(t.amount));
+        amount.setText((income ? "+" : "") + MoneyFormatter.plain(t.amount));
         amount.setTextColor(
                 ContextCompat.getColor(context, income ? R.color.income : R.color.on_surface));
-        view.setBackgroundResource(line.shape);
-        ImageView icon = view.findViewById(R.id.iv_icon);
-        icon.setBackgroundResource(income ? R.drawable.lg_circle : R.drawable.lg_squircle);
-        CategoryIcons.show(icon, line.item.categoryIcon);
-        PaymentSourceMark.bind((TextView) view.findViewById(R.id.tv_source_mark), t.smsRef);
+        mark(view.findViewById(R.id.iv_icon), line.item.categoryName, t.amount, income);
         view.setOnClickListener(v -> listener.onItemClick(line.item));
+    }
+
+    /** The timeline marker: bigger for bigger amounts, a ring for money in. */
+    private static void mark(View dot, String category, double amount, boolean income) {
+        float density = dot.getResources().getDisplayMetrics().density;
+        double scale = Math.min(1, Math.log10(Math.max(10, amount) / 10) / 3);
+        int size = Math.round((float) (income ? 34 : 12 + 24 * scale) * density);
+        android.view.ViewGroup.LayoutParams params = dot.getLayoutParams();
+        params.width = size;
+        params.height = size;
+        dot.setLayoutParams(params);
+        android.graphics.drawable.GradientDrawable shape =
+                new android.graphics.drawable.GradientDrawable();
+        shape.setShape(android.graphics.drawable.GradientDrawable.OVAL);
+        if (income) {
+            shape.setColor(dot.getContext().getColor(R.color.surface));
+            shape.setStroke(Math.round(4 * density), dot.getContext().getColor(R.color.income));
+        } else {
+            shape.setColor(dot.getContext().getColor(
+                    com.expensetracker.ui.CategoryColors.of(category)));
+        }
+        dot.setBackground(shape);
     }
 
     private static long yesterday() {

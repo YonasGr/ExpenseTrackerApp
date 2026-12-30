@@ -14,7 +14,7 @@ import androidx.recyclerview.widget.RecyclerView;
 import com.expensetracker.R;
 import com.expensetracker.data.entity.Goal;
 import com.expensetracker.ui.MoneyFormatter;
-import com.expensetracker.ui.RingView;
+import com.expensetracker.ui.SegmentBarView;
 
 /** One card per savings goal; leading with what is still needed. */
 public class GoalAdapter extends ListAdapter<Goal, GoalAdapter.Holder> {
@@ -65,8 +65,9 @@ public class GoalAdapter extends ListAdapter<Goal, GoalAdapter.Holder> {
         holder.amounts.setText(context.getString(R.string.ledger_saved_of,
                 MoneyFormatter.format(goal.savedAmount),
                 MoneyFormatter.format(goal.targetAmount)));
-        holder.progress.set(GoalMath.percent(goal.savedAmount, goal.targetAmount) / 100.0,
-                -1, false);
+        holder.progress.set(30,
+                GoalMath.percent(goal.savedAmount, goal.targetAmount) / 100.0, 0, -1,
+                context.getColor(com.expensetracker.R.color.primary));
         holder.percent.setText(context.getString(R.string.ledger_percent,
                 GoalMath.percent(goal.savedAmount, goal.targetAmount)));
         holder.itemView.setOnClickListener(v -> listener.onItemClick(goal));
@@ -77,7 +78,7 @@ public class GoalAdapter extends ListAdapter<Goal, GoalAdapter.Holder> {
         final TextView name;
         final TextView amounts;
         final TextView status;
-        final RingView progress;
+        final SegmentBarView progress;
         final TextView percent;
         final View more;
 

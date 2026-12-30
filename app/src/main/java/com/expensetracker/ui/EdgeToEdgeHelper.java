@@ -73,4 +73,28 @@ public final class EdgeToEdgeHelper {
         ViewCompat.requestApplyInsets(fab);
     }
 
+
+    /**
+     * The painted header of the sign-in screens: it runs under the status bar and takes the given
+     * share of the screen, growing further if large text needs it.
+     */
+    public static void paintedHeader(android.app.Activity activity, android.view.View header,
+            float share) {
+        header.setMinimumHeight(Math.round(
+                activity.getResources().getDisplayMetrics().heightPixels * share));
+        androidx.core.view.WindowCompat.getInsetsController(activity.getWindow(),
+                activity.getWindow().getDecorView()).setAppearanceLightStatusBars(false);
+        int top = header.getPaddingTop();
+        android.view.View content = activity.findViewById(android.R.id.content);
+        androidx.core.view.ViewCompat.setOnApplyWindowInsetsListener(content, (v, insets) -> {
+            androidx.core.graphics.Insets bars = insets.getInsets(
+                    androidx.core.view.WindowInsetsCompat.Type.systemBars()
+                            | androidx.core.view.WindowInsetsCompat.Type.ime());
+            header.setPadding(header.getPaddingLeft(), top + bars.top,
+                    header.getPaddingRight(), header.getPaddingBottom());
+            v.setPadding(bars.left, 0, bars.right, bars.bottom);
+            return insets;
+        });
+        androidx.core.view.ViewCompat.requestApplyInsets(content);
+    }
 }

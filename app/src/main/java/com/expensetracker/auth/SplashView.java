@@ -33,8 +33,8 @@ final class SplashView extends View {
         super(context);
         setBackgroundColor(ContextCompat.getColor(context, R.color.splash_background));
         setContentDescription(word + ". " + line);
-        name.setTypeface(ResourcesCompat.getFont(context, R.font.shrikhand));
-        slogan.setTypeface(ResourcesCompat.getFont(context, R.font.kalam));
+        name.setTypeface(ResourcesCompat.getFont(context, R.font.manrope_extrabold));
+        slogan.setTypeface(ResourcesCompat.getFont(context, R.font.manrope_semibold));
         name.setColor(0xFFFFFFFF);
         slogan.setColor(ContextCompat.getColor(context, R.color.brand_mint));
         slogan.setTextAlign(Paint.Align.CENTER);

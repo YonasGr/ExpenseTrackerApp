@@ -10,9 +10,14 @@ import android.widget.TextView;
 import androidx.annotation.Nullable;
 
 import com.expensetracker.R;
+import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 
-/** Previous / month label / next control used by every month-based screen (FR-5.2). */
+import java.util.ArrayList;
+import java.util.List;
+
+/** The "December ▾" pill; tapping it lists months. android:tag="light" for a white header. */
 public class MonthSelectorView extends LinearLayout {
+    private static final int PAST_MONTHS = 36;
 
     public interface OnMonthChangeListener {
         void onMonthChange(MonthPeriod month);
@@ -29,24 +34,48 @@ public class MonthSelectorView extends LinearLayout {
         setGravity(Gravity.CENTER_VERTICAL);
         LayoutInflater.from(context).inflate(R.layout.view_month_selector, this, true);
         label = findViewById(R.id.tv_month);
-        findViewById(R.id.btn_prev_month).setOnClickListener(v -> change(month.previous()));
-        findViewById(R.id.btn_next_month).setOnClickListener(v -> change(month.next()));
-        label.setText(month.label());
+        boolean light = "light".equals(getTag());
+        setBackgroundResource(light ? R.drawable.bg_pill : R.drawable.bg_chip_green);
+        label.setTextColor(Ink.color(context, light ? R.color.on_surface : R.color.on_green));
+        label.setOnClickListener(v -> choose());
+        show();
     }
 
     public void setMonth(MonthPeriod month) {
         this.month = month;
-        label.setText(month.label());
+        show();
     }
 
     public void setOnMonthChangeListener(@Nullable OnMonthChangeListener listener) {
         this.listener = listener;
     }
 
-    private void change(MonthPeriod newMonth) {
-        setMonth(newMonth);
-        if (listener != null) {
-            listener.onMonthChange(newMonth);
+    /** Opens the month list; also used by the calendar button on Activity. */
+    public void choose() {
+        List<MonthPeriod> months = new ArrayList<>();
+        MonthPeriod m = MonthPeriod.current().next();
+        for (int i = 0; i <= PAST_MONTHS; i++) {
+            months.add(m);
+            m = m.previous();
         }
+        CharSequence[] names = new CharSequence[months.size()];
+        for (int i = 0; i < names.length; i++) {
+            names[i] = months.get(i).label();
+        }
+        new MaterialAlertDialogBuilder(getContext())
+                .setSingleChoiceItems(names, months.indexOf(this.month), (dialog, which) -> {
+                    setMonth(months.get(which));
+                    if (listener != null) {
+                        listener.onMonthChange(month);
+                    }
+                    dialog.dismiss();
+                })
+                .show();
+    }
+
+    private void show() {
+        boolean thisYear = month.label().endsWith(
+                String.valueOf(java.util.Calendar.getInstance().get(java.util.Calendar.YEAR)));
+        label.setText((thisYear ? month.monthName() : month.label()) + " ▾");
     }
 }

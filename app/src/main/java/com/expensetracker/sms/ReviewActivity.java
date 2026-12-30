@@ -100,6 +100,11 @@ public final class ReviewActivity extends BaseActivity {
         }
         list.removeAllViews();
         if (items.isEmpty()) {
+            android.widget.ImageView art = new android.widget.ImageView(this);
+            art.setImageResource(R.drawable.il_extrack_success);
+            list.addView(art, new android.view.ViewGroup.LayoutParams(
+                    android.view.ViewGroup.LayoutParams.MATCH_PARENT,
+                    Math.round(112 * getResources().getDisplayMetrics().density)));
             text(getString(R.string.review_empty));
         }
         for (int i = 0; i < choices.size(); i++) {

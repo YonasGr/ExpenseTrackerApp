@@ -6,8 +6,6 @@ import android.os.Bundle;
 import android.text.Editable;
 import android.view.ViewGroup;
 import android.view.inputmethod.InputMethodManager;
-import android.view.Menu;
-import android.view.MenuItem;
 import android.view.View;
 import android.widget.AdapterView;
 import android.widget.ArrayAdapter;
@@ -41,7 +39,6 @@ import com.expensetracker.ui.MonthPeriod;
 import com.expensetracker.ui.Motion;
 import com.expensetracker.ui.TransitionHelper;
 import com.google.android.material.button.MaterialButtonToggleGroup;
-import com.google.android.material.chip.Chip;
 import com.google.android.material.chip.ChipGroup;
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import com.google.android.material.textfield.TextInputEditText;
@@ -70,6 +67,8 @@ public class TransactionFormActivity extends BaseActivity {
             {null, Frequency.DAILY, Frequency.WEEKLY, Frequency.MONTHLY, Frequency.YEARLY};
 
     private static final String STATE_DATE = "date";
+    private static final String STATE_REF = "sms_ref";
+    private static final int MAX_AMOUNT_LENGTH = 12;
     private static final String STATE_CATEGORY = "category";
     private static final String STATE_TYPE = "entry_type";
 
@@ -86,7 +85,15 @@ public class TransactionFormActivity extends BaseActivity {
     private View repeatGroup;
     private Button saveButton;
 
-    private static final int SHORT_LIST = 6;
+    private static final int SHORT_LIST = 7;
+    /** The stored reference of the entry being edited; bank messages keep theirs. */
+    @Nullable
+    private String originalRef;
+    @Nullable
+    private Transaction original;
+    private List<com.expensetracker.data.model.BudgetWithSpent> monthBudgets = new ArrayList<>();
+    @Nullable
+    private androidx.lifecycle.LiveData<List<com.expensetracker.data.model.BudgetWithSpent>> budgetSource;
 
     private boolean allCategories;
     private long transactionId;
@@ -114,7 +121,8 @@ public class TransactionFormActivity extends BaseActivity {
                     ((android.view.ViewGroup) root).getChildAt(0),
                     TransitionHelper.TRANSITION_TRANSACTION_FORM);
         }
-        setUpToolbar(editing ? R.string.transaction_title_edit : R.string.transaction_title_add, true);
+        setTitle(editing ? R.string.transaction_title_edit : R.string.transaction_title_add);
+        com.expensetracker.ui.EdgeToEdgeHelper.applyRootInsets(findViewById(R.id.form_root));
 
         viewModel = new ViewModelProvider(this).get(TransactionFormViewModel.class);
         bindViews();
@@ -125,6 +133,7 @@ public class TransactionFormActivity extends BaseActivity {
             pendingCategoryId = savedInstanceState.getLong(STATE_CATEGORY, 0);
             viewModel.setType(savedInstanceState.getString(STATE_TYPE, EntryType.EXPENSE));
             existingShown = true; // the restored views already hold the user's edits
+            originalRef = savedInstanceState.getString(STATE_REF);
         } else {
             String type = getIntent().getStringExtra(EXTRA_TYPE);
             viewModel.setType(EntryType.INCOME.equals(type) ? EntryType.INCOME : EntryType.EXPENSE);
@@ -185,27 +194,125 @@ public class TransactionFormActivity extends BaseActivity {
         setUpRepeat();
         dateButton.setOnClickListener(v -> pickDate());
         setUpAmount();
+        setUpButtons();
         saveButton.setOnClickListener(v -> attemptSave());
     }
 
     private void updateAmountAccent(boolean isIncome) {
-        int color = androidx.core.content.ContextCompat.getColor(
-                this, isIncome ? R.color.income : R.color.on_surface);
-        etAmount.setTextColor(color);
+        etAmount.setTextColor(getColor(isIncome ? R.color.income : R.color.on_surface));
+        saveButton.setText(isIncome ? R.string.ex_save_income : R.string.ex_save_expense);
     }
 
-    /** The phone's number keyboard types the amount; typing clears any earlier error. */
     private void setUpAmount() {
         etAmount.addTextChangedListener(new com.expensetracker.ui.SimpleTextWatcher() {
             @Override
             public void afterTextChanged(Editable text) {
                 tilAmount.setError(null);
+                // Long amounts shrink so they stay on one line.
+                etAmount.setTextSize(text.length() > 9 ? 36 : text.length() > 6 ? 46 : 56);
+                showAfter();
             }
         });
-        etAmount.requestFocus();
+        android.view.ViewGroup quick = findViewById(R.id.quick_amounts);
+        for (int q = 0; q < quick.getChildCount(); q++) {
+            View chip = quick.getChildAt(q);
+            chip.setOnClickListener(v -> add(Integer.parseInt(v.getTag().toString())));
+        }
+        // A new entry opens straight on the number keyboard.
+        if (!editing) {
+            etAmount.requestFocus();
+            etAmount.postDelayed(() -> getSystemService(
+                    android.view.inputmethod.InputMethodManager.class)
+                    .showSoftInput(etAmount, 0), 200);
+        }
     }
 
-    /** Only new entries can start repeating; existing ones are managed on the Repeating screen. */
+    /** Adds a common amount to what is typed, so round prices take one tap. */
+    private void add(int extra) {
+        AmountParser.Result parsed = AmountParser.parse(
+                etAmount.getText() == null ? "" : etAmount.getText().toString());
+        String sum = java.math.BigDecimal.valueOf((parsed.isValid() ? parsed.value : 0) + extra)
+                .setScale(2, java.math.RoundingMode.HALF_UP).stripTrailingZeros()
+                .toPlainString();
+        if (sum.length() <= MAX_AMOUNT_LENGTH) {
+            etAmount.setText(sum);
+            etAmount.setSelection(sum.length());
+        }
+    }
+
+    private void hideKeyboard() {
+        getSystemService(android.view.inputmethod.InputMethodManager.class)
+                .hideSoftInputFromWindow(findViewById(R.id.form_root).getWindowToken(), 0);
+    }
+
+    private void setUpButtons() {
+        findViewById(R.id.btn_close).setOnClickListener(v -> finish());
+        View delete = findViewById(R.id.btn_delete);
+        View duplicate = findViewById(R.id.btn_duplicate);
+        delete.setVisibility(editing ? View.VISIBLE : View.INVISIBLE);
+        duplicate.setVisibility(editing ? View.VISIBLE : View.GONE);
+        delete.setOnClickListener(v -> new MaterialAlertDialogBuilder(this)
+                .setTitle(R.string.delete_transaction_title)
+                .setMessage(R.string.delete_transaction_message)
+                .setPositiveButton(R.string.action_delete, (d, w) -> viewModel.delete())
+                .setNegativeButton(R.string.action_cancel, null)
+                .show());
+        duplicate.setOnClickListener(v -> {
+            startActivity(new Intent(this, TransactionFormActivity.class)
+                    .putExtra(EXTRA_COPY_ID, transactionId));
+            finish();
+        });
+        boolean repeat = getIntent().getBooleanExtra(EXTRA_REPEAT, false);
+        findViewById(R.id.cb_repeat).setVisibility(repeat ? View.VISIBLE : View.GONE);
+    }
+
+    /** "Food after this": how the chosen category's budget looks with this amount added. */
+    private void showAfter() {
+        View group = findViewById(R.id.group_after);
+        long categoryId = selectedCategoryId();
+        AmountParser.Result parsed = AmountParser.parse(
+                etAmount.getText() == null ? "" : etAmount.getText().toString());
+        double amount = parsed.isValid() ? parsed.value : 0;
+        for (com.expensetracker.data.model.BudgetWithSpent budget : monthBudgets) {
+            if (budget.categoryId != categoryId || budget.limitAmount <= 0
+                    || EntryType.INCOME.equals(viewModel.getType().getValue())) {
+                continue;
+            }
+            double spent = budget.spent;
+            if (editing && original != null && original.categoryId == categoryId
+                    && MonthPeriod.containing(original.date).yearMonth()
+                    .equals(MonthPeriod.containing(dateMillis).yearMonth())) {
+                spent -= original.amount;
+            }
+            double left = budget.limitAmount - spent - amount;
+            ((TextView) findViewById(R.id.tv_after_label)).setText(
+                    getString(R.string.ex_after_this, budget.categoryName));
+            TextView value = findViewById(R.id.tv_after_left);
+            value.setText(getString(left >= 0 ? R.string.ex_left : R.string.ex_over,
+                    MoneyFormatter.plain(Math.abs(left))));
+            value.setTextColor(getColor(left >= 0 ? R.color.on_surface : R.color.negative));
+            ((com.expensetracker.ui.SegmentBarView) findViewById(R.id.bar_after)).set(1,
+                    spent / budget.limitAmount, amount / budget.limitAmount, -1,
+                    getColor(R.color.primary));
+            group.setVisibility(View.VISIBLE);
+            return;
+        }
+        group.setVisibility(View.GONE);
+    }
+
+    private void observeMonthBudgets() {
+        if (budgetSource != null) {
+            budgetSource.removeObservers(this);
+        }
+        ExpensetrackerApp app = ExpensetrackerApp.from(this);
+        budgetSource = app.getRepository().observeBudgets(app.getSessionManager().getUserId(),
+                MonthPeriod.containing(dateMillis));
+        budgetSource.observe(this, list -> {
+            monthBudgets = list;
+            showAfter();
+        });
+    }
+
     private void setUpRepeat() {
         repeatSpinner = findViewById(R.id.sp_repeat);
         repeatHint = findViewById(R.id.tv_repeat_hint);
@@ -268,47 +375,20 @@ public class TransactionFormActivity extends BaseActivity {
         outState.putLong(STATE_CATEGORY, pendingCategoryId != 0
                 ? pendingCategoryId : selectedCategoryId());
         outState.putString(STATE_TYPE, viewModel.getType().getValue());
+        outState.putString(STATE_REF, originalRef);
     }
-
-    @Override
-    public boolean onCreateOptionsMenu(Menu menu) {
-        getMenuInflater().inflate(R.menu.menu_transaction_form, menu);
-        menu.findItem(R.id.action_delete).setVisible(editing);
-        menu.findItem(R.id.action_duplicate).setVisible(editing);
-        return true;
-    }
-
-    @Override
-    public boolean onOptionsItemSelected(MenuItem item) {
-        if (item.getItemId() == R.id.action_delete) {
-            new MaterialAlertDialogBuilder(this)
-                    .setTitle(R.string.delete_transaction_title)
-                    .setMessage(R.string.delete_transaction_message)
-                    .setPositiveButton(R.string.action_delete, (d, w) -> viewModel.delete())
-                    .setNegativeButton(R.string.action_cancel, null)
-                    .show();
-            return true;
-        }
-        if (item.getItemId() == R.id.action_duplicate) {
-            startActivity(new Intent(this, TransactionFormActivity.class)
-                    .putExtra(EXTRA_COPY_ID, transactionId));
-            finish();
-            return true;
-        }
-        return super.onOptionsItemSelected(item);
-    }
-
-    // ---- Showing state ----
 
     private void showExisting(Transaction transaction) {
         if (transaction == null) {
             finish(); // it was deleted elsewhere
             return;
         }
+        original = transaction;
         if (existingShown) {
             return;
         }
         existingShown = true;
+        originalRef = transaction.smsRef;
         dateMillis = editing ? transaction.date : Dates.today();
         pendingCategoryId = transaction.categoryId;
         showDate();
@@ -327,6 +407,7 @@ public class TransactionFormActivity extends BaseActivity {
         for (int i = 0; i < categories.size(); i++) {
             if (categories.get(i).name.equals(com.expensetracker.payee.PayeeRules.categoryFor(
                     this, userId, categories.get(i).type, note))) {
+                hideKeyboard();
                 categorySpinner.setSelection(i);
                 showCategoryChips(i);
                 return;
@@ -409,38 +490,53 @@ public class TransactionFormActivity extends BaseActivity {
 
     /** Mirrors the (hidden) spinner as a grid of icon chips; tapping a chip selects the spinner row. */
     private void showCategoryChips(int selection) {
-        ChipGroup group = findViewById(R.id.chips_category);
-        group.setOnCheckedStateChangeListener(null);
-        group.removeAllViews();
-        int visible = allCategories ? categories.size() : Math.min(SHORT_LIST, categories.size());
-        for (int i = 0; i < categories.size(); i++) {
-            if (i >= visible && i != selection) {
-                continue;
-            }
-            Chip chip = (Chip) getLayoutInflater().inflate(R.layout.item_category_chip, group, false);
-            chip.setId(View.generateViewId());
-            chip.setText(categories.get(i).name);
-            chip.setChipIconResource(CategoryIcons.forKey(categories.get(i).iconKey));
-            chip.setTag(i);
-            group.addView(chip);
-            if (i == selection) {
-                group.check(chip.getId());
-            }
+        android.widget.GridLayout grid = findViewById(R.id.chips_category);
+        grid.removeAllViews();
+        boolean fits = categories.size() <= SHORT_LIST + 1;
+        List<Integer> shown = new ArrayList<>();
+        for (int i = 0; i < (fits ? categories.size() : SHORT_LIST); i++) {
+            shown.add(i);
         }
-        if (visible < categories.size()) {
-            Chip more = (Chip) getLayoutInflater().inflate(R.layout.item_category_chip, group, false);
-            more.setId(View.generateViewId());
-            more.setText(R.string.ledger_all_categories_chip);
-            more.setCheckable(false);
-            more.setOnClickListener(v -> browseFamilies());
-            group.addView(more);
+        if (!shown.contains(selection) && selection < categories.size()) {
+            shown.set(shown.size() - 1, selection);
         }
-        group.setOnCheckedStateChangeListener((g, ids) -> {
-            if (!ids.isEmpty()) {
-                Chip checked = g.findViewById(ids.get(0));
-                categorySpinner.setSelection((Integer) checked.getTag());
-            }
-        });
+        for (int i : shown) {
+            TextView tile = tile(grid, categories.get(i).name,
+                    CategoryIcons.forKey(categories.get(i).iconKey), i == selection);
+            tile.setOnClickListener(v -> {
+                hideKeyboard();
+                categorySpinner.setSelection(i);
+                showCategoryChips(i);
+            });
+        }
+        if (!fits) {
+            tile(grid, getString(R.string.ex_more), R.drawable.ic_more_vert, false)
+                    .setOnClickListener(v -> browseFamilies());
+        }
+        showAfter();
+    }
+
+    private TextView tile(android.widget.GridLayout grid, String name, int icon,
+            boolean selected) {
+        TextView tile = (TextView) getLayoutInflater()
+                .inflate(R.layout.item_category_tile, grid, false);
+        tile.setText(name);
+        android.graphics.drawable.Drawable art =
+                androidx.appcompat.content.res.AppCompatResources.getDrawable(this, icon).mutate();
+        int size = Math.round(24 * getResources().getDisplayMetrics().density);
+        art.setBounds(0, 0, size, size);
+        art.setTint(getColor(selected ? R.color.on_lime : R.color.on_surface));
+        tile.setCompoundDrawables(null, art, null, null);
+        tile.setBackgroundResource(selected ? R.drawable.bg_tile_cat_on : R.drawable.bg_tile_cat);
+        tile.setTextColor(getColor(selected ? R.color.on_lime : R.color.on_surface));
+        tile.setSelected(selected);
+        android.widget.GridLayout.LayoutParams params =
+                (android.widget.GridLayout.LayoutParams) tile.getLayoutParams();
+        params.width = 0;
+        params.columnSpec = android.widget.GridLayout.spec(
+                android.widget.GridLayout.UNDEFINED, 1f);
+        grid.addView(tile, params);
+        return tile;
     }
 
     private long selectedCategoryId() {
@@ -452,6 +548,7 @@ public class TransactionFormActivity extends BaseActivity {
         dateButton.setText(dateMillis == Dates.today()
                 ? getString(R.string.ledger_today) : Dates.format(dateMillis));
         showRepeatHint();
+        observeMonthBudgets();
     }
 
     private void pickDate() {
@@ -485,6 +582,7 @@ public class TransactionFormActivity extends BaseActivity {
                 ? EntryType.INCOME : EntryType.EXPENSE;
         candidate.amount = amount.value;
         candidate.categoryId = categoryId;
+        candidate.smsRef = editing ? originalRef : null;
         candidate.date = dateMillis;
         String note = etNote.getText() == null ? "" : etNote.getText().toString().trim();
         candidate.note = note.isEmpty() ? null : note;

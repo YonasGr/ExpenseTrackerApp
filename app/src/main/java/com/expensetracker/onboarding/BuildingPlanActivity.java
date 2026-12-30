@@ -98,25 +98,8 @@ public class BuildingPlanActivity extends HapticActivity {
         });
     }
 
-    private static int artFor(String area) {
-        String a = area.toLowerCase(java.util.Locale.ROOT);
-        if (a.contains("food")) return R.drawable.art_hamburger;
-        if (a.contains("transport")) return R.drawable.art_bus;
-        if (a.contains("util")) return R.drawable.art_light_bulb;
-        if (a.contains("rent") || a.contains("hous")) return R.drawable.art_house;
-        if (a.contains("travel")) return R.drawable.art_airplane;
-        return R.drawable.art_coin;
-    }
-
     /** Puts the person's own answers on screen: orbiting areas, income and each limit. */
     private void showAnswers(SetupPlan plan) {
-        int[] orbit = new int[Math.min(5, plan.getAreas().size())];
-        for (int i = 0; i < orbit.length; i++) {
-            orbit[i] = artFor(plan.getAreas().get(i));
-        }
-        ((OnboardingSceneView) findViewById(R.id.plan_scene)).setPlan(
-                SetupPlan.GOAL_SAVE.equals(plan.getMainGoal())
-                        ? R.drawable.art_money_bag : R.drawable.art_coin, orbit);
         TextView income = findViewById(R.id.tv_income);
         if (plan.getMonthlyIncome() > 0) {
             income.setText(getString(R.string.building_income,
@@ -196,7 +179,6 @@ public class BuildingPlanActivity extends HapticActivity {
             row.setTranslationY(0f);
             row.setVisibility(View.VISIBLE);
         }
-        ((OnboardingSceneView) findViewById(R.id.plan_scene)).ready();
         ((TextView) findViewById(R.id.tv_plan_title)).setText(R.string.building_done_title);
         ((TextView) findViewById(R.id.tv_plan_subtitle)).setText(R.string.building_done_subtitle);
         openPlan.setEnabled(true);

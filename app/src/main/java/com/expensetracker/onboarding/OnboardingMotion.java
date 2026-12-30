@@ -20,6 +20,9 @@ final class OnboardingMotion {
         }
         order = 0;
         ViewGroup group = (ViewGroup) page;
+        if (group instanceof android.widget.ScrollView && group.getChildCount() > 0) {
+            group = (ViewGroup) group.getChildAt(0);
+        }
         float dp = page.getResources().getDisplayMetrics().density;
         for (int i = 0; i < group.getChildCount(); i++) {
             View child = group.getChildAt(i);
@@ -27,8 +30,11 @@ final class OnboardingMotion {
                 enter(child, dp);
             }
         }
-        if (art instanceof OnboardingSceneView) {
-            ((OnboardingSceneView) art).replay();
+        if (art instanceof ViewGroup) {
+            ViewGroup pieces = (ViewGroup) art;
+            for (int i = 0; i < pieces.getChildCount(); i++) {
+                enter(pieces.getChildAt(i), dp);
+            }
         }
     }
 

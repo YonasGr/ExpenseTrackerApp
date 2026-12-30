@@ -9,7 +9,6 @@ import android.view.animation.OvershootInterpolator;
 
 import androidx.activity.OnBackPressedCallback;
 import androidx.annotation.NonNull;
-import androidx.constraintlayout.motion.widget.MotionLayout;
 import androidx.viewpager2.widget.ViewPager2;
 
 import com.expensetracker.R;
@@ -29,7 +28,6 @@ public class OnboardingActivity extends HapticActivity {
     private static final int PAGES = 3;
 
     private final View[] dots = new View[PAGES];
-    private MotionLayout motionHeader;
     private ViewPager2 pager;
     private MaterialButton next;
     private View back;
@@ -43,10 +41,6 @@ public class OnboardingActivity extends HapticActivity {
                 @Override
                 public void onPageScrolled(int position, float positionOffset,
                         int positionOffsetPixels) {
-                    float total = (position + positionOffset) / (float) (PAGES - 1);
-                    if (motionHeader != null) {
-                        motionHeader.setProgress(Math.max(0f, Math.min(1f, total)));
-                    }
                     updateDotsContinuous(position, positionOffset);
                 }
 
@@ -64,8 +58,6 @@ public class OnboardingActivity extends HapticActivity {
         EdgeToEdgeHelper.enable(this);
         setContentView(R.layout.activity_onboarding);
         EdgeToEdgeHelper.applyRootInsets(findViewById(android.R.id.content));
-
-        motionHeader = findViewById(R.id.motion_onboarding_header);
         pager = findViewById(R.id.pager_onboarding);
         brandMark = findViewById(R.id.iv_brand_mark);
         next = findViewById(R.id.btn_next);
@@ -121,9 +113,6 @@ public class OnboardingActivity extends HapticActivity {
 
         updateDotsContinuous(currentPage, 0f);
         updateControls(currentPage);
-        if (motionHeader != null) {
-            motionHeader.setProgress(currentPage / (float) (PAGES - 1));
-        }
         animateWelcomeEntrance();
         pager.postDelayed(() -> playPage(currentPage), 100); // after the first layout
     }

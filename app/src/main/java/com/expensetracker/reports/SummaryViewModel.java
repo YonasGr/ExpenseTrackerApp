@@ -98,6 +98,18 @@ public class SummaryViewModel extends BaseViewModel {
                 ? Calendar.getInstance().get(Calendar.DAY_OF_MONTH) : 31;
     }
 
+    private LiveData<List<TransactionWithCategory>> entries;
+    private LiveData<List<TransactionWithCategory>> lastTwoWeeks;
+
+    /** Every entry of the shown month. */
+    public LiveData<List<TransactionWithCategory>> getMonthEntries() {
+        if (entries == null) {
+            entries = LiveDataUtil.switchMap(month, m ->
+                    repository.observeBetween(userId(), m.startMillis(), m.endMillis()));
+        }
+        return entries;
+    }
+
     public LiveData<List<DayTotal>> getPreviousTrend() {
         return previousTrend;
     }

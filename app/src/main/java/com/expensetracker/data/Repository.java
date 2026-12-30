@@ -421,6 +421,12 @@ public class Repository {
         return db.transactionDao().observeDaily(userId, month.startMillis(), month.endMillis());
     }
 
+    /** Every entry between two instants, newest first, with category names. */
+    public LiveData<List<com.expensetracker.data.model.TransactionWithCategory>> observeBetween(
+            long userId, long start, long end) {
+        return db.transactionDao().observeByPeriod(userId, start, end, "", 0);
+    }
+
     /** Total expenses between two instants, inclusive. */
     public LiveData<Double> observeExpenseTotal(long userId, long start, long end) {
         return db.transactionDao().observeExpenseTotal(userId, start, end);

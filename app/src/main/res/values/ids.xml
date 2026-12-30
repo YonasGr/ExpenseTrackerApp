@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Set from code by the bottom bar and the navigation rail. -->
+    <item name="btn_add_transaction" type="id" />
+</resources>

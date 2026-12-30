@@ -37,7 +37,8 @@ public class RegisterActivity extends HapticActivity {
         super.onCreate(savedInstanceState);
         EdgeToEdgeHelper.enable(this);
         setContentView(R.layout.activity_register);
-        EdgeToEdgeHelper.applyRootInsets(findViewById(android.R.id.content));
+        com.expensetracker.ui.EdgeToEdgeHelper.paintedHeader(this,
+                findViewById(R.id.auth_hero), 0.36f);
 
         tilName = findViewById(R.id.til_name);
         tilEmail = findViewById(R.id.til_email);

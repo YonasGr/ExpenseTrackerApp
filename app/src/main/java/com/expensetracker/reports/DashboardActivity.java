@@ -9,8 +9,6 @@ import androidx.activity.result.ActivityResultLauncher;
 import android.Manifest;
 import android.content.Intent;
 import android.os.Bundle;
-import android.view.Menu;
-import android.view.MenuItem;
 import android.view.View;
 import android.widget.LinearLayout;
 import android.widget.TextView;
@@ -40,6 +38,7 @@ import java.util.List;
 public class DashboardActivity extends BaseActivity {
 
     private SummaryViewModel summary;
+    private PeriodTotals totals;
     private List<BudgetWithSpent> budgets = new ArrayList<>();
 
     private final ActivityResultLauncher<String[]> smsPermission = registerForActivityResult(
@@ -84,8 +83,9 @@ public class DashboardActivity extends BaseActivity {
             return;
         }
         setContentView(R.layout.activity_dashboard);
-        setUpToolbar(R.string.nav_dashboard, false);
+        setTitle(R.string.nav_dashboard);
         setUpBottomNav(R.id.nav_dashboard);
+        setUpHeader(findViewById(R.id.card_hero), true);
         askForMessagesOnce();
 
         summary = new ViewModelProvider(this).get(SummaryViewModel.class);
@@ -96,75 +96,86 @@ public class DashboardActivity extends BaseActivity {
 
         summary.getBudgets().observe(this, list -> {
             budgets = list;
-            showBudgetGlance();
+            showHero();
         });
-        summary.getTotals().observe(this, totals -> {
-            com.expensetracker.ui.Motion.animateMoney(findViewById(R.id.tv_hero), totals.expense);
-            com.expensetracker.ui.Motion.animateMoney(findViewById(R.id.tv_income), totals.income);
-            com.expensetracker.ui.Motion.animateMoney(findViewById(R.id.tv_net), totals.balance());
-            set(R.id.tv_hero_label, getString(R.string.dashboard_expenses_recorded));
-            set(R.id.tv_hero_detail, getString(R.string.dashboard_recorded_scope,
-                    summary.getMonth().getValue().label()));
-            updateEmptyState(totals.expense == 0 && totals.income == 0);
-            showBudgetGlance();
+        summary.getTotals().observe(this, value -> {
+            totals = value;
+            showHero();
         });
+        summary.getTrend().observe(this, this::showDays);
         TextView comparison = findViewById(R.id.tv_comparison);
         summary.getComparison().observe(this, value ->
                 ComparisonText.show(comparison, value, summary.getMonth().getValue()));
         summary.getRecent().observe(this, this::showRecent);
 
-        findViewById(R.id.btn_set_limits).setOnClickListener(v -> open(BudgetActivity.class));
         findViewById(R.id.btn_plans).setOnClickListener(v -> open(RecurringActivity.class));
         findViewById(R.id.btn_goals).setOnClickListener(
                 v -> open(com.expensetracker.planning.GoalsActivity.class));
         findViewById(R.id.btn_all_activity).setOnClickListener(
                 v -> open(TransactionListActivity.class));
 
-        View quickExpense = findViewById(R.id.btn_quick_expense);
-        View quickIncome = findViewById(R.id.btn_quick_income);
-        View emptyAdd = findViewById(R.id.btn_empty_home_add);
-        com.expensetracker.ui.Motion.attachTactilePress(quickExpense);
-        com.expensetracker.ui.Motion.attachTactilePress(quickIncome);
-        com.expensetracker.ui.Motion.attachTactilePress(emptyAdd);
-        quickExpense.setOnClickListener(v -> openForm(EntryType.EXPENSE));
-        quickIncome.setOnClickListener(v -> openForm(EntryType.INCOME));
-        emptyAdd.setOnClickListener(v -> openForm(EntryType.EXPENSE));
+        findViewById(R.id.btn_empty_home_add).setOnClickListener(
+                v -> openForm(EntryType.EXPENSE));
+        findViewById(R.id.btn_review).setOnClickListener(
+                v -> open(com.expensetracker.sms.ReviewActivity.class));
     }
 
-    @Override
-    public boolean onCreateOptionsMenu(Menu menu) {
-        getMenuInflater().inflate(R.menu.menu_dashboard, menu);
-        bindProfileAction(menu);
-        return true;
-    }
-
-    @Override
-    public boolean onOptionsItemSelected(MenuItem item) {
-        if (item.getItemId() == R.id.action_search) {
-            TransactionListActivity.openSearch(this);
-            return true;
+    /** The amount spent, and what is left of the budget when one is set. */
+    private void showHero() {
+        if (totals == null) {
+            return;
         }
-        return super.onOptionsItemSelected(item);
-    }
-
-    /** Explain the scope of the combined category limits without calling them available money. */
-    private void showBudgetGlance() {
+        TextView hero = findViewById(R.id.tv_hero);
+        hero.setText(MoneyFormatter.plain(totals.expense));
+        hero.setTextSize(MoneyFormatter.heroSize(hero.getText().toString()));
         BudgetMath.Overall overall = BudgetMath.overall(budgets);
-        TextView glance = findViewById(R.id.tv_budget_glance);
+        TextView detail = findViewById(R.id.tv_hero_detail);
         if (overall.hasBudget()) {
-            glance.setText(getString(R.string.dashboard_budget_scope,
-                    MoneyFormatter.format(overall.spent), MoneyFormatter.format(overall.limit)));
+            double left = overall.limit - overall.spent;
+            String strong = getString(left >= 0 ? R.string.ex_left : R.string.ex_over,
+                    MoneyFormatter.plain(Math.abs(left)));
+            String line = getString(R.string.ex_spent_budget, strong,
+                    MoneyFormatter.plain(overall.limit));
+            android.text.SpannableString styled = new android.text.SpannableString(line);
+            int start = line.indexOf(strong);
+            if (start >= 0) {
+                styled.setSpan(new android.text.style.ForegroundColorSpan(
+                        getColor(left >= 0 ? R.color.lime : R.color.amber)),
+                        start, start + strong.length(), 0);
+            }
+            detail.setText(styled);
         } else {
-            glance.setText(R.string.dashboard_budget_none);
+            detail.setText(R.string.ex_spent_no_budget);
         }
+        detail.setOnClickListener(v -> open(BudgetActivity.class));
+        set(R.id.tv_net, getString(R.string.ex_in_net, MoneyFormatter.plain(totals.income),
+                MoneyFormatter.plain(totals.balance())));
+        updateEmptyState(totals.expense == 0 && totals.income == 0);
     }
 
-    /** Three newest records are enough for a quick dashboard check; the ledger holds the rest. */
+    private void showDays(List<DayTotal> trend) {
+        com.expensetracker.ui.MonthPeriod month = summary.getMonth().getValue();
+        boolean current = month.equals(com.expensetracker.ui.MonthPeriod.current());
+        int today = java.util.Calendar.getInstance().get(java.util.Calendar.DAY_OF_MONTH);
+        int count = current ? Math.min(today, trend.size()) : trend.size();
+        double[] values = new double[count];
+        double total = 0;
+        for (int i = 0; i < count; i++) {
+            values[i] = trend.get(i).expense;
+            total += values[i];
+        }
+        com.expensetracker.ui.DailyBarsView chart = findViewById(R.id.chart_days);
+        chart.set(values, current ? count - 1 : -1);
+        chart.setContentDescription(getString(R.string.ex_days_chart, month.label(),
+                MoneyFormatter.plain(total)));
+        set(R.id.tv_axis_start, getString(R.string.ex_first_day, month.monthName()));
+        set(R.id.tv_axis_end, current ? getString(R.string.ledger_today) : String.valueOf(count));
+    }
+
     private void showRecent(List<TransactionWithCategory> items) {
         LinearLayout list = findViewById(R.id.list_recent);
         list.removeAllViews();
-        int count = Math.min(3, items.size());
-        findViewById(R.id.tv_recent_title).setVisibility(count > 0 ? View.VISIBLE : View.GONE);
+        int count = Math.min(5, items.size());
         findViewById(R.id.btn_all_activity).setVisibility(count > 0 ? View.VISIBLE : View.GONE);
         long previousDay = Long.MIN_VALUE;
         for (int i = 0; i < count; i++) {
@@ -180,7 +191,7 @@ public class DashboardActivity extends BaseActivity {
             String source = PaymentSourceMark.sourceName(item.transaction.smsRef);
             String detail = source == null ? (note == null ? null : item.categoryName)
                     : note == null ? source : item.categoryName + " · " + source;
-            String amount = (income ? "+" : "−") + MoneyFormatter.format(item.transaction.amount);
+            String amount = (income ? "+" : "−") + MoneyFormatter.plain(item.transaction.amount);
             View row = Rows.add(list, title, detail, amount,
                     () -> startActivity(new Intent(this, TransactionFormActivity.class)
                             .putExtra(TransactionFormActivity.EXTRA_ID, item.transaction.id)));
@@ -211,7 +222,7 @@ public class DashboardActivity extends BaseActivity {
 
     private void openForm(String type) {
         com.expensetracker.ui.Motion.tapHaptic(findViewById(
-                EntryType.INCOME.equals(type) ? R.id.btn_quick_income : R.id.btn_quick_expense));
+                R.id.btn_empty_home_add));
         startActivity(new Intent(this, TransactionFormActivity.class)
                 .putExtra(TransactionFormActivity.EXTRA_TYPE, type));
     }
@@ -251,12 +262,12 @@ public class DashboardActivity extends BaseActivity {
             com.expensetracker.payee.PayeeRules.apply(app, app.getRepository(), userId);
             int count = com.expensetracker.sms.ReviewActivity.pending(app, userId).size();
             runOnUiThread(() -> {
-                if (count > 0 && !isDestroyed()) {
-                    com.expensetracker.ui.Notice.top(com.google.android.material.snackbar.Snackbar.make(findViewById(android.R.id.content),
-                            getString(R.string.review_banner, count), 8000)
-                            .setAction(R.string.review_action, v -> startActivity(new android.content.Intent(
-                                    this, com.expensetracker.sms.ReviewActivity.class))));
+                if (isDestroyed()) {
+                    return;
                 }
+                TextView strip = findViewById(R.id.btn_review);
+                strip.setVisibility(count > 0 ? View.VISIBLE : View.GONE);
+                strip.setText(getResources().getQuantityString(R.plurals.ex_review, count, count));
             });
         });
     }

@@ -59,7 +59,7 @@ public abstract class HapticActivity extends AppCompatActivity {
             return false;
         }
         int id = view.getId();
-        return id != R.id.action_profile && id != R.id.row_appearance && id != R.id.row_setup
+        return id != R.id.header_profile && id != R.id.row_appearance && id != R.id.row_setup
                 && id != R.id.row_sms_sync && id != R.id.row_budget_alerts
                 && id != R.id.row_recurring_alerts && id != R.id.row_daily_reminder
                 && id != R.id.row_biometric;

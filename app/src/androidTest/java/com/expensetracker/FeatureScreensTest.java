@@ -133,7 +133,7 @@ public class FeatureScreensTest {
         saveExpense("Food", 75, "Pizza night");
         try (ActivityScenario<TransactionListActivity> ignored =
                      ActivityScenario.launch(TransactionListActivity.class)) {
-            onView(withId(R.id.action_search)).perform(click());
+            onView(withId(R.id.btn_search)).perform(click());
             fill(R.id.et_search, "pizza");
             waitFor(withText(containsString("Pizza night")));
             fill(R.id.et_search, "taxi");
@@ -148,7 +148,7 @@ public class FeatureScreensTest {
                 .putExtra(TransactionFormActivity.EXTRA_ID, id);
         try (ActivityScenario<TransactionFormActivity> ignored = ActivityScenario.launch(edit)) {
             waitFor(withText("Utilities"));
-            onView(withId(R.id.action_duplicate)).perform(click());
+            onView(withId(R.id.btn_duplicate)).perform(click());
             waitFor(withText(R.string.transaction_title_add));
             waitFor(withText("Utilities"));
             onView(withId(R.id.btn_save)).perform(click());

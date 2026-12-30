@@ -4,7 +4,6 @@ import android.content.Intent;
 import android.content.res.ColorStateList;
 import android.net.Uri;
 import android.os.Bundle;
-import android.view.Menu;
 import android.view.MenuItem;
 import android.view.View;
 import android.view.ViewGroup;
@@ -15,6 +14,10 @@ import android.widget.TextView;
 import androidx.annotation.IdRes;
 import androidx.annotation.StringRes;
 import androidx.appcompat.content.res.AppCompatResources;
+import androidx.core.content.ContextCompat;
+import androidx.core.view.ViewCompat;
+import androidx.core.view.WindowCompat;
+import androidx.core.view.WindowInsetsCompat;
 import androidx.lifecycle.ViewModelProvider;
 
 import com.expensetracker.ExpensetrackerApp;
@@ -48,11 +51,9 @@ public abstract class BaseActivity extends HapticActivity {
     private NavigationBarView bottomNav;
     @IdRes
     private int selectedNavId;
-    private CurvedNavView curvedNav;
     private boolean pinPromptShown;
     private ImageView profileAvatar;
     private TextView profileInitials;
-    private FloatingActionButton bottomAction;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -81,10 +82,69 @@ public abstract class BaseActivity extends HapticActivity {
             getSupportActionBar().setDisplayHomeAsUpEnabled(true);
         }
         View root = ((ViewGroup) findViewById(android.R.id.content)).getChildAt(0);
-        if (root != null) {
-            boolean hasBottomNav = findViewById(R.id.bottom_nav) != null;
-            EdgeToEdgeHelper.applyRootInsets(root, true, !hasBottomNav);
+        if (root == null) {
+            return;
         }
+        if ("light".equals(toolbar.getTag())) {
+            toolbar.setBackgroundColor(ContextCompat.getColor(this, R.color.surface));
+            EdgeToEdgeHelper.applyRootInsets(root, true, true);
+            return;
+        }
+        // The green header runs under the status bar.
+        ViewGroup.LayoutParams params = toolbar.getLayoutParams();
+        params.height = ViewGroup.LayoutParams.WRAP_CONTENT;
+        toolbar.setLayoutParams(params);
+        toolbar.setMinimumHeight(Math.round(Ink.dp(this, 64)));
+        useLightStatusIcons();
+        int white = ContextCompat.getColor(this, R.color.on_green);
+        if (showUp) {
+            toolbar.setNavigationIcon(R.drawable.ic_arrow_back);
+        }
+        toolbar.setNavigationIconTint(white);
+        ViewCompat.setOnApplyWindowInsetsListener(toolbar, (v, insets) -> {
+            v.setPadding(v.getPaddingLeft(), insets.getInsets(
+                    WindowInsetsCompat.Type.statusBars()).top,
+                    v.getPaddingRight(), v.getPaddingBottom());
+            return insets;
+        });
+        EdgeToEdgeHelper.applyRootInsets(root, false,
+                findViewById(R.id.bottom_nav) == null);
+    }
+
+    /**
+     * A main tab with its own header instead of a toolbar. The header's top padding grows by the
+     * status bar; on a green header a green strip stays behind the status bar while scrolling.
+     */
+    protected void setUpHeader(View header, boolean green) {
+        FrameLayout content = findViewById(android.R.id.content);
+        int top = header.getPaddingTop();
+        View scrim = new View(this);
+        scrim.setBackgroundColor(ContextCompat.getColor(this,
+                green ? R.color.green : R.color.surface));
+        content.addView(scrim, new FrameLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, 0));
+        if (green) {
+            useLightStatusIcons();
+        }
+        ViewCompat.setOnApplyWindowInsetsListener(content, (v, insets) -> {
+            int bar = insets.getInsets(WindowInsetsCompat.Type.statusBars()).top;
+            header.setPadding(header.getPaddingLeft(), top + bar,
+                    header.getPaddingRight(), header.getPaddingBottom());
+            ViewGroup.LayoutParams params = scrim.getLayoutParams();
+            params.height = bar;
+            scrim.setLayoutParams(params);
+            return insets;
+        });
+        ViewCompat.requestApplyInsets(content);
+        View profile = findViewById(R.id.header_profile);
+        if (profile != null) {
+            bindProfile(profile);
+        }
+    }
+
+    protected void useLightStatusIcons() {
+        WindowCompat.getInsetsController(getWindow(), getWindow().getDecorView())
+                .setAppearanceLightStatusBars(false);
     }
 
     protected void setUpBottomNav(@IdRes int selectedItemId) {
@@ -93,16 +153,13 @@ public abstract class BaseActivity extends HapticActivity {
         // Use the current window width so split-screen and desktop resizing can switch modes.
         boolean expanded = getResources().getConfiguration().screenWidthDp >= 600;
         if (!expanded) {
-            android.widget.PopupMenu menu = new android.widget.PopupMenu(this, host);
-            menu.inflate(R.menu.menu_bottom_nav);
-            curvedNav = new CurvedNavView(this, menu.getMenu(), this::navigateTo);
             host.removeAllViews();
-            host.addView(curvedNav, new FrameLayout.LayoutParams(
-                    ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+            host.addView(new BottomBar(this, selectedItemId, this::navigateTo, this::addEntry),
+                    new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT,
+                            ViewGroup.LayoutParams.WRAP_CONTENT));
             host.setLayoutParams(new FrameLayout.LayoutParams(
                     ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT,
                     android.view.Gravity.BOTTOM));
-            installBottomAction(host);
             return;
         }
         bottomNav = expanded ? new NavigationRailView(this) : new BottomNavigationView(this);
@@ -161,48 +218,28 @@ public abstract class BaseActivity extends HapticActivity {
         installBottomAction(host);
     }
 
-    /** Keeps the add action available beside navigation on every main tab. */
+    /** Wide screens: the add button sits at the foot of the navigation rail. */
     private void installBottomAction(FrameLayout host) {
-        if (curvedNav != null) {
-            curvedNav.reserveActionArea(true);
-        }
-        bottomAction = new FloatingActionButton(this);
-        bottomAction.setId(R.id.btn_add_transaction);
-        bottomAction.setImageResource(R.drawable.ic_add);
-        bottomAction.setContentDescription(getString(R.string.cd_add_transaction));
-        bottomAction.setBackgroundTintList(AppCompatResources.getColorStateList(this,
-                R.color.curve_bubble));
-        bottomAction.setImageTintList(AppCompatResources.getColorStateList(this,
-                R.color.curve_icon_selected));
-        bottomAction.setOnClickListener(v -> {
-            Motion.tapHaptic(v);
-            startActivity(new Intent(this, TransactionFormActivity.class)
-                    .putExtra(TransactionFormActivity.EXTRA_TYPE, EntryType.EXPENSE));
-        });
+        FloatingActionButton add = new FloatingActionButton(this);
+        add.setId(R.id.btn_add_transaction);
+        add.setImageResource(R.drawable.ic_add);
+        add.setContentDescription(getString(R.string.cd_add_transaction));
+        add.setOnClickListener(this::addEntry);
         FrameLayout.LayoutParams params = new FrameLayout.LayoutParams(
-                getResources().getDimensionPixelSize(R.dimen.min_touch_target),
-                getResources().getDimensionPixelSize(R.dimen.min_touch_target),
-                curvedNav != null ? android.view.Gravity.END | android.view.Gravity.TOP
-                        : android.view.Gravity.BOTTOM | android.view.Gravity.CENTER_HORIZONTAL);
-        int margin = getResources().getDimensionPixelSize(R.dimen.space_sm);
-        if (curvedNav != null) {
-            params.setMargins(0, margin, margin * 2, 0);
-        } else {
-            params.bottomMargin = margin * 2;
-        }
-        host.addView(bottomAction, params);
+                ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT,
+                android.view.Gravity.BOTTOM | android.view.Gravity.CENTER_HORIZONTAL);
+        params.bottomMargin = Math.round(Ink.dp(this, 16));
+        host.addView(add, params);
     }
 
-    /**
-     * Wires the avatar in the top app bar: the person's initials, and a tap that opens Profile.
-     * Call from onCreateOptionsMenu after inflating a menu that has {@code action_profile}.
-     */
-    protected void bindProfileAction(Menu menu) {
-        MenuItem item = menu.findItem(R.id.action_profile);
-        if (item == null || item.getActionView() == null) {
-            return;
-        }
-        View action = item.getActionView();
+    private void addEntry(View v) {
+        Motion.tapHaptic(v);
+        startActivity(new Intent(this, TransactionFormActivity.class)
+                .putExtra(TransactionFormActivity.EXTRA_TYPE, EntryType.EXPENSE));
+    }
+
+    /** The lime button: photo or initials, and a tap that opens Profile. */
+    private void bindProfile(View action) {
         profileInitials = action.findViewById(R.id.tv_avatar);
         profileAvatar = action.findViewById(R.id.iv_profile_avatar);
         action.setOnClickListener(v -> startActivity(new Intent(this, ProfileActivity.class)));
@@ -232,11 +269,6 @@ public abstract class BaseActivity extends HapticActivity {
         // Coming back with Back leaves the tapped tab highlighted; restore this screen's own.
         if (bottomNav != null) {
             bottomNav.getMenu().findItem(selectedNavId).setChecked(true);
-        }
-        if (curvedNav != null) {
-            curvedNav.select(selectedNavId == R.id.nav_transactions ? 1
-                    : selectedNavId == R.id.nav_budget ? 2
-                    : selectedNavId == R.id.nav_reports ? 3 : 0);
         }
         refreshProfileAvatar();
         if (pinPromptShown) {

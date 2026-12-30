@@ -1,524 +1,123 @@
 <?xml version="1.0" encoding="utf-8"?>
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
-    xmlns:app="http://schemas.android.com/apk/res-auto"
-    xmlns:tools="http://schemas.android.com/tools"
-    android:layout_width="match_parent"
-    android:layout_height="match_parent"
-    android:orientation="vertical"
-    tools:context=".onboarding.SetupActivity">
-
-    <LinearLayout
-        android:layout_width="match_parent"
-        android:layout_height="?attr/actionBarSize"
-        android:gravity="center_vertical"
-        android:orientation="horizontal"
-        android:paddingStart="4dp"
-        android:paddingEnd="@dimen/item_spacing">
-
-        <ImageButton
-            android:id="@+id/btn_back"
-            android:layout_width="@dimen/min_touch_target"
-            android:layout_height="@dimen/min_touch_target"
-            android:background="@drawable/bg_circle_button"
-            android:contentDescription="@string/cd_back"
-            android:src="@drawable/ic_arrow_back"
-            app:tint="@color/on_surface" />
-
-        <TextView
-            android:id="@+id/tv_step"
-            style="@style/Widget.ExpenseTracker.Label"
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:layout_marginStart="@dimen/item_spacing"
-            android:layout_weight="1"
-            android:textColor="@color/on_surface_variant" />
-
-        <com.google.android.material.button.MaterialButton
-            android:id="@+id/btn_skip"
-            style="@style/Widget.ExpenseTracker.Button.Text"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="@string/action_skip_for_now" />
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto" android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="vertical">
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center_vertical" android:minHeight="56dp" android:paddingStart="12dp" android:paddingEnd="12dp">
+        <ImageButton android:id="@+id/btn_back" android:layout_width="48dp" android:layout_height="48dp" android:background="@drawable/bg_circle_button" android:contentDescription="@string/cd_back" android:src="@drawable/ic_arrow_back" app:tint="@color/on_surface" />
+        <TextView android:id="@+id/tv_step" style="@style/Ex.Caption" android:layout_width="0dp" android:layout_weight="1" android:gravity="center" />
+        <com.google.android.material.button.MaterialButton android:id="@+id/btn_skip" style="@style/Widget.ExpenseTracker.Button.Text" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/action_skip_for_now" />
     </LinearLayout>
-
-    <ProgressBar
-        android:id="@+id/pb_setup"
-        style="@style/Widget.ExpenseTracker.Progress"
-        android:layout_width="match_parent"
-        android:layout_height="4dp"
-        android:layout_marginStart="@dimen/screen_padding"
-        android:layout_marginEnd="@dimen/screen_padding"
-        android:max="5"
-        android:progress="1"
-        android:progressDrawable="@drawable/bg_progress_thin" />
-
-    <ScrollView
-        android:id="@+id/scroll_setup"
-        android:layout_width="match_parent"
-        android:layout_height="0dp"
-        android:clipToPadding="false"
-        android:layout_weight="1"
-        android:fillViewport="true"
-        android:scrollbars="none">
-
-        <FrameLayout
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:paddingStart="@dimen/screen_padding"
-            android:paddingTop="@dimen/section_spacing"
-            android:paddingEnd="@dimen/screen_padding"
-            android:paddingBottom="@dimen/screen_padding">
-
-        <LinearLayout
-            android:id="@+id/step_1"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:orientation="vertical">
-
-            <TextView
-                style="@style/Widget.ExpenseTracker.ScreenTitle"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:text="@string/setup_1_title" />
-
-            <TextView
-                style="@style/Widget.ExpenseTracker.SummaryLabel"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="4dp"
-                android:text="@string/setup_1_body" />
-
-            <LinearLayout
-                android:id="@+id/goal_track"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="@dimen/section_spacing"
-                android:background="@drawable/bg_choice_tile"
-                android:clickable="true"
-                android:focusable="true"
-                android:gravity="center_vertical"
-                android:minHeight="64dp"
-                android:orientation="horizontal"
-                android:padding="@dimen/screen_padding">
-
-                <ImageView
-                    style="@style/Widget.ExpenseTracker.IconTile"
-                    android:contentDescription="@null"
-                    android:src="@drawable/ic_visibility"
-                    app:tint="@color/on_surface" />
-
-                <TextView
-                    style="@style/Widget.ExpenseTracker.Body"
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_marginStart="@dimen/gutter_md"
-                    android:layout_weight="1"
-                    android:text="@string/setup_goal_track" />
-
-                <ImageView
-                    android:id="@+id/goal_track_check"
-                    android:layout_width="24dp"
-                    android:layout_height="24dp"
-                    android:contentDescription="@null"
-                    android:src="@drawable/ic_check_circle"
-                    android:visibility="invisible"
-                    app:tint="@color/primary" />
+    <ProgressBar android:id="@+id/pb_setup" style="?android:attr/progressBarStyleHorizontal" android:layout_width="match_parent" android:layout_height="6dp"
+        android:layout_marginStart="24dp" android:layout_marginEnd="24dp" android:progressDrawable="@drawable/bg_setup_progress" />
+    <ScrollView android:id="@+id/scroll_setup" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1">
+        <FrameLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:padding="24dp">
+            <LinearLayout android:id="@+id/step_1" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical">
+                <ImageView android:layout_width="96dp" android:layout_height="96dp" android:layout_marginTop="8dp" android:background="@drawable/bg_art_card"
+                    android:importantForAccessibility="no" android:padding="16dp" android:src="@drawable/il_extrack_financial_progress" />
+                <TextView style="@style/Ex.Title" android:layout_width="match_parent" android:layout_marginTop="20dp" android:accessibilityHeading="true" android:text="@string/setup_1_title" android:textSize="28sp" />
+                <TextView style="@style/Ex" android:layout_width="match_parent" android:layout_marginTop="8dp" android:layout_marginBottom="12dp" android:lineSpacingExtra="3dp" android:text="@string/setup_1_body" android:textColor="@color/on_surface_variant" />
+                <LinearLayout android:id="@+id/goal_track" android:layout_width="match_parent" android:layout_height="wrap_content"
+                    android:layout_marginTop="12dp" android:background="@drawable/bg_choice_tile" android:clickable="true" android:focusable="true"
+                    android:gravity="center_vertical" android:minHeight="72dp" android:padding="14dp">
+                    <ImageView android:layout_width="44dp" android:layout_height="44dp" android:background="@drawable/bg_art_tile"
+                        android:importantForAccessibility="no" android:padding="10dp" android:src="@drawable/ic_extrack_transactions" />
+                    <TextView style="@style/Ex.Strong" android:layout_width="0dp" android:layout_marginStart="14dp" android:layout_marginEnd="8dp"
+                        android:layout_weight="1" android:text="@string/setup_goal_track" />
+                    <ImageView android:id="@+id/goal_track_check" android:layout_width="24dp" android:layout_height="24dp"
+                    android:importantForAccessibility="no" android:src="@drawable/ic_check_circle" android:visibility="invisible" app:tint="@color/primary" />
+                </LinearLayout><LinearLayout android:id="@+id/goal_budget" android:layout_width="match_parent" android:layout_height="wrap_content"
+                    android:layout_marginTop="12dp" android:background="@drawable/bg_choice_tile" android:clickable="true" android:focusable="true"
+                    android:gravity="center_vertical" android:minHeight="72dp" android:padding="14dp">
+                    <ImageView android:layout_width="44dp" android:layout_height="44dp" android:background="@drawable/bg_art_tile"
+                        android:importantForAccessibility="no" android:padding="10dp" android:src="@drawable/ic_extrack_budget" />
+                    <TextView style="@style/Ex.Strong" android:layout_width="0dp" android:layout_marginStart="14dp" android:layout_marginEnd="8dp"
+                        android:layout_weight="1" android:text="@string/setup_goal_budget" />
+                    <ImageView android:id="@+id/goal_budget_check" android:layout_width="24dp" android:layout_height="24dp"
+                    android:importantForAccessibility="no" android:src="@drawable/ic_check_circle" android:visibility="invisible" app:tint="@color/primary" />
+                </LinearLayout><LinearLayout android:id="@+id/goal_save" android:layout_width="match_parent" android:layout_height="wrap_content"
+                    android:layout_marginTop="12dp" android:background="@drawable/bg_choice_tile" android:clickable="true" android:focusable="true"
+                    android:gravity="center_vertical" android:minHeight="72dp" android:padding="14dp">
+                    <ImageView android:layout_width="44dp" android:layout_height="44dp" android:background="@drawable/bg_art_tile"
+                        android:importantForAccessibility="no" android:padding="10dp" android:src="@drawable/ic_extrack_savings" />
+                    <TextView style="@style/Ex.Strong" android:layout_width="0dp" android:layout_marginStart="14dp" android:layout_marginEnd="8dp"
+                        android:layout_weight="1" android:text="@string/setup_goal_save" />
+                    <ImageView android:id="@+id/goal_save_check" android:layout_width="24dp" android:layout_height="24dp"
+                    android:importantForAccessibility="no" android:src="@drawable/ic_check_circle" android:visibility="invisible" app:tint="@color/primary" />
+                </LinearLayout><LinearLayout android:id="@+id/goal_debt" android:layout_width="match_parent" android:layout_height="wrap_content"
+                    android:layout_marginTop="12dp" android:background="@drawable/bg_choice_tile" android:clickable="true" android:focusable="true"
+                    android:gravity="center_vertical" android:minHeight="72dp" android:padding="14dp">
+                    <ImageView android:layout_width="44dp" android:layout_height="44dp" android:background="@drawable/bg_art_tile"
+                        android:importantForAccessibility="no" android:padding="10dp" android:src="@drawable/ic_extrack_accounts" />
+                    <TextView style="@style/Ex.Strong" android:layout_width="0dp" android:layout_marginStart="14dp" android:layout_marginEnd="8dp"
+                        android:layout_weight="1" android:text="@string/setup_goal_debt" />
+                    <ImageView android:id="@+id/goal_debt_check" android:layout_width="24dp" android:layout_height="24dp"
+                    android:importantForAccessibility="no" android:src="@drawable/ic_check_circle" android:visibility="invisible" app:tint="@color/primary" />
+                </LinearLayout>
+            </LinearLayout><LinearLayout android:id="@+id/step_2" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:visibility="gone">
+                <ImageView android:layout_width="96dp" android:layout_height="96dp" android:layout_marginTop="8dp" android:background="@drawable/bg_art_card"
+                    android:importantForAccessibility="no" android:padding="16dp" android:src="@drawable/il_extrack_no_recurring" />
+                <TextView style="@style/Ex.Title" android:layout_width="match_parent" android:layout_marginTop="20dp" android:accessibilityHeading="true" android:text="@string/setup_2_title" android:textSize="28sp" />
+                <TextView style="@style/Ex" android:layout_width="match_parent" android:layout_marginTop="8dp" android:layout_marginBottom="12dp" android:lineSpacingExtra="3dp" android:text="@string/setup_2_body" android:textColor="@color/on_surface_variant" />
+                <TextView style="@style/Ex.Caption" android:text="@string/setup_currency_label" />
+                <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="6dp" android:layout_marginBottom="12dp" android:background="@drawable/bg_art_tile" android:orientation="vertical" android:padding="14dp">
+                    <TextView style="@style/Ex.Section" android:text="@string/setup_currency_value" />
+                    <TextView style="@style/Ex.Caption" android:layout_marginTop="4dp" android:text="@string/setup_currency_hint" />
+                </LinearLayout>
+                <TextView style="@style/Ex.Strong" android:text="@string/setup_pay_label" />
+                <LinearLayout android:id="@+id/pay_monthly" android:layout_width="match_parent" android:layout_height="wrap_content"
+                    android:layout_marginTop="12dp" android:background="@drawable/bg_choice_tile" android:clickable="true" android:focusable="true"
+                    android:gravity="center_vertical" android:minHeight="72dp" android:padding="14dp">
+                    <ImageView android:layout_width="44dp" android:layout_height="44dp" android:background="@drawable/bg_art_tile"
+                        android:importantForAccessibility="no" android:padding="10dp" android:src="@drawable/ic_extrack_calendar" />
+                    <TextView style="@style/Ex.Strong" android:layout_width="0dp" android:layout_marginStart="14dp" android:layout_marginEnd="8dp"
+                        android:layout_weight="1" android:text="@string/setup_pay_monthly" />
+                    <ImageView android:id="@+id/pay_monthly_check" android:layout_width="24dp" android:layout_height="24dp"
+                    android:importantForAccessibility="no" android:src="@drawable/ic_check_circle" android:visibility="invisible" app:tint="@color/primary" />
+                </LinearLayout>
+                <LinearLayout android:id="@+id/pay_weekly" android:layout_width="match_parent" android:layout_height="wrap_content"
+                    android:layout_marginTop="12dp" android:background="@drawable/bg_choice_tile" android:clickable="true" android:focusable="true"
+                    android:gravity="center_vertical" android:minHeight="72dp" android:padding="14dp">
+                    <ImageView android:layout_width="44dp" android:layout_height="44dp" android:background="@drawable/bg_art_tile"
+                        android:importantForAccessibility="no" android:padding="10dp" android:src="@drawable/ic_extrack_recurring" />
+                    <TextView style="@style/Ex.Strong" android:layout_width="0dp" android:layout_marginStart="14dp" android:layout_marginEnd="8dp"
+                        android:layout_weight="1" android:text="@string/setup_pay_weekly" />
+                    <ImageView android:id="@+id/pay_weekly_check" android:layout_width="24dp" android:layout_height="24dp"
+                    android:importantForAccessibility="no" android:src="@drawable/ic_check_circle" android:visibility="invisible" app:tint="@color/primary" />
+                </LinearLayout>
+                <LinearLayout android:id="@+id/pay_irregular" android:layout_width="match_parent" android:layout_height="wrap_content"
+                    android:layout_marginTop="12dp" android:background="@drawable/bg_choice_tile" android:clickable="true" android:focusable="true"
+                    android:gravity="center_vertical" android:minHeight="72dp" android:padding="14dp">
+                    <ImageView android:layout_width="44dp" android:layout_height="44dp" android:background="@drawable/bg_art_tile"
+                        android:importantForAccessibility="no" android:padding="10dp" android:src="@drawable/ic_extrack_filter" />
+                    <TextView style="@style/Ex.Strong" android:layout_width="0dp" android:layout_marginStart="14dp" android:layout_marginEnd="8dp"
+                        android:layout_weight="1" android:text="@string/setup_pay_irregular" />
+                    <ImageView android:id="@+id/pay_irregular_check" android:layout_width="24dp" android:layout_height="24dp"
+                    android:importantForAccessibility="no" android:src="@drawable/ic_check_circle" android:visibility="invisible" app:tint="@color/primary" />
+                </LinearLayout>
+            </LinearLayout><LinearLayout android:id="@+id/step_3" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:visibility="gone">
+                <ImageView android:layout_width="96dp" android:layout_height="96dp" android:layout_marginTop="8dp" android:background="@drawable/bg_art_card"
+                    android:importantForAccessibility="no" android:padding="16dp" android:src="@drawable/il_extrack_no_reports" />
+                <TextView style="@style/Ex.Title" android:layout_width="match_parent" android:layout_marginTop="20dp" android:accessibilityHeading="true" android:text="@string/setup_3_title" android:textSize="28sp" />
+                <TextView style="@style/Ex" android:layout_width="match_parent" android:layout_marginTop="8dp" android:layout_marginBottom="12dp" android:lineSpacingExtra="3dp" android:text="@string/setup_3_body" android:textColor="@color/on_surface_variant" />
+                <com.google.android.material.textfield.TextInputLayout android:id="@+id/til_income" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="12dp" android:hint="@string/setup_income_hint" app:suffixText="@string/currency_code">
+                    <com.google.android.material.textfield.TextInputEditText android:id="@+id/et_income" android:layout_width="match_parent" android:layout_height="wrap_content" android:inputType="numberDecimal" />
+                </com.google.android.material.textfield.TextInputLayout>
+            </LinearLayout><LinearLayout android:id="@+id/step_4" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:visibility="gone">
+                <ImageView android:layout_width="96dp" android:layout_height="96dp" android:layout_marginTop="8dp" android:background="@drawable/bg_art_card"
+                    android:importantForAccessibility="no" android:padding="16dp" android:src="@drawable/il_extrack_empty_budget" />
+                <TextView style="@style/Ex.Title" android:layout_width="match_parent" android:layout_marginTop="20dp" android:accessibilityHeading="true" android:text="@string/setup_4_title" android:textSize="28sp" />
+                <TextView style="@style/Ex" android:layout_width="match_parent" android:layout_marginTop="8dp" android:layout_marginBottom="12dp" android:lineSpacingExtra="3dp" android:text="@string/setup_4_body" android:textColor="@color/on_surface_variant" />
+                <GridLayout android:id="@+id/grid_areas" android:layout_width="match_parent" android:layout_height="wrap_content" android:columnCount="2" />
+            </LinearLayout><LinearLayout android:id="@+id/step_5" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:visibility="gone">
+                <ImageView android:layout_width="96dp" android:layout_height="96dp" android:layout_marginTop="8dp" android:background="@drawable/bg_art_card"
+                    android:importantForAccessibility="no" android:padding="16dp" android:src="@drawable/il_extrack_savings_milestone" />
+                <TextView style="@style/Ex.Title" android:layout_width="match_parent" android:layout_marginTop="20dp" android:accessibilityHeading="true" android:text="@string/setup_5_title" android:textSize="28sp" />
+                <TextView style="@style/Ex" android:layout_width="match_parent" android:layout_marginTop="8dp" android:layout_marginBottom="12dp" android:lineSpacingExtra="3dp" android:text="@string/setup_5_body" android:textColor="@color/on_surface_variant" />
+                <com.google.android.material.textfield.TextInputLayout android:id="@+id/til_savings" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="12dp" android:hint="@string/setup_savings_hint" app:suffixText="@string/currency_code">
+                    <com.google.android.material.textfield.TextInputEditText android:id="@+id/et_savings" android:layout_width="match_parent" android:layout_height="wrap_content" android:inputType="numberDecimal" />
+                </com.google.android.material.textfield.TextInputLayout><com.google.android.material.textfield.TextInputLayout android:id="@+id/til_savings_name" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="12dp" android:hint="@string/setup_savings_name_hint" >
+                    <com.google.android.material.textfield.TextInputEditText android:id="@+id/et_savings_name" android:layout_width="match_parent" android:layout_height="wrap_content" android:inputType="textCapSentences" />
+                </com.google.android.material.textfield.TextInputLayout>
             </LinearLayout>
-
-            <LinearLayout
-                android:id="@+id/goal_budget"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="@dimen/item_spacing"
-                android:background="@drawable/bg_choice_tile"
-                android:clickable="true"
-                android:focusable="true"
-                android:gravity="center_vertical"
-                android:minHeight="64dp"
-                android:orientation="horizontal"
-                android:padding="@dimen/screen_padding">
-
-                <ImageView
-                    style="@style/Widget.ExpenseTracker.IconTile"
-                    android:contentDescription="@null"
-                    android:src="@drawable/ic_wallet"
-                    app:tint="@color/on_surface" />
-
-                <TextView
-                    style="@style/Widget.ExpenseTracker.Body"
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_marginStart="@dimen/gutter_md"
-                    android:layout_weight="1"
-                    android:text="@string/setup_goal_budget" />
-
-                <ImageView
-                    android:id="@+id/goal_budget_check"
-                    android:layout_width="24dp"
-                    android:layout_height="24dp"
-                    android:contentDescription="@null"
-                    android:src="@drawable/ic_check_circle"
-                    android:visibility="invisible"
-                    app:tint="@color/primary" />
-            </LinearLayout>
-
-            <LinearLayout
-                android:id="@+id/goal_save"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="@dimen/item_spacing"
-                android:background="@drawable/bg_choice_tile"
-                android:clickable="true"
-                android:focusable="true"
-                android:gravity="center_vertical"
-                android:minHeight="64dp"
-                android:orientation="horizontal"
-                android:padding="@dimen/screen_padding">
-
-                <ImageView
-                    style="@style/Widget.ExpenseTracker.IconTile"
-                    android:contentDescription="@null"
-                    android:src="@drawable/ic_savings" />
-
-                <TextView
-                    style="@style/Widget.ExpenseTracker.Body"
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_marginStart="@dimen/gutter_md"
-                    android:layout_weight="1"
-                    android:text="@string/setup_goal_save" />
-
-                <ImageView
-                    android:id="@+id/goal_save_check"
-                    android:layout_width="24dp"
-                    android:layout_height="24dp"
-                    android:contentDescription="@null"
-                    android:src="@drawable/ic_check_circle"
-                    android:visibility="invisible"
-                    app:tint="@color/primary" />
-            </LinearLayout>
-
-            <LinearLayout
-                android:id="@+id/goal_debt"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="@dimen/item_spacing"
-                android:background="@drawable/bg_choice_tile"
-                android:clickable="true"
-                android:focusable="true"
-                android:gravity="center_vertical"
-                android:minHeight="64dp"
-                android:orientation="horizontal"
-                android:padding="@dimen/screen_padding">
-
-                <ImageView
-                    style="@style/Widget.ExpenseTracker.IconTile"
-                    android:contentDescription="@null"
-                    android:src="@drawable/ic_credit_score"
-                    app:tint="@color/on_surface" />
-
-                <TextView
-                    style="@style/Widget.ExpenseTracker.Body"
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_marginStart="@dimen/gutter_md"
-                    android:layout_weight="1"
-                    android:text="@string/setup_goal_debt" />
-
-                <ImageView
-                    android:id="@+id/goal_debt_check"
-                    android:layout_width="24dp"
-                    android:layout_height="24dp"
-                    android:contentDescription="@null"
-                    android:src="@drawable/ic_check_circle"
-                    android:visibility="invisible"
-                    app:tint="@color/primary" />
-            </LinearLayout>
-
-        </LinearLayout>
-
-        <LinearLayout
-            android:id="@+id/step_2"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:orientation="vertical"
-            android:visibility="gone">
-
-            <TextView
-                style="@style/Widget.ExpenseTracker.ScreenTitle"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:text="@string/setup_2_title" />
-
-            <TextView
-                style="@style/Widget.ExpenseTracker.SummaryLabel"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="4dp"
-                android:text="@string/setup_2_body" />
-
-            <TextView
-                style="@style/Widget.ExpenseTracker.Label"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="@dimen/section_spacing"
-                android:text="@string/setup_currency_label" />
-
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="@dimen/item_spacing"
-                android:background="@drawable/bg_tile"
-                android:orientation="vertical"
-                android:padding="@dimen/screen_padding">
-
-                <TextView
-                    style="@style/Widget.ExpenseTracker.SectionTitle"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:text="@string/setup_currency_value" />
-
-                <TextView
-                    style="@style/Widget.ExpenseTracker.SummaryLabel"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="2dp"
-                    android:text="@string/setup_currency_hint" />
-            </LinearLayout>
-
-            <TextView
-                style="@style/Widget.ExpenseTracker.Label"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="@dimen/section_spacing"
-                android:text="@string/setup_pay_label" />
-
-            <LinearLayout
-                android:id="@+id/pay_monthly"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="@dimen/item_spacing"
-                android:background="@drawable/bg_choice_tile"
-                android:clickable="true"
-                android:focusable="true"
-                android:gravity="center_vertical"
-                android:minHeight="64dp"
-                android:orientation="horizontal"
-                android:padding="@dimen/screen_padding">
-
-                <TextView
-                    style="@style/Widget.ExpenseTracker.Body"
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_marginStart="0dp"
-                    android:layout_weight="1"
-                    android:text="@string/setup_pay_monthly" />
-
-                <ImageView
-                    android:id="@+id/pay_monthly_check"
-                    android:layout_width="24dp"
-                    android:layout_height="24dp"
-                    android:contentDescription="@null"
-                    android:src="@drawable/ic_check_circle"
-                    android:visibility="invisible"
-                    app:tint="@color/primary" />
-            </LinearLayout>
-
-            <LinearLayout
-                android:id="@+id/pay_weekly"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="@dimen/item_spacing"
-                android:background="@drawable/bg_choice_tile"
-                android:clickable="true"
-                android:focusable="true"
-                android:gravity="center_vertical"
-                android:minHeight="64dp"
-                android:orientation="horizontal"
-                android:padding="@dimen/screen_padding">
-
-                <TextView
-                    style="@style/Widget.ExpenseTracker.Body"
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_marginStart="0dp"
-                    android:layout_weight="1"
-                    android:text="@string/setup_pay_weekly" />
-
-                <ImageView
-                    android:id="@+id/pay_weekly_check"
-                    android:layout_width="24dp"
-                    android:layout_height="24dp"
-                    android:contentDescription="@null"
-                    android:src="@drawable/ic_check_circle"
-                    android:visibility="invisible"
-                    app:tint="@color/primary" />
-            </LinearLayout>
-
-            <LinearLayout
-                android:id="@+id/pay_irregular"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="@dimen/item_spacing"
-                android:background="@drawable/bg_choice_tile"
-                android:clickable="true"
-                android:focusable="true"
-                android:gravity="center_vertical"
-                android:minHeight="64dp"
-                android:orientation="horizontal"
-                android:padding="@dimen/screen_padding">
-
-                <TextView
-                    style="@style/Widget.ExpenseTracker.Body"
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_marginStart="0dp"
-                    android:layout_weight="1"
-                    android:text="@string/setup_pay_irregular" />
-
-                <ImageView
-                    android:id="@+id/pay_irregular_check"
-                    android:layout_width="24dp"
-                    android:layout_height="24dp"
-                    android:contentDescription="@null"
-                    android:src="@drawable/ic_check_circle"
-                    android:visibility="invisible"
-                    app:tint="@color/primary" />
-            </LinearLayout>
-
-        </LinearLayout>
-
-        <LinearLayout
-            android:id="@+id/step_3"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:orientation="vertical"
-            android:visibility="gone">
-
-            <TextView
-                style="@style/Widget.ExpenseTracker.ScreenTitle"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:text="@string/setup_3_title" />
-
-            <TextView
-                style="@style/Widget.ExpenseTracker.SummaryLabel"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="4dp"
-                android:text="@string/setup_3_body" />
-
-            <com.google.android.material.textfield.TextInputLayout
-                android:id="@+id/til_income"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="@dimen/section_spacing"
-                android:hint="@string/setup_income_hint"
-                app:suffixText="@string/currency_code">
-
-                <com.google.android.material.textfield.TextInputEditText
-                    android:id="@+id/et_income"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:digits="0123456789."
-                    android:imeOptions="actionDone"
-                    android:maxLength="12"
-                    android:inputType="numberDecimal" />
-            </com.google.android.material.textfield.TextInputLayout>
-
-        </LinearLayout>
-
-        <LinearLayout
-            android:id="@+id/step_4"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:orientation="vertical"
-            android:visibility="gone">
-
-            <TextView
-                style="@style/Widget.ExpenseTracker.ScreenTitle"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:text="@string/setup_4_title" />
-
-            <TextView
-                style="@style/Widget.ExpenseTracker.SummaryLabel"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="4dp"
-                android:text="@string/setup_4_body" />
-
-            <GridLayout
-                android:id="@+id/grid_areas"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="@dimen/section_spacing"
-                android:columnCount="3" />
-
-        </LinearLayout>
-
-        <LinearLayout
-            android:id="@+id/step_5"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:orientation="vertical"
-            android:visibility="gone">
-
-            <TextView
-                style="@style/Widget.ExpenseTracker.ScreenTitle"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:text="@string/setup_5_title" />
-
-            <TextView
-                style="@style/Widget.ExpenseTracker.SummaryLabel"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="4dp"
-                android:text="@string/setup_5_body" />
-
-            <com.google.android.material.textfield.TextInputLayout
-                android:id="@+id/til_savings"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="@dimen/section_spacing"
-                android:hint="@string/setup_savings_hint"
-                app:suffixText="@string/currency_code">
-
-                <com.google.android.material.textfield.TextInputEditText
-                    android:id="@+id/et_savings"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:digits="0123456789."
-                    android:maxLength="12"
-                    android:inputType="numberDecimal" />
-            </com.google.android.material.textfield.TextInputLayout>
-
-            <com.google.android.material.textfield.TextInputLayout
-                android:id="@+id/til_savings_name"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="@dimen/gutter_md"
-                android:hint="@string/setup_savings_name_hint">
-
-                <com.google.android.material.textfield.TextInputEditText
-                    android:id="@+id/et_savings_name"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:imeOptions="actionDone"
-                    android:maxLength="40"
-                    android:inputType="textCapSentences" />
-            </com.google.android.material.textfield.TextInputLayout>
-
-        </LinearLayout>
-
         </FrameLayout>
     </ScrollView>
-
-    <com.google.android.material.button.MaterialButton
-        android:id="@+id/btn_next"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_margin="@dimen/screen_padding"
-        android:text="@string/action_continue" />
+    <com.google.android.material.button.MaterialButton android:id="@+id/btn_next" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginStart="24dp" android:layout_marginEnd="24dp" android:layout_marginBottom="16dp" android:text="@string/action_continue" />
 </LinearLayout>
