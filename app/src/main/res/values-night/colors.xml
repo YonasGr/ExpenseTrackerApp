@@ -49,7 +49,9 @@
     <color name="bar_warn">#F2A93B</color>
     <color name="bar_over">#F0776B</color>
     <color name="ic_launcher_background">#0B1220</color>
-    <color name="splash_background">#0B1220</color>
+    <color name="splash_background">#0F3D2E</color>
+    <color name="splash_mark">#C8F169</color>
+    <color name="splash_cut">#0F3D2E</color>
     <color name="brand_launcher_background">#0B1220</color>
     <color name="brand_splash_primary">#0B1220</color>
     <color name="hero_chip">#1F5240</color>

@@ -391,8 +391,11 @@
     <string name="auth_benefit_goal">Save for what matters, one goal at a time.</string>
     <string name="plan_ready">Your plan is ready. Sign in to see it.</string>
     <string name="perm_title">Let ExTrack do the typing</string>
-    <string name="perm_sms">Bank messages: telebirr and CBE texts become entries, including the last 12 months. They are read on this phone and never uploaded.</string>
-    <string name="perm_notify">Notifications: reminders that help you keep your records up to date.</string>
+    <string name="permissions_intro">Choose what ExTrack can access. You can change these choices later in Settings.</string>
+    <string name="perm_sms_heading">Bank message import</string>
+    <string name="perm_sms">Optional: supported telebirr and CBE texts from the last 12 months can become entries. Messages stay on this phone and are never uploaded.</string>
+    <string name="perm_notify_heading">Reminders and alerts</string>
+    <string name="perm_notify">Optional: budget warnings, scheduled-entry updates, and gentle daily logging reminders.</string>
     <string name="perm_storage">Files: needed on this phone to save your backups.</string>
     <string name="perm_allow">Allow and continue</string>
     <string name="perm_later">Not now</string>
