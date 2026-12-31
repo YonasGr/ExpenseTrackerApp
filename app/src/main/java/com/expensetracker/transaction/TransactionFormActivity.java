@@ -4,16 +4,14 @@ import android.app.DatePickerDialog;
 import android.content.Intent;
 import android.os.Bundle;
 import android.text.Editable;
-import android.view.ViewGroup;
-import android.view.inputmethod.InputMethodManager;
 import android.view.View;
+import android.view.inputmethod.InputMethodManager;
 import android.widget.AdapterView;
 import android.widget.ArrayAdapter;
 import android.widget.Button;
 import android.widget.CompoundButton;
 import android.widget.Spinner;
 import android.widget.TextView;
-import android.widget.Toast;
 
 import androidx.annotation.Nullable;
 import androidx.lifecycle.ViewModelProvider;
@@ -39,7 +37,6 @@ import com.expensetracker.ui.MonthPeriod;
 import com.expensetracker.ui.Motion;
 import com.expensetracker.ui.TransitionHelper;
 import com.google.android.material.button.MaterialButtonToggleGroup;
-import com.google.android.material.chip.ChipGroup;
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import com.google.android.material.textfield.TextInputEditText;
 import com.google.android.material.textfield.TextInputLayout;
@@ -71,6 +68,7 @@ public class TransactionFormActivity extends BaseActivity {
     private static final int MAX_AMOUNT_LENGTH = 12;
     private static final String STATE_CATEGORY = "category";
     private static final String STATE_TYPE = "entry_type";
+    private static final String STATE_DETAILS = "details_expanded";
 
     private TransactionFormViewModel viewModel;
     private MaterialButtonToggleGroup typeToggle;
@@ -79,13 +77,18 @@ public class TransactionFormActivity extends BaseActivity {
     private Button dateButton;
     private TextInputEditText etNote;
     private Spinner categorySpinner;
+    private View categoryButton;
+    private android.widget.ImageView categoryIcon;
+    private TextView categoryName;
     private Spinner repeatSpinner;
     private TextView repeatHint;
     private CompoundButton repeatToggle;
     private View repeatGroup;
+    private View detailsGroup;
+    private com.google.android.material.button.MaterialButton detailsButton;
+    private TextView sourceLabel;
     private Button saveButton;
 
-    private static final int SHORT_LIST = 7;
     /** The stored reference of the entry being edited; bank messages keep theirs. */
     @Nullable
     private String originalRef;
@@ -95,10 +98,10 @@ public class TransactionFormActivity extends BaseActivity {
     @Nullable
     private androidx.lifecycle.LiveData<List<com.expensetracker.data.model.BudgetWithSpent>> budgetSource;
 
-    private boolean allCategories;
     private long transactionId;
     private boolean editing;
     private boolean existingShown;
+    private boolean detailsExpanded;
     private long dateMillis = Dates.today();
     /** A category to select as soon as the list that contains it arrives; 0 for none. */
     private long pendingCategoryId;
@@ -134,6 +137,8 @@ public class TransactionFormActivity extends BaseActivity {
             viewModel.setType(savedInstanceState.getString(STATE_TYPE, EntryType.EXPENSE));
             existingShown = true; // the restored views already hold the user's edits
             originalRef = savedInstanceState.getString(STATE_REF);
+            setDetailsExpanded(savedInstanceState.getBoolean(STATE_DETAILS, false));
+            showSource(editing ? originalRef : null);
         } else {
             String type = getIntent().getStringExtra(EXTRA_TYPE);
             viewModel.setType(EntryType.INCOME.equals(type) ? EntryType.INCOME : EntryType.EXPENSE);
@@ -141,6 +146,7 @@ public class TransactionFormActivity extends BaseActivity {
                 repeatToggle.setChecked(true);
                 repeatSpinner.setSelection(
                         Arrays.asList(FREQUENCIES).indexOf(Frequency.MONTHLY));
+                setDetailsExpanded(true);
             }
         }
         showDate();
@@ -172,6 +178,12 @@ public class TransactionFormActivity extends BaseActivity {
         etAmount = findViewById(R.id.et_amount);
         dateButton = findViewById(R.id.btn_date);
         etNote = findViewById(R.id.et_note);
+        categoryButton = findViewById(R.id.btn_category);
+        categoryIcon = findViewById(R.id.iv_category);
+        categoryName = findViewById(R.id.tv_category);
+        sourceLabel = findViewById(R.id.tv_source);
+        detailsGroup = findViewById(R.id.group_details);
+        detailsButton = findViewById(R.id.btn_more_details);
         etNote.addTextChangedListener(new android.text.TextWatcher() {
             @Override
             public void beforeTextChanged(CharSequence s, int start, int count, int after) {
@@ -191,8 +203,10 @@ public class TransactionFormActivity extends BaseActivity {
         categorySpinner = findViewById(R.id.sp_category);
         saveButton = findViewById(R.id.btn_save);
         Motion.attachTactilePress(saveButton);
+        setDetailsExpanded(false);
         setUpRepeat();
         dateButton.setOnClickListener(v -> pickDate());
+        categoryButton.setOnClickListener(v -> showCategoryPicker());
         setUpAmount();
         setUpButtons();
         saveButton.setOnClickListener(v -> attemptSave());
@@ -262,8 +276,21 @@ public class TransactionFormActivity extends BaseActivity {
                     .putExtra(EXTRA_COPY_ID, transactionId));
             finish();
         });
-        boolean repeat = getIntent().getBooleanExtra(EXTRA_REPEAT, false);
-        findViewById(R.id.cb_repeat).setVisibility(repeat ? View.VISIBLE : View.GONE);
+        detailsButton.setOnClickListener(v -> {
+            if (Motion.enabled()) {
+                androidx.transition.TransitionManager.beginDelayedTransition(
+                        findViewById(R.id.form_container));
+            }
+            setDetailsExpanded(!detailsExpanded);
+        });
+    }
+
+    private void setDetailsExpanded(boolean expanded) {
+        detailsExpanded = expanded;
+        detailsGroup.setVisibility(expanded ? View.VISIBLE : View.GONE);
+        detailsButton.setText(expanded ? R.string.form_hide_details : R.string.form_more_details);
+        detailsButton.setIconResource(
+                expanded ? R.drawable.ic_expand_less : R.drawable.ic_expand_more);
     }
 
     /** "Food after this": how the chosen category's budget looks with this amount added. */
@@ -376,6 +403,7 @@ public class TransactionFormActivity extends BaseActivity {
                 ? pendingCategoryId : selectedCategoryId());
         outState.putString(STATE_TYPE, viewModel.getType().getValue());
         outState.putString(STATE_REF, originalRef);
+        outState.putBoolean(STATE_DETAILS, detailsExpanded);
     }
 
     private void showExisting(Transaction transaction) {
@@ -394,6 +422,7 @@ public class TransactionFormActivity extends BaseActivity {
         showDate();
         etAmount.setText(AmountParser.toInputText(transaction.amount));
         etNote.setText(transaction.note);
+        showSource(editing ? transaction.smsRef : null);
         typeToggle.check(EntryType.INCOME.equals(transaction.type)
                 ? R.id.btn_type_income : R.id.btn_type_expense);
         viewModel.setType(transaction.type);
@@ -403,19 +432,20 @@ public class TransactionFormActivity extends BaseActivity {
 
     /** A saved name typed into the note picks its category. */
     private void pickSavedCategory(String note) {
-        long userId = com.expensetracker.ExpensetrackerApp.from(this).getSessionManager().getUserId();
+        long userId = ExpensetrackerApp.from(this).getSessionManager().getUserId();
         for (int i = 0; i < categories.size(); i++) {
             if (categories.get(i).name.equals(com.expensetracker.payee.PayeeRules.categoryFor(
                     this, userId, categories.get(i).type, note))) {
                 hideKeyboard();
                 categorySpinner.setSelection(i);
-                showCategoryChips(i);
+                updateSelectedCategory();
+                showAfter();
                 return;
             }
         }
     }
 
-    /** Fills the spinner, selecting the pending category if it is in this list, else the same one as before. */
+    /** Fills the spinner, selecting the pending category if it is in this list. */
     private void showCategories(List<Category> list) {
         long target = pendingCategoryId != 0 ? pendingCategoryId : selectedCategoryId();
         categories = new ArrayList<>(list);
@@ -437,7 +467,8 @@ public class TransactionFormActivity extends BaseActivity {
         adapter.setDropDownViewResource(R.layout.item_spinner_dropdown);
         categorySpinner.setAdapter(adapter);
         categorySpinner.setSelection(selection);
-        showCategoryChips(selection);
+        updateSelectedCategory();
+        showAfter();
     }
 
     /** Recently chosen, then typical for this person, then the rest, with "Other" last. */
@@ -448,95 +479,112 @@ public class TransactionFormActivity extends BaseActivity {
         if (about.getStringSet("recent", java.util.Collections.emptySet()).contains(name)) {
             return 0;
         }
-        return about.getStringSet("typical", java.util.Collections.emptySet()).contains(name) ? 1 : 2;
+        return about.getStringSet("typical", java.util.Collections.emptySet()).contains(name)
+                ? 1 : 2;
     }
 
-    /** Two short lists: pick a family, then a category inside it. */
-    private void browseFamilies() {
-        java.util.Map<String, List<Integer>> families = new java.util.LinkedHashMap<>();
-        for (int i = 0; i < categories.size(); i++) {
-            Category c = categories.get(i);
-            families.computeIfAbsent(com.expensetracker.data.CategoryFamilies
-                    .familyOf(c.type, c.name), key -> new ArrayList<>()).add(i);
+    private void showCategoryPicker() {
+        hideKeyboard();
+        View content = getLayoutInflater().inflate(R.layout.dialog_category_picker, null);
+        TextInputEditText search = content.findViewById(R.id.et_category_search);
+        android.widget.ListView listView = content.findViewById(R.id.lv_categories);
+        TextView emptyView = content.findViewById(R.id.tv_category_empty);
+        List<String> names = new ArrayList<>();
+        for (Category category : categories) {
+            names.add(category.name);
         }
-        String[] titles = families.keySet().toArray(new String[0]);
-        new com.google.android.material.dialog.MaterialAlertDialogBuilder(this)
+        ArrayAdapter<String> adapter =
+                new ArrayAdapter<>(this, R.layout.item_spinner_dropdown, names);
+        listView.setAdapter(adapter);
+        listView.setEmptyView(emptyView);
+
+        androidx.appcompat.app.AlertDialog dialog = new MaterialAlertDialogBuilder(this)
                 .setTitle(R.string.label_category)
-                .setItems(titles, (dialog, which) -> {
-                    List<Integer> members = families.get(titles[which]);
-                    String[] names = new String[members.size()];
-                    for (int i = 0; i < names.length; i++) {
-                        names[i] = categories.get(members.get(i)).name;
-                    }
-                    new com.google.android.material.dialog.MaterialAlertDialogBuilder(this)
-                            .setTitle(titles[which])
-                            .setItems(names, (d, picked) -> {
-                                android.content.SharedPreferences about =
-                                        getSharedPreferences("about_me", MODE_PRIVATE);
-                                java.util.Set<String> recent = new java.util.HashSet<>(about
-                                        .getStringSet("recent", new java.util.HashSet<>()));
-                                if (recent.size() >= 6) {
-                                    recent.clear();
-                                }
-                                recent.add(names[picked]);
-                                about.edit().putStringSet("recent", recent).apply();
-                                categorySpinner.setSelection(members.get(picked));
-                                showCategoryChips(members.get(picked));
-                            })
-                            .show();
-                })
-                .show();
+                .setView(content)
+                .setNegativeButton(R.string.action_cancel, null)
+                .create();
+
+        search.addTextChangedListener(new android.text.TextWatcher() {
+            @Override
+            public void beforeTextChanged(CharSequence s, int start, int count, int after) {
+            }
+
+            @Override
+            public void onTextChanged(CharSequence s, int start, int before, int count) {
+                adapter.getFilter().filter(s);
+            }
+
+            @Override
+            public void afterTextChanged(android.text.Editable s) {
+            }
+        });
+        listView.setOnItemClickListener((parent, row, position, id) -> {
+            String selectedName = adapter.getItem(position);
+            for (int i = 0; i < categories.size(); i++) {
+                if (categories.get(i).name.equals(selectedName)) {
+                    getSystemService(InputMethodManager.class)
+                            .hideSoftInputFromWindow(search.getWindowToken(), 0);
+                    categorySpinner.setSelection(i);
+                    rememberCategory(selectedName);
+                    updateSelectedCategory();
+                    showAfter();
+                    dialog.dismiss();
+                    break;
+                }
+            }
+        });
+        dialog.show();
     }
 
-    /** Mirrors the (hidden) spinner as a grid of icon chips; tapping a chip selects the spinner row. */
-    private void showCategoryChips(int selection) {
-        android.widget.GridLayout grid = findViewById(R.id.chips_category);
-        grid.removeAllViews();
-        boolean fits = categories.size() <= SHORT_LIST + 1;
-        List<Integer> shown = new ArrayList<>();
-        for (int i = 0; i < (fits ? categories.size() : SHORT_LIST); i++) {
-            shown.add(i);
+    private void rememberCategory(String name) {
+        android.content.SharedPreferences about = getSharedPreferences("about_me", MODE_PRIVATE);
+        java.util.Set<String> recent = new java.util.HashSet<>(
+                about.getStringSet("recent", new java.util.HashSet<>()));
+        if (recent.size() >= 6) {
+            recent.clear();
         }
-        if (!shown.contains(selection) && selection < categories.size()) {
-            shown.set(shown.size() - 1, selection);
-        }
-        for (int i : shown) {
-            TextView tile = tile(grid, categories.get(i).name,
-                    CategoryIcons.forKey(categories.get(i).iconKey), i == selection);
-            tile.setOnClickListener(v -> {
-                hideKeyboard();
-                categorySpinner.setSelection(i);
-                showCategoryChips(i);
-            });
-        }
-        if (!fits) {
-            tile(grid, getString(R.string.ex_more), R.drawable.ic_more_vert, false)
-                    .setOnClickListener(v -> browseFamilies());
-        }
-        showAfter();
+        recent.add(name);
+        about.edit().putStringSet("recent", recent).apply();
     }
 
-    private TextView tile(android.widget.GridLayout grid, String name, int icon,
-            boolean selected) {
-        TextView tile = (TextView) getLayoutInflater()
-                .inflate(R.layout.item_category_tile, grid, false);
-        tile.setText(name);
-        android.graphics.drawable.Drawable art =
-                androidx.appcompat.content.res.AppCompatResources.getDrawable(this, icon).mutate();
-        int size = Math.round(24 * getResources().getDisplayMetrics().density);
-        art.setBounds(0, 0, size, size);
-        art.setTint(getColor(selected ? R.color.on_lime : R.color.on_surface));
-        tile.setCompoundDrawables(null, art, null, null);
-        tile.setBackgroundResource(selected ? R.drawable.bg_tile_cat_on : R.drawable.bg_tile_cat);
-        tile.setTextColor(getColor(selected ? R.color.on_lime : R.color.on_surface));
-        tile.setSelected(selected);
-        android.widget.GridLayout.LayoutParams params =
-                (android.widget.GridLayout.LayoutParams) tile.getLayoutParams();
-        params.width = 0;
-        params.columnSpec = android.widget.GridLayout.spec(
-                android.widget.GridLayout.UNDEFINED, 1f);
-        grid.addView(tile, params);
-        return tile;
+    private void updateSelectedCategory() {
+        int position = categorySpinner.getSelectedItemPosition();
+        if (position < 0 || position >= categories.size()) {
+            categoryName.setText(R.string.category_choose);
+            categoryIcon.setImageResource(R.drawable.ic_cat_custom);
+            categoryButton.setContentDescription(getString(R.string.category_pick_description,
+                    getString(R.string.category_choose)));
+            categoryButton.setEnabled(false);
+            categoryButton.setAlpha(0.56f);
+            return;
+        }
+        Category category = categories.get(position);
+        categoryName.setText(category.name);
+        categoryIcon.setImageResource(CategoryIcons.forKey(category.iconKey));
+        categoryButton.setContentDescription(getString(R.string.category_pick_description,
+                category.name));
+        categoryButton.setEnabled(true);
+        categoryButton.setAlpha(1f);
+    }
+
+    private void showSource(@Nullable String smsRef) {
+        if (!editing || smsRef == null || smsRef.trim().isEmpty()) {
+            sourceLabel.setVisibility(View.GONE);
+            return;
+        }
+        int separator = smsRef.indexOf(':');
+        if (separator <= 0) {
+            sourceLabel.setText(R.string.transaction_source_imported);
+        } else {
+            String source = smsRef.substring(0, separator).trim();
+            if ("telebirr".equalsIgnoreCase(source)) {
+                source = getString(R.string.transaction_source_telebirr);
+            } else if ("cbe".equalsIgnoreCase(source)) {
+                source = getString(R.string.transaction_source_cbe);
+            }
+            sourceLabel.setText(getString(R.string.transaction_source_sms, source));
+        }
+        sourceLabel.setVisibility(View.VISIBLE);
     }
 
     private long selectedCategoryId() {

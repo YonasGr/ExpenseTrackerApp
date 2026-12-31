@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <FrameLayout xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_margin="5dp"
-    android:layout_columnWeight="1" android:background="@drawable/bg_choice_tile" android:clickable="true" android:focusable="true" android:minHeight="104dp">
+    android:layout_columnWeight="1" android:background="@drawable/bg_choice_tile" android:clickable="true" android:focusable="true" android:minHeight="80dp">
     <ImageView android:layout_width="22dp" android:layout_height="22dp" android:layout_gravity="top|end" android:layout_margin="8dp"
         android:duplicateParentState="true" android:importantForAccessibility="no" android:src="@drawable/sel_area_check" app:tint="@color/primary" />
     <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_gravity="center" android:duplicateParentState="true"

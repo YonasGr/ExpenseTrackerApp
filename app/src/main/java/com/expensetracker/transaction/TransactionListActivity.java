@@ -365,29 +365,40 @@ public class TransactionListActivity extends BaseActivity {
         adapter.submitList(TransactionAdapter.lines(items, byDay), reordered ? () -> list.scrollToPosition(0) : null);
         emptyState.setVisibility(items.isEmpty() ? View.VISIBLE : View.GONE);
         boolean searching = !viewModel.getQuery().isEmpty();
-        boolean hasFilters = searching || viewModel.getCategoryId() != 0
-                || !EntryType.ALL.equals(viewModel.getType());
-        emptyView.setText(searching
-                ? R.string.transactions_search_empty : R.string.transactions_empty);
-        emptyIllustration.setImageResource(hasFilters
+        boolean hasFilters = searching || (!singleCategory
+                && (viewModel.getCategoryId() != 0
+                || !EntryType.ALL.equals(viewModel.getType())));
+        int emptyMessage = searching ? R.string.transactions_search_empty
+                : singleCategory ? R.string.transactions_category_empty
+                : hasFilters ? R.string.transactions_filter_empty : R.string.transactions_empty;
+        emptyView.setText(emptyMessage);
+        emptyIllustration.setImageResource(searching || hasFilters
                 ? R.drawable.il_extrack_no_search_results
                 : R.drawable.il_extrack_no_transactions);
-        clearSearchButton.setVisibility(items.isEmpty() && hasFilters
+        boolean canClearFilters = searching || (!singleCategory && hasFilters);
+        clearSearchButton.setVisibility(items.isEmpty() && canClearFilters
                 ? View.VISIBLE : View.GONE);
         clearSearchButton.setOnClickListener(v -> {
             searchField.setText("");
-            viewModel.setCategoryId(0);
-            if (!EntryType.ALL.equals(viewModel.getType())) {
-                ((ChipGroup) findViewById(R.id.chips_type)).check(R.id.chip_all);
+            if (!singleCategory) {
+                viewModel.setCategoryId(0);
+                if (!EntryType.ALL.equals(viewModel.getType())) {
+                    ((ChipGroup) findViewById(R.id.chips_type)).check(R.id.chip_all);
+                }
             }
         });
-        clearSearchButton.setContentDescription(getString(searching
+        boolean onlySearch = searching && (singleCategory
+                || (viewModel.getCategoryId() == 0
+                && EntryType.ALL.equals(viewModel.getType())));
+        clearSearchButton.setContentDescription(getString(onlySearch
                 ? R.string.action_clear_search : R.string.action_clear_filters));
-        ((MaterialButton) clearSearchButton).setText(searching
+        ((MaterialButton) clearSearchButton).setText(onlySearch
                 ? R.string.action_clear_search : R.string.action_clear_filters);
-        // A search looks at every month, so the month control would be misleading.
+        // A search spans every month, so keep the selected-period visuals out of its results.
         boolean showMonth = !singleCategory && !viewModel.coversEveryMonth();
         monthSelector.setVisibility(showMonth ? View.VISIBLE : View.GONE);
+        findViewById(R.id.tv_dots_caption).setVisibility(showMonth ? View.VISIBLE : View.GONE);
+        findViewById(R.id.chart_dots).setVisibility(showMonth ? View.VISIBLE : View.GONE);
         totalsView.setVisibility(items.isEmpty() ? View.GONE : View.VISIBLE);
         totalsView.setText(getResources().getQuantityString(
                 R.plurals.transactions_count, items.size(), items.size()));

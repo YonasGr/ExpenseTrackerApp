@@ -57,7 +57,7 @@ public class OnboardingActivity extends HapticActivity {
         super.onCreate(savedInstanceState);
         EdgeToEdgeHelper.enable(this);
         setContentView(R.layout.activity_onboarding);
-        EdgeToEdgeHelper.applyRootInsets(findViewById(android.R.id.content));
+        EdgeToEdgeHelper.paintedHeader(this, findViewById(R.id.onboarding_header), 0.10f);
         pager = findViewById(R.id.pager_onboarding);
         brandMark = findViewById(R.id.iv_brand_mark);
         next = findViewById(R.id.btn_next);

@@ -21,7 +21,7 @@ import com.expensetracker.budget.BudgetMath;
 import com.expensetracker.data.model.BudgetWithSpent;
 import com.expensetracker.data.model.EntryType;
 import com.expensetracker.data.model.TransactionWithCategory;
-import com.expensetracker.planning.RecurringActivity;
+import com.expensetracker.planning.PlansActivity;
 import com.expensetracker.transaction.TransactionFormActivity;
 import com.expensetracker.transaction.TransactionListActivity;
 import com.expensetracker.ui.BaseActivity;
@@ -108,11 +108,13 @@ public class DashboardActivity extends BaseActivity {
                 ComparisonText.show(comparison, value, summary.getMonth().getValue()));
         summary.getRecent().observe(this, this::showRecent);
 
-        findViewById(R.id.btn_plans).setOnClickListener(v -> open(RecurringActivity.class));
+        findViewById(R.id.btn_plans).setOnClickListener(v -> open(PlansActivity.class));
         findViewById(R.id.btn_goals).setOnClickListener(
                 v -> open(com.expensetracker.planning.GoalsActivity.class));
         findViewById(R.id.btn_all_activity).setOnClickListener(
                 v -> open(TransactionListActivity.class));
+        findViewById(R.id.row_budget_glance).setOnClickListener(
+                v -> open(BudgetActivity.class));
 
         findViewById(R.id.btn_empty_home_add).setOnClickListener(
                 v -> openForm(EntryType.EXPENSE));
@@ -128,29 +130,24 @@ public class DashboardActivity extends BaseActivity {
         TextView hero = findViewById(R.id.tv_hero);
         hero.setText(MoneyFormatter.plain(totals.expense));
         hero.setTextSize(MoneyFormatter.heroSize(hero.getText().toString()));
-        BudgetMath.Overall overall = BudgetMath.overall(budgets);
-        TextView detail = findViewById(R.id.tv_hero_detail);
-        if (overall.hasBudget()) {
-            double left = overall.limit - overall.spent;
-            String strong = getString(left >= 0 ? R.string.ex_left : R.string.ex_over,
-                    MoneyFormatter.plain(Math.abs(left)));
-            String line = getString(R.string.ex_spent_budget, strong,
-                    MoneyFormatter.plain(overall.limit));
-            android.text.SpannableString styled = new android.text.SpannableString(line);
-            int start = line.indexOf(strong);
-            if (start >= 0) {
-                styled.setSpan(new android.text.style.ForegroundColorSpan(
-                        getColor(left >= 0 ? R.color.lime : R.color.amber)),
-                        start, start + strong.length(), 0);
-            }
-            detail.setText(styled);
-        } else {
-            detail.setText(R.string.ex_spent_no_budget);
-        }
-        detail.setOnClickListener(v -> open(BudgetActivity.class));
         set(R.id.tv_net, getString(R.string.ex_in_net, MoneyFormatter.plain(totals.income),
                 MoneyFormatter.plain(totals.balance())));
+        showBudgetGlance();
         updateEmptyState(totals.expense == 0 && totals.income == 0);
+    }
+
+    private void showBudgetGlance() {
+        BudgetMath.Overall overall = BudgetMath.overall(budgets);
+        TextView summaryText = findViewById(R.id.tv_budget_summary);
+        if (!overall.hasBudget()) {
+            summaryText.setText(R.string.ledger_budget_no_limits);
+            return;
+        }
+        double remaining = overall.limit - overall.spent;
+        String status = getString(remaining >= 0 ? R.string.ex_left : R.string.ex_over,
+                "ETB " + MoneyFormatter.plain(Math.abs(remaining)));
+        summaryText.setText(getString(R.string.ledger_budget_summary,
+                MoneyFormatter.plain(overall.spent), MoneyFormatter.plain(overall.limit), status));
     }
 
     private void showDays(List<DayTotal> trend) {
@@ -166,6 +163,10 @@ public class DashboardActivity extends BaseActivity {
         }
         com.expensetracker.ui.DailyBarsView chart = findViewById(R.id.chart_days);
         chart.set(values, current ? count - 1 : -1);
+        int chartVisibility = total > 0 ? View.VISIBLE : View.GONE;
+        chart.setVisibility(chartVisibility);
+        findViewById(R.id.tv_axis_start).setVisibility(chartVisibility);
+        findViewById(R.id.tv_axis_end).setVisibility(chartVisibility);
         chart.setContentDescription(getString(R.string.ex_days_chart, month.label(),
                 MoneyFormatter.plain(total)));
         set(R.id.tv_axis_start, getString(R.string.ex_first_day, month.monthName()));
@@ -175,7 +176,9 @@ public class DashboardActivity extends BaseActivity {
     private void showRecent(List<TransactionWithCategory> items) {
         LinearLayout list = findViewById(R.id.list_recent);
         list.removeAllViews();
-        int count = Math.min(5, items.size());
+        int count = Math.min(3, items.size());
+        findViewById(R.id.tv_recent_heading).setVisibility(
+                count > 0 ? View.VISIBLE : View.GONE);
         findViewById(R.id.btn_all_activity).setVisibility(count > 0 ? View.VISIBLE : View.GONE);
         long previousDay = Long.MIN_VALUE;
         for (int i = 0; i < count; i++) {

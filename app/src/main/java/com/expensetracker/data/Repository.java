@@ -403,7 +403,11 @@ public class Repository {
     // ---- Summaries ----
 
     public LiveData<List<TypeTotal>> observeTotals(long userId, MonthPeriod month) {
-        return db.transactionDao().observeTotals(userId, month.startMillis(), month.endMillis());
+        return observeTotals(userId, month.startMillis(), month.endMillis());
+    }
+
+    public LiveData<List<TypeTotal>> observeTotals(long userId, long start, long end) {
+        return db.transactionDao().observeTotals(userId, start, end);
     }
 
     public LiveData<List<CategoryTotal>> observeExpenseByCategory(long userId, MonthPeriod month) {

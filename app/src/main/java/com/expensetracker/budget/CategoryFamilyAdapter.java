@@ -44,6 +44,7 @@ final class CategoryFamilyAdapter extends RecyclerView.Adapter<CategoryFamilyAda
     private final OnCategoryClick listener;
     private final Set<String> expanded = new HashSet<>();
     private final List<Group> groups = new ArrayList<>();
+    private boolean searchActive;
 
     CategoryFamilyAdapter(OnCategoryClick listener) {
         this.listener = listener;
@@ -53,6 +54,10 @@ final class CategoryFamilyAdapter extends RecyclerView.Adapter<CategoryFamilyAda
         groups.clear();
         groups.addAll(updated);
         notifyDataSetChanged();
+    }
+
+    void setSearchActive(boolean active) {
+        searchActive = active;
     }
 
     @NonNull
@@ -65,21 +70,28 @@ final class CategoryFamilyAdapter extends RecyclerView.Adapter<CategoryFamilyAda
     @Override
     public void onBindViewHolder(@NonNull Holder holder, int position) {
         Group group = groups.get(position);
-        boolean open = expanded.contains(group.name);
+        boolean open = searchActive || expanded.contains(group.name);
         holder.name.setText(group.name);
         holder.count.setText(holder.itemView.getResources().getQuantityString(
                 R.plurals.category_family_count, group.categories.size(), group.categories.size()));
         CategoryIcons.show(holder.icon, group.iconKey);
         holder.header.setContentDescription(holder.itemView.getResources().getString(
-                open ? R.string.category_family_collapse : R.string.category_family_expand,
+                searchActive ? R.string.category_search_family
+                        : open ? R.string.category_family_collapse
+                                : R.string.category_family_expand,
                 group.name));
         holder.chevron.setRotation(open ? 180f : 0f);
+        holder.header.setClickable(!searchActive);
+        holder.header.setFocusable(!searchActive);
         holder.children.removeAllViews();
         if (open) {
             addCategories(holder.children, group.categories);
         }
         holder.children.setVisibility(open ? View.VISIBLE : View.GONE);
         holder.header.setOnClickListener(v -> {
+            if (searchActive) {
+                return;
+            }
             TransitionManager.beginDelayedTransition((ViewGroup) holder.itemView, new AutoTransition()
                     .setDuration(190L));
             if (!expanded.add(group.name)) {

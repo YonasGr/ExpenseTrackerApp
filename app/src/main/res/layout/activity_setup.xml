@@ -1,17 +1,95 @@
 <?xml version="1.0" encoding="utf-8"?>
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto" android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="vertical">
-    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center_vertical" android:minHeight="56dp" android:paddingStart="12dp" android:paddingEnd="12dp">
-        <ImageButton android:id="@+id/btn_back" android:layout_width="48dp" android:layout_height="48dp" android:background="@drawable/bg_circle_button" android:contentDescription="@string/cd_back" android:src="@drawable/ic_arrow_back" app:tint="@color/on_surface" />
-        <TextView android:id="@+id/tv_step" style="@style/Ex.Caption" android:layout_width="0dp" android:layout_weight="1" android:gravity="center" />
-        <com.google.android.material.button.MaterialButton android:id="@+id/btn_skip" style="@style/Widget.ExpenseTracker.Button.Text" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/action_skip_for_now" />
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/surface"
+    android:orientation="vertical">
+
+    <LinearLayout
+        android:id="@+id/setup_header"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:background="@color/green"
+        android:orientation="vertical"
+        android:paddingBottom="12dp">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="center_vertical"
+            android:minHeight="56dp"
+            android:paddingStart="12dp"
+            android:paddingEnd="16dp">
+
+            <ImageButton
+                android:id="@+id/btn_back"
+                android:layout_width="48dp"
+                android:layout_height="48dp"
+                android:background="@drawable/bg_onboarding_control"
+                android:contentDescription="@string/cd_back"
+                android:src="@drawable/ic_arrow_back"
+                android:visibility="invisible"
+                app:tint="@color/on_green" />
+
+            <ImageView
+                android:layout_width="24dp"
+                android:layout_height="24dp"
+                android:layout_marginStart="8dp"
+                android:importantForAccessibility="no"
+                android:src="@drawable/ic_extrack_mark"
+                app:tint="@color/lime" />
+
+            <TextView
+                style="@style/Ex.Section"
+                android:layout_width="0dp"
+                android:layout_weight="1"
+                android:layout_marginStart="8dp"
+                android:text="@string/app_name"
+                android:textColor="@color/on_green" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btn_skip"
+                style="@style/Widget.ExpenseTracker.Button.Text"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/action_skip_for_now"
+                android:textColor="@color/lime" />
+        </LinearLayout>
+
+        <TextView
+            android:id="@+id/tv_step"
+            style="@style/Ex.Caption"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="24dp"
+            android:layout_marginTop="4dp"
+            android:layout_marginEnd="24dp"
+            android:textColor="@color/on_green_muted" />
+
+        <ProgressBar
+            android:id="@+id/pb_setup"
+            style="?android:attr/progressBarStyleHorizontal"
+            android:layout_width="match_parent"
+            android:layout_height="6dp"
+            android:layout_marginStart="24dp"
+            android:layout_marginTop="8dp"
+            android:layout_marginEnd="24dp"
+            android:max="5"
+            android:progress="1"
+            android:progressDrawable="@drawable/bg_setup_progress" />
+
+        <com.expensetracker.onboarding.OnboardingIllustrationView
+            android:id="@+id/setup_illustration"
+            android:layout_width="match_parent"
+            android:layout_height="120dp"
+            android:layout_marginTop="8dp"
+            app:illustrationType="daily_activity" />
     </LinearLayout>
-    <ProgressBar android:id="@+id/pb_setup" style="?android:attr/progressBarStyleHorizontal" android:layout_width="match_parent" android:layout_height="6dp"
-        android:layout_marginStart="24dp" android:layout_marginEnd="24dp" android:progressDrawable="@drawable/bg_setup_progress" />
+
     <ScrollView android:id="@+id/scroll_setup" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1">
         <FrameLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:padding="24dp">
             <LinearLayout android:id="@+id/step_1" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical">
-                <ImageView android:layout_width="96dp" android:layout_height="96dp" android:layout_marginTop="8dp" android:background="@drawable/bg_art_card"
-                    android:importantForAccessibility="no" android:padding="16dp" android:src="@drawable/il_extrack_financial_progress" />
                 <TextView style="@style/Ex.Title" android:layout_width="match_parent" android:layout_marginTop="20dp" android:accessibilityHeading="true" android:text="@string/setup_1_title" android:textSize="28sp" />
                 <TextView style="@style/Ex" android:layout_width="match_parent" android:layout_marginTop="8dp" android:layout_marginBottom="12dp" android:lineSpacingExtra="3dp" android:text="@string/setup_1_body" android:textColor="@color/on_surface_variant" />
                 <LinearLayout android:id="@+id/goal_track" android:layout_width="match_parent" android:layout_height="wrap_content"
@@ -52,8 +130,6 @@
                     android:importantForAccessibility="no" android:src="@drawable/ic_check_circle" android:visibility="invisible" app:tint="@color/primary" />
                 </LinearLayout>
             </LinearLayout><LinearLayout android:id="@+id/step_2" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:visibility="gone">
-                <ImageView android:layout_width="96dp" android:layout_height="96dp" android:layout_marginTop="8dp" android:background="@drawable/bg_art_card"
-                    android:importantForAccessibility="no" android:padding="16dp" android:src="@drawable/il_extrack_no_recurring" />
                 <TextView style="@style/Ex.Title" android:layout_width="match_parent" android:layout_marginTop="20dp" android:accessibilityHeading="true" android:text="@string/setup_2_title" android:textSize="28sp" />
                 <TextView style="@style/Ex" android:layout_width="match_parent" android:layout_marginTop="8dp" android:layout_marginBottom="12dp" android:lineSpacingExtra="3dp" android:text="@string/setup_2_body" android:textColor="@color/on_surface_variant" />
                 <TextView style="@style/Ex.Caption" android:text="@string/setup_currency_label" />
@@ -93,22 +169,16 @@
                     android:importantForAccessibility="no" android:src="@drawable/ic_check_circle" android:visibility="invisible" app:tint="@color/primary" />
                 </LinearLayout>
             </LinearLayout><LinearLayout android:id="@+id/step_3" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:visibility="gone">
-                <ImageView android:layout_width="96dp" android:layout_height="96dp" android:layout_marginTop="8dp" android:background="@drawable/bg_art_card"
-                    android:importantForAccessibility="no" android:padding="16dp" android:src="@drawable/il_extrack_no_reports" />
                 <TextView style="@style/Ex.Title" android:layout_width="match_parent" android:layout_marginTop="20dp" android:accessibilityHeading="true" android:text="@string/setup_3_title" android:textSize="28sp" />
                 <TextView style="@style/Ex" android:layout_width="match_parent" android:layout_marginTop="8dp" android:layout_marginBottom="12dp" android:lineSpacingExtra="3dp" android:text="@string/setup_3_body" android:textColor="@color/on_surface_variant" />
                 <com.google.android.material.textfield.TextInputLayout android:id="@+id/til_income" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="12dp" android:hint="@string/setup_income_hint" app:suffixText="@string/currency_code">
                     <com.google.android.material.textfield.TextInputEditText android:id="@+id/et_income" android:layout_width="match_parent" android:layout_height="wrap_content" android:inputType="numberDecimal" />
                 </com.google.android.material.textfield.TextInputLayout>
             </LinearLayout><LinearLayout android:id="@+id/step_4" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:visibility="gone">
-                <ImageView android:layout_width="96dp" android:layout_height="96dp" android:layout_marginTop="8dp" android:background="@drawable/bg_art_card"
-                    android:importantForAccessibility="no" android:padding="16dp" android:src="@drawable/il_extrack_empty_budget" />
                 <TextView style="@style/Ex.Title" android:layout_width="match_parent" android:layout_marginTop="20dp" android:accessibilityHeading="true" android:text="@string/setup_4_title" android:textSize="28sp" />
                 <TextView style="@style/Ex" android:layout_width="match_parent" android:layout_marginTop="8dp" android:layout_marginBottom="12dp" android:lineSpacingExtra="3dp" android:text="@string/setup_4_body" android:textColor="@color/on_surface_variant" />
                 <GridLayout android:id="@+id/grid_areas" android:layout_width="match_parent" android:layout_height="wrap_content" android:columnCount="2" />
             </LinearLayout><LinearLayout android:id="@+id/step_5" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:visibility="gone">
-                <ImageView android:layout_width="96dp" android:layout_height="96dp" android:layout_marginTop="8dp" android:background="@drawable/bg_art_card"
-                    android:importantForAccessibility="no" android:padding="16dp" android:src="@drawable/il_extrack_savings_milestone" />
                 <TextView style="@style/Ex.Title" android:layout_width="match_parent" android:layout_marginTop="20dp" android:accessibilityHeading="true" android:text="@string/setup_5_title" android:textSize="28sp" />
                 <TextView style="@style/Ex" android:layout_width="match_parent" android:layout_marginTop="8dp" android:layout_marginBottom="12dp" android:lineSpacingExtra="3dp" android:text="@string/setup_5_body" android:textColor="@color/on_surface_variant" />
                 <com.google.android.material.textfield.TextInputLayout android:id="@+id/til_savings" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="12dp" android:hint="@string/setup_savings_hint" app:suffixText="@string/currency_code">

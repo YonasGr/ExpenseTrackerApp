@@ -2,9 +2,9 @@ package com.expensetracker.budget;
 
 import android.os.Bundle;
 import android.text.Editable;
+import android.text.TextWatcher;
 import android.view.LayoutInflater;
 import android.view.View;
-import android.widget.Toast;
 
 import androidx.annotation.Nullable;
 import androidx.lifecycle.ViewModelProvider;
@@ -22,11 +22,13 @@ import com.expensetracker.ui.SimpleTabListener;
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import com.google.android.material.tabs.TabLayout;
 import com.google.android.material.textfield.MaterialAutoCompleteTextView;
+import com.google.android.material.textfield.TextInputEditText;
 import com.google.android.material.textfield.TextInputLayout;
 
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 
 /** S9: create, edit, merge and delete categories (FR-4.2, FR-4.3, FR-4.9 to FR-4.11). */
@@ -59,12 +61,30 @@ public class CategoryActivity extends BaseActivity {
         });
 
         CategoryFamilyAdapter adapter = new CategoryFamilyAdapter(this::onCategoryClicked);
-        ((RecyclerView) findViewById(R.id.rv_categories)).setAdapter(adapter);
+        RecyclerView categories = findViewById(R.id.rv_categories);
+        View searchEmpty = findViewById(R.id.tv_category_search_empty);
+        TextInputEditText search = findViewById(R.id.et_category_search);
+        categories.setAdapter(adapter);
         viewModel.getCategories().observe(this, list -> {
             current = new ArrayList<>(list);
-            adapter.submitGroups(group(list));
+            showGroups(adapter, categories, searchEmpty, search.getText());
         });
         viewModel.getOutcome().observe(this, this::onOutcome);
+
+        search.addTextChangedListener(new TextWatcher() {
+            @Override
+            public void beforeTextChanged(CharSequence text, int start, int count, int after) {
+            }
+
+            @Override
+            public void onTextChanged(CharSequence text, int start, int before, int count) {
+            }
+
+            @Override
+            public void afterTextChanged(Editable text) {
+                showGroups(adapter, categories, searchEmpty, text);
+            }
+        });
 
         findViewById(R.id.fab_add).setOnClickListener(v -> CategoryEditor.show(this,
                 R.string.category_new_title, null,
@@ -74,7 +94,18 @@ public class CategoryActivity extends BaseActivity {
         }
     }
 
-    private List<CategoryFamilyAdapter.Group> group(List<CategoryUsage> categories) {
+    private void showGroups(CategoryFamilyAdapter adapter, RecyclerView list, View empty,
+            CharSequence query) {
+        String filter = query == null ? "" : query.toString().trim().toLowerCase(Locale.ROOT);
+        List<CategoryFamilyAdapter.Group> groups = group(current, filter);
+        adapter.setSearchActive(!filter.isEmpty());
+        adapter.submitGroups(groups);
+        boolean noResults = !filter.isEmpty() && groups.isEmpty();
+        list.setVisibility(noResults ? View.GONE : View.VISIBLE);
+        empty.setVisibility(noResults ? View.VISIBLE : View.GONE);
+    }
+
+    private List<CategoryFamilyAdapter.Group> group(List<CategoryUsage> categories, String filter) {
         String[][] families = EntryType.INCOME.equals(viewModel.getType())
                 ? CategoryFamilies.INCOME : CategoryFamilies.EXPENSE;
         Map<String, List<CategoryUsage>> members = new LinkedHashMap<>();
@@ -85,8 +116,11 @@ public class CategoryActivity extends BaseActivity {
         }
         for (CategoryUsage category : categories) {
             String family = CategoryFamilies.familyOf(viewModel.getType(), category.category.name);
-            members.computeIfAbsent(family, ignored -> new ArrayList<>()).add(category);
-            icons.putIfAbsent(family, category.category.iconKey);
+            if (filter.isEmpty() || family.toLowerCase(Locale.ROOT).contains(filter)
+                    || category.category.name.toLowerCase(Locale.ROOT).contains(filter)) {
+                members.computeIfAbsent(family, ignored -> new ArrayList<>()).add(category);
+                icons.putIfAbsent(family, category.category.iconKey);
+            }
         }
         List<CategoryFamilyAdapter.Group> result = new ArrayList<>();
         for (Map.Entry<String, List<CategoryUsage>> entry : members.entrySet()) {

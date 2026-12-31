@@ -4,108 +4,157 @@
     <androidx.core.widget.NestedScrollView android:id="@+id/scroll_content" android:layout_width="match_parent"
         android:layout_height="match_parent" android:clipToPadding="false"
         android:paddingBottom="@dimen/nav_clearance" android:scrollbars="none">
-        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical">
-            <LinearLayout android:id="@+id/header" android:layout_width="match_parent" android:layout_height="wrap_content"
-                android:background="@color/surface" android:orientation="vertical" android:paddingStart="24dp"
-                android:paddingTop="24dp" android:paddingEnd="24dp" android:paddingBottom="16dp">
-                <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center_vertical">
-                    <com.expensetracker.ui.MonthSelectorView android:id="@+id/month_selector" android:tag="light"
-                        android:layout_width="wrap_content" android:layout_height="wrap_content" />
-                    <Space android:layout_width="0dp" android:layout_height="1dp" android:layout_weight="1" />
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:orientation="vertical">
+            <LinearLayout android:id="@+id/header" android:layout_width="match_parent"
+                android:layout_height="wrap_content" android:background="@color/surface"
+                android:orientation="vertical" android:paddingStart="24dp" android:paddingTop="24dp"
+                android:paddingEnd="24dp" android:paddingBottom="16dp">
+                <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+                    android:gravity="center_vertical">
+                    <com.expensetracker.ui.MonthSelectorView android:id="@+id/month_selector"
+                        android:tag="light" android:layout_width="wrap_content"
+                        android:layout_height="wrap_content" />
+                    <Space android:layout_width="0dp" android:layout_height="1dp"
+                        android:layout_weight="1" />
                     <include layout="@layout/view_header_profile" />
                 </LinearLayout>
-
             </LinearLayout>
             <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
                 android:orientation="vertical" android:paddingStart="24dp" android:paddingEnd="24dp">
-                <LinearLayout android:id="@+id/empty_state" android:layout_width="match_parent" android:layout_height="wrap_content"
-                    android:gravity="center_horizontal" android:orientation="vertical" android:paddingTop="64dp" android:visibility="gone">
-                    <ImageView android:layout_width="80dp" android:layout_height="64dp" android:importantForAccessibility="no"
+                <LinearLayout android:id="@+id/empty_state" android:layout_width="match_parent"
+                    android:layout_height="wrap_content" android:gravity="center_horizontal"
+                    android:orientation="vertical" android:paddingTop="64dp"
+                    android:visibility="gone">
+                    <ImageView android:layout_width="80dp" android:layout_height="64dp"
+                        android:importantForAccessibility="no"
                         android:src="@drawable/il_extrack_no_reports" />
-                    <TextView style="@style/Ex.Section" android:layout_marginTop="16dp" android:gravity="center"
-                        android:text="@string/ex_reports_empty" />
+                    <TextView style="@style/Ex.Section" android:layout_marginTop="16dp"
+                        android:gravity="center" android:text="@string/ex_reports_empty" />
                     <com.google.android.material.button.MaterialButton android:id="@+id/btn_empty_add"
-                        android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="20dp"
-                        android:text="@string/dashboard_empty_cta" />
+                        android:layout_width="wrap_content" android:layout_height="wrap_content"
+                        android:layout_marginTop="20dp" android:text="@string/dashboard_empty_cta" />
                 </LinearLayout>
                 <LinearLayout android:id="@+id/group_content" android:layout_width="match_parent"
                     android:layout_height="wrap_content" android:orientation="vertical">
-                    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
-                        android:baselineAligned="false" android:background="@drawable/bg_row" android:paddingBottom="20dp">
-                        <LinearLayout android:id="@+id/tv_average_box" android:layout_width="0dp" android:layout_height="wrap_content"
-                        android:layout_weight="1" android:layout_marginEnd="12dp" android:minHeight="48dp" android:orientation="vertical">
-                        <TextView android:id="@+id/tv_average_label" style="@style/Ex.Caption" android:maxLines="2" android:minLines="2" />
-                        <TextView android:id="@+id/tv_average" style="@style/Ex.Title" android:maxLines="1"
-                            android:layout_width="match_parent" app:autoSizeTextType="uniform"
-                            app:autoSizeMinTextSize="14sp" app:autoSizeMaxTextSize="30sp" />
-                        <com.expensetracker.ui.DailyBarsView android:id="@+id/chart_average" android:tag="ink" android:layout_width="match_parent" android:layout_height="40dp" android:layout_marginTop="8dp" />
+                    <LinearLayout android:layout_width="match_parent"
+                        android:layout_height="wrap_content" android:background="@drawable/bg_report_finding"
+                        android:orientation="vertical" android:padding="20dp">
+                        <TextView android:id="@+id/tv_hero_label" style="@style/Ex.Caption"
+                            android:text="@string/reports_hero_label"
+                            android:textColor="@color/on_green_muted" />
+                        <TextView android:id="@+id/tv_headline" style="@style/Ex.Hero"
+                            android:layout_width="match_parent" android:layout_marginTop="2dp"
+                            android:accessibilityHeading="true" android:maxLines="1"
+                            android:textColor="@color/lime"
+                            app:autoSizeMaxTextSize="42sp" app:autoSizeMinTextSize="24sp"
+                            app:autoSizeTextType="uniform" />
+                        <TextView android:id="@+id/tv_comparison_basis" style="@style/Ex.Caption"
+                            android:layout_marginTop="2dp"
+                            android:textColor="@color/on_green_muted" />
                     </LinearLayout>
-                        <LinearLayout android:id="@+id/tv_quiet_box" android:layout_width="0dp" android:layout_height="wrap_content"
-                        android:layout_weight="1" android:layout_marginEnd="12dp" android:minHeight="48dp" android:orientation="vertical">
-                        <TextView android:id="@+id/tv_quiet_label" style="@style/Ex.Caption" android:maxLines="2" android:minLines="2" />
-                        <TextView android:id="@+id/tv_quiet" style="@style/Ex.Title" android:maxLines="1"
-                            android:layout_width="match_parent" app:autoSizeTextType="uniform"
-                            app:autoSizeMinTextSize="14sp" app:autoSizeMaxTextSize="30sp" />
-                        <com.expensetracker.ui.GridDotsView android:id="@+id/dots_quiet" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="8dp" />
+                    <TextView android:id="@+id/tv_report_currency" style="@style/Ex.Caption"
+                        android:layout_marginTop="14dp" android:text="@string/reports_currency" />
+                    <LinearLayout android:id="@+id/report_totals" android:layout_width="match_parent"
+                        android:layout_height="wrap_content" android:layout_marginTop="10dp"
+                        android:orientation="horizontal">
+                        <LinearLayout android:id="@+id/fact_income" android:layout_width="0dp"
+                            android:layout_height="wrap_content" android:orientation="vertical"
+                            android:paddingTop="4dp" android:paddingEnd="8dp">
+                            <TextView style="@style/Ex.Caption" android:text="@string/reports_income" />
+                            <TextView android:id="@+id/tv_income" style="@style/Ex.Section"
+                                android:layout_width="match_parent" android:maxLines="1"
+                                app:autoSizeMaxTextSize="17sp" app:autoSizeMinTextSize="10sp"
+                                app:autoSizeTextType="uniform" />
+                        </LinearLayout>
+                        <LinearLayout android:id="@+id/fact_expense" android:layout_width="0dp"
+                            android:layout_height="wrap_content" android:orientation="vertical"
+                            android:paddingStart="8dp" android:paddingTop="4dp"
+                            android:paddingEnd="8dp">
+                            <TextView style="@style/Ex.Caption" android:text="@string/reports_expenses" />
+                            <TextView android:id="@+id/tv_expense" style="@style/Ex.Section"
+                                android:layout_width="match_parent" android:maxLines="1"
+                                app:autoSizeMaxTextSize="17sp" app:autoSizeMinTextSize="10sp"
+                                app:autoSizeTextType="uniform" />
+                        </LinearLayout>
+                        <LinearLayout android:id="@+id/fact_net" android:layout_width="0dp"
+                            android:layout_height="wrap_content" android:orientation="vertical"
+                            android:paddingStart="8dp" android:paddingTop="4dp">
+                            <TextView style="@style/Ex.Caption" android:text="@string/ledger_net" />
+                            <TextView android:id="@+id/tv_balance" style="@style/Ex.Section"
+                                android:layout_width="match_parent" android:maxLines="1"
+                                app:autoSizeMaxTextSize="17sp" app:autoSizeMinTextSize="10sp"
+                                app:autoSizeTextType="uniform" />
+                        </LinearLayout>
                     </LinearLayout>
-                        <LinearLayout android:id="@+id/tv_change_box" android:layout_width="0dp" android:layout_height="wrap_content"
-                        android:layout_weight="1" android:layout_marginEnd="12dp" android:minHeight="48dp" android:orientation="vertical">
-                        <TextView android:id="@+id/tv_change_label" style="@style/Ex.Caption" android:maxLines="2" android:minLines="2" />
-                        <TextView android:id="@+id/tv_change" style="@style/Ex.Title" android:maxLines="1"
-                            android:layout_width="match_parent" app:autoSizeTextType="uniform"
-                            app:autoSizeMinTextSize="14sp" app:autoSizeMaxTextSize="30sp" />
-                        <com.expensetracker.ui.SegmentBarView android:id="@+id/bar_before" android:layout_width="match_parent" android:layout_height="8dp" android:layout_marginTop="16dp" />
-                        <com.expensetracker.ui.SegmentBarView android:id="@+id/bar_now" android:layout_width="match_parent" android:layout_height="8dp" android:layout_marginTop="6dp" />
+                    <LinearLayout android:id="@+id/trend_facts" android:layout_width="match_parent"
+                        android:layout_height="wrap_content" android:layout_marginTop="22dp"
+                        android:orientation="horizontal">
+                        <LinearLayout android:id="@+id/tv_average_box" android:layout_width="0dp"
+                            android:layout_height="wrap_content" android:orientation="vertical"
+                            android:paddingEnd="12dp">
+                            <TextView android:id="@+id/tv_average_label" style="@style/Ex.Caption" />
+                            <TextView android:id="@+id/tv_average" style="@style/Ex.Section"
+                                android:layout_width="match_parent" android:maxLines="1"
+                                app:autoSizeMaxTextSize="20sp" app:autoSizeMinTextSize="12sp"
+                                app:autoSizeTextType="uniform" />
+                            <com.expensetracker.ui.DailyBarsView android:id="@+id/chart_average"
+                                android:tag="ink" android:layout_width="match_parent"
+                                android:layout_height="28dp" android:layout_marginTop="5dp" />
+                        </LinearLayout>
+                        <LinearLayout android:id="@+id/tv_quiet_box" android:layout_width="0dp"
+                            android:layout_height="wrap_content" android:clickable="true"
+                            android:focusable="true" android:minHeight="48dp"
+                            android:orientation="vertical" android:paddingStart="12dp">
+                            <TextView android:id="@+id/tv_quiet_label" style="@style/Ex.Caption" />
+                            <TextView android:id="@+id/tv_quiet" style="@style/Ex.Section"
+                                android:layout_width="match_parent" android:maxLines="1"
+                                app:autoSizeMaxTextSize="20sp" app:autoSizeMinTextSize="12sp"
+                                app:autoSizeTextType="uniform" />
+                            <com.expensetracker.ui.QuietDaysView android:id="@+id/chart_quiet_days"
+                                android:layout_width="match_parent" android:layout_height="32dp"
+                                android:importantForAccessibility="no" android:layout_marginTop="3dp" />
+                        </LinearLayout>
                     </LinearLayout>
+                    <TextView style="@style/Ex.Section" android:layout_marginTop="24dp"
+                        android:accessibilityHeading="true" android:text="@string/reports_mix_title" />
+                    <TextView android:id="@+id/tv_waffle_scale" style="@style/Ex.Caption"
+                        android:layout_marginTop="2dp" />
+                    <LinearLayout android:id="@+id/category_mix" android:layout_width="match_parent"
+                        android:layout_height="wrap_content" android:layout_marginTop="8dp"
+                        android:gravity="center_vertical" android:orientation="horizontal">
+                        <com.expensetracker.ui.WaffleView android:id="@+id/chart_waffle"
+                            android:layout_width="0dp" android:layout_height="wrap_content"
+                            android:layout_weight="0.95" />
+                        <LinearLayout android:id="@+id/list_categories" android:layout_width="0dp"
+                            android:layout_height="wrap_content" android:layout_weight="1.05"
+                            android:orientation="vertical" android:paddingStart="8dp" />
                     </LinearLayout>
-                    <TextView android:id="@+id/tv_waffle_title" style="@style/Ex.Section" android:layout_marginTop="24dp"
-                        android:accessibilityHeading="true" />
-                    <TextView android:id="@+id/tv_waffle_scale" style="@style/Ex.Caption" android:layout_marginTop="6dp" />
-                    <LinearLayout android:id="@+id/row_waffle" android:layout_width="match_parent" android:layout_height="wrap_content"
-                        android:layout_marginTop="12dp" android:baselineAligned="false" android:gravity="center_vertical">
-                        <com.expensetracker.ui.WaffleView android:id="@+id/waffle" android:layout_width="0dp"
-                            android:layout_height="wrap_content" android:layout_weight="3" />
-                        <LinearLayout android:id="@+id/list_legend" android:layout_width="0dp" android:layout_height="wrap_content"
-                            android:layout_marginStart="16dp" android:layout_weight="2" android:orientation="vertical" />
-                    </LinearLayout>
-                    <LinearLayout android:id="@+id/group_shift" android:layout_width="match_parent"
-                        android:layout_height="wrap_content" android:orientation="vertical">
-                        <TextView style="@style/Ex.Section" android:layout_marginTop="28dp" android:accessibilityHeading="true"
-                            android:text="@string/ex_what_changed" />
-                        <TextView android:id="@+id/tv_headline" style="@style/Ex.Caption" android:layout_marginTop="8dp" />
-                        <TextView android:id="@+id/tv_shift_before" style="@style/Ex.Caption" android:layout_marginTop="12dp" />
-                        <com.expensetracker.ui.ShiftView android:id="@+id/chart_shift" android:layout_width="match_parent"
-                            android:layout_height="150dp" android:layout_marginTop="6dp" />
-                        <TextView android:id="@+id/tv_legend" style="@style/Ex.Caption" android:layout_marginTop="6dp" />
-                    </LinearLayout>
-                    <TextView style="@style/Ex.Section" android:layout_marginTop="28dp" android:accessibilityHeading="true"
-                        android:text="@string/ex_where_it_went" />
-                    <LinearLayout android:id="@+id/list_categories" android:layout_width="match_parent"
-                        android:layout_height="wrap_content" android:orientation="vertical" />
-                    <TextView android:id="@+id/tv_category_empty" style="@style/Ex.Caption" android:layout_marginTop="12dp"
-                        android:text="@string/ex_no_expenses" android:visibility="gone" />
-                    <Space android:layout_width="match_parent" android:layout_height="20dp" />
-                    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:minHeight="48dp"
-                        android:gravity="center_vertical" android:background="@drawable/bg_row">
-                        <TextView style="@style/Ex" android:layout_width="0dp" android:layout_weight="1" android:text="@string/ledger_received" />
-                        <TextView android:id="@+id/tv_income" style="@style/Ex.Section" />
-                    </LinearLayout>
-                    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:minHeight="48dp"
-                        android:gravity="center_vertical" android:background="@drawable/bg_row">
-                        <TextView style="@style/Ex" android:layout_width="0dp" android:layout_weight="1" android:text="@string/tab_expense" />
-                        <TextView android:id="@+id/tv_expense" style="@style/Ex.Section" />
-                    </LinearLayout>
-                    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:minHeight="48dp"
-                        android:gravity="center_vertical" android:background="@drawable/bg_row">
-                        <TextView style="@style/Ex" android:layout_width="0dp" android:layout_weight="1" android:text="@string/ledger_net" />
-                        <TextView android:id="@+id/tv_balance" style="@style/Ex.Section" />
-                    </LinearLayout>
+                    <TextView android:id="@+id/tv_category_empty" style="@style/Ex.Caption"
+                        android:layout_marginTop="8dp" android:text="@string/ex_no_expenses"
+                        android:visibility="gone" />
+                    <TextView style="@style/Ex.Section" android:layout_marginTop="22dp"
+                        android:accessibilityHeading="true"
+                        android:text="@string/reports_category_shift" />
+                    <TextView android:id="@+id/tv_shift_before_month" style="@style/Ex.Caption"
+                        android:layout_marginTop="8dp" />
+                    <com.expensetracker.ui.ShiftView android:id="@+id/chart_shift"
+                        android:layout_width="match_parent" android:layout_height="108dp"
+                        android:layout_marginTop="4dp" />
+                    <TextView android:id="@+id/tv_shift_current_month" style="@style/Ex.Caption"
+                        android:layout_marginTop="4dp" />
+                    <TextView android:id="@+id/tv_trend_period" style="@style/Ex.Caption"
+                        android:visibility="gone" />
+                    <TextView android:id="@+id/tv_trend_values" style="@style/Ex.Caption"
+                        android:visibility="gone" />
+                    <Space android:layout_width="match_parent" android:layout_height="18dp" />
                     <com.google.android.material.button.MaterialButton android:id="@+id/btn_share"
-                        android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="24dp"
+                        android:layout_width="match_parent" android:layout_height="wrap_content"
                         android:text="@string/ex_share_title" />
                     <com.google.android.material.button.MaterialButton android:id="@+id/btn_export"
-                    style="@style/Widget.ExpenseTracker.Button.Text" android:layout_width="wrap_content"
-                    android:layout_height="wrap_content" android:text="@string/export_title" />
+                        style="@style/Widget.ExpenseTracker.Button.Text"
+                        android:layout_width="wrap_content" android:layout_height="wrap_content"
+                        android:text="@string/export_title" />
                 </LinearLayout>
             </LinearLayout>
         </LinearLayout>

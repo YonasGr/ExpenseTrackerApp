@@ -4,9 +4,7 @@
     <string name="nav_activity">Activity</string>
     <string name="ex_left">%1$s left</string>
     <string name="ex_over">%1$s over</string>
-    <string name="ex_spent_budget">spent. %1$s of your %2$s budget</string>
-    <string name="ex_spent_no_budget">spent. Set a budget ›</string>
-    <string name="ex_in_net">Received %1$s  ·  Net %2$s ETB</string>
+    <string name="ex_in_net">Income recorded %1$s ETB · Net recorded %2$s ETB</string>
     <string name="ex_days_chart">Daily spending for %1$s, %2$s ETB in total</string>
     <string name="ex_first_day">1 %1$s</string>
     <plurals name="ex_review">
@@ -15,8 +13,8 @@
     </plurals>
     <string name="ex_day_spent">%1$s spent</string>
     <string name="ex_back">Back</string>
-    <string name="ex_dots_caption">Every dot is a payment. Bigger dot, bigger spend.</string>
-    <string name="ex_dots_description">Payments over 14 days, %1$s ETB spent. Tap a day to jump to it.</string>
+    <string name="ex_dots_caption">Each dot is an expense; size shows spend.</string>
+    <string name="ex_dots_description">Recorded expenses over 14 days, %1$s ETB total. Dot size shows amount; hollow rings mean no spending recorded. Tap a day to jump to its entries.</string>
     <string name="ex_quiet_question">Nothing is recorded for this day. Did you spend nothing?</string>
     <string name="ex_quiet_yes">I spent nothing</string>
     <string name="ex_etb_left">ETB left of %1$s</string>
@@ -29,12 +27,16 @@
     <string name="ex_pace_chart">%1$s of %2$s ETB spent. %3$s</string>
     <string name="ex_even_pace">┄ even pace</string>
     <string name="ex_tick_hint">Tall tick: where an even pace is today</string>
-    <string name="ex_left_of">%1$s left of %2$s</string>
-    <string name="ex_over_of">%1$s over %2$s</string>
+    <string name="ex_left_of">%1$s spent · %2$s left of %3$s</string>
+    <string name="ex_over_of">%1$s spent · %2$s over %3$s</string>
     <string name="ex_spent_set_limit">%1$s spent · set limit</string>
+    <string name="budget_limit_scope_left">ETB left of %1$s across categories with limits</string>
+    <string name="budget_limit_scope_over">ETB over combined limits of %1$s across categories with limits</string>
+    <string name="budget_choose_category">Choose a category</string>
+    <string name="budget_unlimited_empty">No spending is recorded in categories without limits this month.</string>
     <string name="ex_add_category">Add category</string>
     <string name="ex_manage_categories">Manage categories</string>
-    <string name="ex_reports_empty">Nothing to chart this month yet</string>
+    <string name="ex_reports_empty">Nothing to report for this period yet</string>
     <string name="ex_average">A day, on average</string>
     <string name="ex_quiet_days">No-spend days</string>
     <string name="ex_vs">vs %1$s</string>
@@ -45,8 +47,8 @@
     <string name="ex_waffle_share">1 square = %1$s ETB</string>
     <string name="ex_waffle_over">1 square = %1$s ETB · over budget by %2$s ETB</string>
     <string name="ex_what_changed">What changed</string>
-    <string name="ex_where_it_went">Where it went</string>
-    <string name="ex_no_expenses">No expenses this month</string>
+    <string name="ex_where_it_went">Expenses by category</string>
+    <string name="ex_no_expenses">No recorded expenses in this period</string>
     <string name="ex_share_title">Share my month</string>
     <string name="ex_quiet_pick">Which days did you spend nothing?</string>
     <string name="ex_quiet_none">Every past day is already logged or confirmed.</string>
@@ -61,6 +63,47 @@
     <string name="ex_quiet_grid">%1$d no-spend days this month</string>
     <string name="ex_stat_quiet">no-spend days this month</string>
     <string name="ex_stat_entries">entries</string>
+    <string name="reports_currency">All amounts in ETB</string>
+    <string name="reports_income">Income</string>
+    <string name="reports_expenses">Expenses</string>
+    <string name="reports_daily_trend">Daily recorded expenses</string>
+    <string name="reports_trend_period">ETB · %1$s</string>
+    <string name="reports_trend_values">Daily amounts in ETB: %1$s</string>
+    <string name="reports_trend_accessibility">Daily recorded expenses in ETB for %1$s. %2$s</string>
+    <string name="reports_day_value">Day %1$d: %2$s</string>
+    <string name="reports_average">Average per day</string>
+    <string name="reports_average_so_far">Average per day so far</string>
+    <string name="reports_quiet_days">Confirmed no-spend days</string>
+    <string name="reports_quiet_days_description">%1$d confirmed no-spend days. Tap to review days with no recorded expense.</string>
+    <string name="reports_category_share">%1$d%% of expenses</string>
+    <string name="reports_hero_label">Expense change</string>
+    <string name="reports_delta_higher">↑ ETB %1$s</string>
+    <string name="reports_delta_lower">↓ ETB %1$s</string>
+    <string name="reports_delta_same">= ETB %1$s</string>
+    <string name="reports_delta_unavailable">—</string>
+    <string name="reports_delta_none">No spend</string>
+    <string name="reports_basis">vs %1$s</string>
+    <string name="reports_basis_no_baseline">No expenses in %1$s</string>
+    <string name="reports_basis_same">same as %1$s</string>
+    <string name="reports_basis_future">future period</string>
+    <string name="reports_mix_title">Spending mix · 100 squares</string>
+    <string name="reports_waffle_scale">1 square = ETB %1$s</string>
+    <string name="reports_category_shift">Where the mix moved</string>
+    <string name="reports_category_legend">%1$d%% · %2$s ETB</string>
+    <string name="reports_category_accessibility">%1$s, %2$d percent of expenses, ETB %3$s. Open category entries.</string>
+    <string name="reports_category_mix_item">%1$s: %2$d percent, ETB %3$s.</string>
+    <string name="reports_waffle_accessibility">Spending mix for %1$s. Each of 100 squares represents about ETB %2$s. %3$s</string>
+    <string name="reports_shift_accessibility">Category shares, %1$s compared with %2$s. %3$s</string>
+    <string name="reports_shift_item">%1$s: %2$d percent in %3$s and %4$d percent in %5$s.</string>
+    <string name="reports_quiet_calendar">%1$d confirmed no-spend days shown on a calendar for %2$s.</string>
+    <string name="reports_month_through_day">%1$s through day %2$d</string>
+    <string name="reports_finding_loading">Preparing report comparison</string>
+    <string name="reports_finding_higher">Recorded expenses for %1$s are ETB %2$s higher than for %3$s.</string>
+    <string name="reports_finding_lower">Recorded expenses for %1$s are ETB %2$s lower than for %3$s.</string>
+    <string name="reports_finding_same">Recorded expenses for %1$s match %3$s at ETB %2$s.</string>
+    <string name="reports_finding_no_baseline">Recorded expenses for %1$s total ETB %2$s. There were no recorded expenses for %3$s to compare against.</string>
+    <string name="reports_finding_no_expenses">No recorded expenses in %1$s, so there is no prior-period comparison.</string>
+    <string name="reports_finding_future">Recorded expenses for %1$s total ETB %2$s. A prior-month comparison is not available for a future period.</string>
     <string name="ex_stat_months">months</string>
     <string name="ex_since">Tracking since %1$s</string>
     <string name="ex_share_kicker">My %1$s on ExTrack</string>
@@ -75,4 +118,15 @@
     <string name="ex_share_logged">days with spending logged</string>
     <string name="ex_share_hidden">Amounts are hidden on shared cards</string>
     <string name="ex_note_optional">Note (optional)</string>
+    <string name="form_more_details">More details</string>
+    <string name="form_hide_details">Hide details</string>
+    <string name="category_search_hint">Search categories</string>
+    <string name="category_search_empty">No categories match</string>
+    <string name="category_search_family">Matching categories in %1$s</string>
+    <string name="category_choose">Choose a category</string>
+    <string name="category_pick_description">Category: %1$s. Choose a category.</string>
+    <string name="transaction_source_imported">Imported transaction</string>
+    <string name="transaction_source_sms">Imported from %1$s</string>
+    <string name="transaction_source_telebirr">Telebirr</string>
+    <string name="transaction_source_cbe">CBE</string>
 </resources>
