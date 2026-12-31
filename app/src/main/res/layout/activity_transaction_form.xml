@@ -35,8 +35,8 @@
                     android:maxLength="12" android:minWidth="48dp" android:textSize="56sp" />
             </com.google.android.material.textfield.TextInputLayout>
             <com.google.android.material.button.MaterialButton android:id="@+id/btn_date" style="@style/Widget.ExpenseTracker.Button.Text"
-                android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_gravity="center_horizontal"
-                app:icon="@drawable/ic_extrack_calendar" app:iconTint="@null" />
+                android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_gravity="start"
+                android:layout_marginTop="4dp" app:icon="@drawable/ic_extrack_calendar" app:iconTint="@null" />
             <HorizontalScrollView android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_gravity="center_horizontal"
                 android:layout_marginBottom="12dp" android:scrollbars="none">
                 <LinearLayout android:id="@+id/quick_amounts" android:layout_width="wrap_content" android:layout_height="wrap_content">
@@ -54,33 +54,71 @@
                     android:checkable="false" android:tag="1000" android:text="+1,000" />
                 </LinearLayout>
             </HorizontalScrollView>
-            <LinearLayout android:id="@+id/group_after" android:layout_width="match_parent" android:layout_height="wrap_content"
+            <TextView android:id="@+id/tv_category_label" style="@style/Ex.Caption" android:layout_marginTop="12dp"
+                android:text="@string/label_category" />
+            <LinearLayout android:id="@+id/btn_category" android:layout_width="match_parent"
+                android:layout_height="56dp" android:layout_marginTop="4dp"
+                android:background="@drawable/bg_spinner" android:clickable="true"
+                android:focusable="true" android:gravity="center_vertical"
+                android:orientation="horizontal" android:paddingStart="14dp"
+                android:paddingEnd="44dp">
+                <ImageView android:id="@+id/iv_category" android:layout_width="24dp"
+                    android:layout_height="24dp" android:importantForAccessibility="no"
+                    app:tint="@color/on_surface" />
+                <TextView android:id="@+id/tv_category" style="@style/Ex.Strong"
+                    android:layout_width="0dp" android:layout_height="wrap_content"
+                    android:layout_marginStart="12dp" android:layout_weight="1"
+                    android:ellipsize="end" android:importantForAccessibility="no"
+                    android:maxLines="1" />
+            </LinearLayout>
+            <Spinner android:id="@+id/sp_category" android:layout_width="match_parent" android:layout_height="wrap_content" android:visibility="gone" />
+            <LinearLayout android:id="@+id/group_after" android:layout_width="match_parent"
+                android:layout_height="wrap_content" android:layout_marginTop="12dp"
                 android:orientation="vertical" android:visibility="gone">
                 <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content">
-                    <TextView android:id="@+id/tv_after_label" style="@style/Ex.Strong" android:layout_width="0dp" android:layout_weight="1" />
-                    <TextView android:id="@+id/tv_after_left" style="@style/Ex.Strong" />
+                    <TextView android:id="@+id/tv_after_label" style="@style/Ex.Strong"
+                        android:layout_width="0dp" android:layout_height="wrap_content"
+                        android:layout_weight="1" />
+                    <TextView android:id="@+id/tv_after_left" style="@style/Ex.Strong"
+                        android:layout_width="wrap_content" android:layout_height="wrap_content" />
                 </LinearLayout>
-                <com.expensetracker.ui.SegmentBarView android:id="@+id/bar_after" android:layout_width="match_parent"
-                    android:layout_height="10dp" android:layout_marginTop="8dp" />
+                <com.expensetracker.ui.SegmentBarView android:id="@+id/bar_after"
+                    android:layout_width="match_parent" android:layout_height="10dp"
+                    android:layout_marginTop="8dp" />
             </LinearLayout>
-            <TextView android:id="@+id/tv_category_label" style="@style/Ex.Caption" android:layout_marginTop="16dp"
-                android:text="@string/label_category" />
-            <GridLayout android:id="@+id/chips_category" android:layout_width="match_parent" android:layout_height="wrap_content"
-                android:layout_marginTop="4dp" android:columnCount="4" />
-            <Spinner android:id="@+id/sp_category" android:layout_width="match_parent" android:layout_height="wrap_content" android:visibility="gone" />
-            <com.google.android.material.textfield.TextInputLayout android:id="@+id/til_note" android:layout_width="match_parent"
-                android:layout_height="wrap_content" android:layout_marginTop="12dp" android:hint="@string/ex_note_optional">
-                <com.google.android.material.textfield.TextInputEditText android:id="@+id/et_note" android:layout_width="match_parent"
-                    android:layout_height="wrap_content" android:imeOptions="actionDone" android:inputType="textCapSentences" android:maxLength="200" />
-            </com.google.android.material.textfield.TextInputLayout>
-            <com.google.android.material.switchmaterial.SwitchMaterial android:id="@+id/cb_repeat" android:layout_width="match_parent"
-                android:layout_height="wrap_content" android:minHeight="48dp" android:visibility="gone" android:text="@string/repeat_entry_toggle"
-                android:textColor="@color/on_surface" android:textSize="15sp" />
-            <LinearLayout android:id="@+id/group_repeat" android:layout_width="match_parent" android:layout_height="wrap_content"
-                android:orientation="vertical" android:visibility="gone">
-                <TextView style="@style/Ex.Caption" android:labelFor="@id/sp_repeat" android:text="@string/label_repeat_frequency" />
-                <Spinner android:id="@+id/sp_repeat" android:layout_width="match_parent" android:layout_height="52dp" />
-                <TextView android:id="@+id/tv_repeat_hint" style="@style/Ex.Caption" android:layout_marginTop="8dp" android:visibility="gone" />
+            <TextView android:id="@+id/tv_source" style="@style/Ex.Caption"
+                android:layout_marginTop="8dp" android:visibility="gone" />
+            <com.google.android.material.button.MaterialButton android:id="@+id/btn_more_details"
+                style="@style/Widget.ExpenseTracker.Button.Text" android:layout_width="wrap_content"
+                android:layout_height="wrap_content" android:layout_marginTop="8dp"
+                android:minHeight="48dp" android:text="@string/form_more_details"
+                app:icon="@drawable/ic_expand_more" app:iconGravity="textEnd"
+                app:iconTint="@color/on_surface_variant" />
+            <LinearLayout android:id="@+id/group_details" android:layout_width="match_parent"
+                android:layout_height="wrap_content" android:orientation="vertical"
+                android:visibility="gone">
+                <com.google.android.material.textfield.TextInputLayout android:id="@+id/til_note"
+                    android:layout_width="match_parent" android:layout_height="wrap_content"
+                    android:layout_marginTop="4dp" android:hint="@string/ex_note_optional">
+                    <com.google.android.material.textfield.TextInputEditText android:id="@+id/et_note"
+                        android:layout_width="match_parent" android:layout_height="wrap_content"
+                        android:imeOptions="actionDone" android:inputType="textCapSentences"
+                        android:maxLength="200" />
+                </com.google.android.material.textfield.TextInputLayout>
+                <com.google.android.material.switchmaterial.SwitchMaterial android:id="@+id/cb_repeat"
+                    android:layout_width="match_parent" android:layout_height="wrap_content"
+                    android:minHeight="48dp" android:text="@string/repeat_entry_toggle"
+                    android:textColor="@color/on_surface" android:textSize="15sp" />
+                <LinearLayout android:id="@+id/group_repeat" android:layout_width="match_parent"
+                    android:layout_height="wrap_content" android:orientation="vertical"
+                    android:visibility="gone">
+                    <TextView style="@style/Ex.Caption" android:labelFor="@id/sp_repeat"
+                        android:text="@string/label_repeat_frequency" />
+                    <Spinner android:id="@+id/sp_repeat" android:layout_width="match_parent"
+                        android:layout_height="52dp" />
+                    <TextView android:id="@+id/tv_repeat_hint" style="@style/Ex.Caption"
+                        android:layout_marginTop="8dp" android:visibility="gone" />
+                </LinearLayout>
             </LinearLayout>
         </LinearLayout>
     </ScrollView>

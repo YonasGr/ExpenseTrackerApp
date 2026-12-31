@@ -100,7 +100,9 @@
     <string name="dashboard_budget_summary">%1$s of %2$s spent</string>
 
     <!-- Transactions -->
-    <string name="transactions_empty">No transactions match this filter.</string>
+    <string name="transactions_empty">No transactions recorded for this month.</string>
+    <string name="transactions_filter_empty">No transactions match these filters.</string>
+    <string name="transactions_category_empty">No transactions recorded in this category.</string>
     <string name="filter_all_categories">All categories</string>
     <string name="filter_category_all_button">Category · All</string>
     <string name="filter_category_button">%1$s</string>
@@ -110,6 +112,7 @@
     <string name="action_duplicate">Duplicate</string>
     <string name="transactions_search_hint">Note, category or amount</string>
     <string name="transactions_search_empty">Nothing matches your search in any month.</string>
+    <string name="transactions_search_scope">Searches every month.</string>
     <string name="action_clear_search">Clear search</string>
     <string name="action_clear_filters">Clear filters</string>
     <!-- Same order as TransactionSort -->
@@ -156,7 +159,7 @@
     <string name="budget_warning_message">%1$s would reach %2$s, which is %4$s above its %3$s monthly limit. You can still save it.</string>
 
     <!-- Budget and categories -->
-    <string name="budget_overall_none">No category limits are set. Recorded spending by category is still listed below.</string>
+    <string name="budget_overall_none">No category limits are set. You can still review any recorded spending below.</string>
     <string name="budget_show_more_default">Show more</string>
     <string name="budget_show_more">Show %1$d more</string>
     <string name="budget_show_less">Show less</string>
@@ -204,6 +207,9 @@
 
     <!-- Repeating entries -->
     <string name="recurring_title">Repeating</string>
+    <string name="plans_title">Plans</string>
+    <string name="plans_scope">Scheduled entries and savings goals are plans, not recorded income or expenses.</string>
+    <string name="plans_scheduled_title">Scheduled entries</string>
     <string name="recurring_empty">Add a salary, rent or subscription once and it will be entered for you each time it is due.</string>
     <string name="cd_add_recurring">Add repeating entry</string>
     <string name="frequency_daily">Every day</string>
@@ -223,7 +229,7 @@
 
     <!-- Savings goals -->
     <string name="goals_title">Savings goals</string>
-    <string name="goals_empty">Set a target and keep track of what you have put aside. Goals never change your balance.</string>
+    <string name="goals_empty">Set a target and track your progress. Savings-goal activity is separate from recorded income and expenses.</string>
     <string name="goals_empty_title">Choose a savings goal</string>
     <string name="recurring_empty_title">Set up an entry that repeats</string>
     <string name="empty_add_recurring">Add repeating entry</string>

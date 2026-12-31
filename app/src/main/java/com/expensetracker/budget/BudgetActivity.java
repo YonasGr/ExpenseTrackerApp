@@ -2,31 +2,29 @@ package com.expensetracker.budget;
 
 import android.content.Intent;
 import android.os.Bundle;
+import android.view.View;
+import android.widget.ImageView;
+import android.widget.LinearLayout;
+import android.widget.TextView;
 
 import androidx.annotation.Nullable;
 import androidx.lifecycle.ViewModelProvider;
 
+import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import com.expensetracker.R;
 import com.expensetracker.data.model.BudgetWithSpent;
 import com.expensetracker.reports.SummaryViewModel;
 import com.expensetracker.ui.AmountMessages;
 import com.expensetracker.ui.AmountParser;
 import com.expensetracker.ui.BaseActivity;
+import com.expensetracker.ui.Event;
 import com.expensetracker.ui.InputDialog;
 import com.expensetracker.ui.MoneyFormatter;
 import com.expensetracker.ui.MonthPeriod;
 import com.expensetracker.ui.MonthSelectorView;
-import com.expensetracker.ui.Rows;
-
-
-/** S7: monthly limits grouped by how much attention they need (FR-4.4 to FR-4.7). */
-import android.view.View;
-import android.widget.ImageView;
-import android.widget.LinearLayout;
-import android.widget.TextView;
-
-import com.expensetracker.data.model.TransactionWithCategory;
+import com.expensetracker.ui.Notice;
 import com.expensetracker.data.model.EntryType;
+import com.expensetracker.data.model.TransactionWithCategory;
 import com.expensetracker.reports.DayTotal;
 import com.expensetracker.ui.CategoryColors;
 import com.expensetracker.ui.CategoryIcons;
@@ -41,10 +39,15 @@ import java.util.List;
 /** What is left this month, where it is heading, and each category against an even pace. */
 public class BudgetActivity extends BaseActivity {
 
+    private static final int INITIAL_LIMITED_ROWS = 5;
+    private static final int INITIAL_UNLIMITED_ROWS = 4;
+
     private SummaryViewModel viewModel;
     private List<BudgetWithSpent> budgets = new ArrayList<>();
     private List<DayTotal> trend = new ArrayList<>();
     private List<TransactionWithCategory> entries = new ArrayList<>();
+    private boolean showAllLimited;
+    private boolean showAllUnlimited;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -73,11 +76,33 @@ public class BudgetActivity extends BaseActivity {
             entries = list;
             show();
         });
+        viewModel.getLimitsCopied().observe(this, event -> {
+            Integer count = event.getContentIfNotHandled();
+            if (count == null) {
+                return;
+            }
+            if (count == 0) {
+                Notice.post(this, R.string.ledger_copy_limits_none);
+            } else {
+                Notice.post(this, getResources().getQuantityString(
+                        R.plurals.budget_copied, count, count));
+            }
+        });
         findViewById(R.id.btn_manage_categories).setOnClickListener(
                 v -> startActivity(new Intent(this, CategoryActivity.class)));
         findViewById(R.id.btn_add_category).setOnClickListener(
                 v -> startActivity(new Intent(this, CategoryActivity.class)
                         .putExtra(CategoryActivity.EXTRA_ADD, true)));
+        findViewById(R.id.btn_set_limit).setOnClickListener(v -> chooseInitialLimit());
+        findViewById(R.id.btn_copy_limits).setOnClickListener(v -> viewModel.copyPreviousLimits());
+        findViewById(R.id.btn_show_more_limited).setOnClickListener(v -> {
+            showAllLimited = !showAllLimited;
+            show();
+        });
+        findViewById(R.id.btn_show_more_unlimited).setOnClickListener(v -> {
+            showAllUnlimited = !showAllUnlimited;
+            show();
+        });
     }
 
     private void show() {
@@ -88,7 +113,7 @@ public class BudgetActivity extends BaseActivity {
                 : month.startMillis() < current.startMillis() ? days : 0;
         BudgetMath.Overall overall = BudgetMath.overall(budgets);
         showHeader(month, overall, today, days);
-        showRows(month.equals(current) ? today : 0, days);
+        showRows(month.equals(current) ? today : 0, today, days, overall.hasBudget());
     }
 
     private void showHeader(MonthPeriod month, BudgetMath.Overall overall, int today, int days) {
@@ -126,7 +151,7 @@ public class BudgetActivity extends BaseActivity {
         TextView hero = findViewById(R.id.tv_overall_summary);
         hero.setTextSize(MoneyFormatter.heroSize(hero.getText().toString()));
         set(R.id.tv_summary_caption, getString(left >= 0
-                ? R.string.ex_etb_left : R.string.ex_etb_over,
+                ? R.string.budget_limit_scope_left : R.string.budget_limit_scope_over,
                 MoneyFormatter.plain(overall.limit)));
         if (today >= days) {
             status.setText(left >= 0 ? R.string.ex_month_under : R.string.ex_month_over);
@@ -164,50 +189,129 @@ public class BudgetActivity extends BaseActivity {
         return c.get(Calendar.DAY_OF_MONTH);
     }
 
-    private void showRows(int today, int days) {
-        LinearLayout list = findViewById(R.id.list_budget);
-        list.removeAllViews();
-        List<BudgetWithSpent> sorted = new ArrayList<>(budgets);
-        // Limited categories first, the fullest at the top.
-        Collections.sort(sorted, (a, b) -> Double.compare(fullness(b), fullness(a)));
-        boolean headed = false;
-        for (BudgetWithSpent budget : sorted) {
-            boolean limited = budget.limitAmount > 0;
-            if (!limited && !headed) {
-                headed = true;
-                com.expensetracker.ui.Rows.section(list, getString(R.string.ledger_group_none));
+    private void showRows(int today, int paceDay, int days, boolean hasBudget) {
+        List<BudgetWithSpent> limited = new ArrayList<>();
+        List<BudgetWithSpent> unlimited = new ArrayList<>();
+        for (BudgetWithSpent budget : budgets) {
+            if (budget.limitAmount > 0) {
+                limited.add(budget);
+            } else if (budget.spent > 0) {
+                unlimited.add(budget);
             }
+        }
+        Collections.sort(limited, (a, b) -> {
+            int attention = Integer.compare(attention(a, paceDay, days),
+                    attention(b, paceDay, days));
+            if (attention != 0) {
+                return attention;
+            }
+            int usage = Double.compare(fullness(b), fullness(a));
+            return usage != 0 ? usage : a.categoryName.compareToIgnoreCase(b.categoryName);
+        });
+        Collections.sort(unlimited, (a, b) -> {
+            int spent = Double.compare(b.spent, a.spent);
+            return spent != 0 ? spent : a.categoryName.compareToIgnoreCase(b.categoryName);
+        });
+
+        TextView limitedHeading = findViewById(R.id.tv_limited_heading);
+        LinearLayout limitedList = findViewById(R.id.list_budget);
+        TextView moreLimited = findViewById(R.id.btn_show_more_limited);
+        limitedHeading.setVisibility(limited.isEmpty() ? View.GONE : View.VISIBLE);
+        limitedList.removeAllViews();
+        addBudgetRows(limitedList, limited, INITIAL_LIMITED_ROWS, showAllLimited, true,
+                today, days);
+        updateShowMore(moreLimited, limited.size(), INITIAL_LIMITED_ROWS, showAllLimited);
+
+        TextView unlimitedHeading = findViewById(R.id.tv_unlimited_heading);
+        LinearLayout unlimitedList = findViewById(R.id.list_unlimited);
+        TextView moreUnlimited = findViewById(R.id.btn_show_more_unlimited);
+        boolean hasUnlimited = !unlimited.isEmpty();
+        unlimitedHeading.setVisibility(hasUnlimited ? View.VISIBLE : View.GONE);
+        unlimitedList.removeAllViews();
+        addBudgetRows(unlimitedList, unlimited, INITIAL_UNLIMITED_ROWS, showAllUnlimited, false,
+                0, days);
+        updateShowMore(moreUnlimited, unlimited.size(), INITIAL_UNLIMITED_ROWS,
+                showAllUnlimited);
+
+        findViewById(R.id.tv_unlimited_empty).setVisibility(
+                !hasBudget && !hasUnlimited ? View.VISIBLE : View.GONE);
+        findViewById(R.id.btn_set_limit).setVisibility(hasBudget ? View.GONE : View.VISIBLE);
+        findViewById(R.id.tv_tick_hint).setVisibility(
+                today > 0 && hasBudget ? View.VISIBLE : View.GONE);
+    }
+
+    private void addBudgetRows(LinearLayout list, List<BudgetWithSpent> budgets, int initialRows,
+            boolean expanded, boolean limited, int today, int days) {
+        int visibleCount = expanded ? budgets.size() : Math.min(initialRows, budgets.size());
+        for (int i = 0; i < visibleCount; i++) {
+            BudgetWithSpent budget = budgets.get(i);
             View row = getLayoutInflater().inflate(R.layout.item_budget_row, list, false);
             CategoryIcons.show((ImageView) row.findViewById(R.id.iv_icon), budget.iconKey);
             ((TextView) row.findViewById(R.id.tv_title)).setText(budget.categoryName);
             TextView value = row.findViewById(R.id.tv_value);
             SegmentBarView bar = row.findViewById(R.id.bar);
-            boolean over = limited && budget.spent > budget.limitAmount;
             if (limited) {
+                boolean over = budget.spent > budget.limitAmount;
                 value.setText(getString(over ? R.string.ex_over_of : R.string.ex_left_of,
+                        MoneyFormatter.plain(budget.spent),
                         MoneyFormatter.plain(Math.abs(budget.limitAmount - budget.spent)),
                         MoneyFormatter.plain(budget.limitAmount)));
                 bar.set(30, budget.spent / budget.limitAmount, 0,
                         today > 0 ? (double) today / days : -1,
                         getColor(over ? R.color.bar_over : CategoryColors.of(budget.categoryName)));
+                if (over) {
+                    value.setTextColor(getColor(R.color.negative));
+                }
             } else {
                 value.setText(getString(R.string.ex_spent_set_limit,
                         MoneyFormatter.plain(budget.spent)));
                 bar.setVisibility(View.GONE);
             }
-            if (over) {
-                value.setTextColor(getColor(R.color.negative));
-            }
             row.setContentDescription(budget.categoryName + ", " + value.getText());
             row.setOnClickListener(v -> editLimit(budget));
             list.addView(row);
         }
-        findViewById(R.id.tv_tick_hint).setVisibility(
-                today > 0 && BudgetMath.overall(budgets).hasBudget() ? View.VISIBLE : View.GONE);
+    }
+
+    private void updateShowMore(TextView button, int size, int initialRows, boolean expanded) {
+        if (size <= initialRows) {
+            button.setVisibility(View.GONE);
+            return;
+        }
+        button.setVisibility(View.VISIBLE);
+        if (expanded) {
+            button.setText(R.string.budget_show_less);
+        } else {
+            button.setText(getString(R.string.budget_show_more, size - initialRows));
+        }
+    }
+
+    private static int attention(BudgetWithSpent budget, int paceDay, int days) {
+        if (budget.spent > budget.limitAmount) {
+            return 0;
+        }
+        if (paceDay > 0 && budget.spent / budget.limitAmount > (double) paceDay / days) {
+            return 1;
+        }
+        return budget.spent >= budget.limitAmount ? 2 : 3;
     }
 
     private static double fullness(BudgetWithSpent budget) {
         return budget.limitAmount > 0 ? budget.spent / budget.limitAmount : -1;
+    }
+
+    private void chooseInitialLimit() {
+        List<BudgetWithSpent> categories = new ArrayList<>(budgets);
+        Collections.sort(categories,
+                (a, b) -> a.categoryName.compareToIgnoreCase(b.categoryName));
+        CharSequence[] names = new CharSequence[categories.size()];
+        for (int i = 0; i < categories.size(); i++) {
+            names[i] = categories.get(i).categoryName;
+        }
+        new MaterialAlertDialogBuilder(this)
+                .setTitle(R.string.budget_choose_category)
+                .setItems(names, (dialog, selected) -> editLimit(categories.get(selected)))
+                .show();
     }
 
     private void set(int id, CharSequence text) {

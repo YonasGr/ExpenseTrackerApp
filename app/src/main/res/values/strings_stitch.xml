@@ -42,7 +42,8 @@
     <string name="profile_section_account">Account</string>
     <string name="profile_section_preferences">Preferences</string>
     <string name="profile_section_data">Data</string>
-    <string name="profile_section_about">About ExTrack</string>
+    <string name="profile_section_about">About &amp; legal</string>
+    <string name="profile_quiet_history">Confirmed no-spend days · last 12 weeks</string>
     <string name="profile_edit_title">Edit profile</string>
     <string name="profile_edit_action">Edit profile</string>
     <string name="profile_change_photo">Choose a photo</string>

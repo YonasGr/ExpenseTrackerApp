@@ -69,6 +69,7 @@ public class SetupActivity extends HapticActivity {
     private android.widget.ProgressBar progress;
     private MaterialButton next;
     private View back;
+    private OnboardingIllustrationView illustration;
     private GridLayout grid;
     private TextInputLayout tilIncome;
     private TextInputLayout tilSavings;
@@ -87,7 +88,7 @@ public class SetupActivity extends HapticActivity {
             return;
         }
         setContentView(R.layout.activity_setup);
-        EdgeToEdgeHelper.applyRootInsets(findViewById(android.R.id.content));
+        EdgeToEdgeHelper.paintedHeader(this, findViewById(R.id.setup_header), 0.10f);
         fromProfile = getIntent().getBooleanExtra(EXTRA_FROM_PROFILE, false);
 
         int[] ids = {R.id.step_1, R.id.step_2, R.id.step_3, R.id.step_4, R.id.step_5};
@@ -98,6 +99,7 @@ public class SetupActivity extends HapticActivity {
         progress = findViewById(R.id.pb_setup);
         next = findViewById(R.id.btn_next);
         back = findViewById(R.id.btn_back);
+        illustration = findViewById(R.id.setup_illustration);
         grid = findViewById(R.id.grid_areas);
         tilIncome = findViewById(R.id.til_income);
         tilSavings = findViewById(R.id.til_savings);
@@ -261,6 +263,11 @@ public class SetupActivity extends HapticActivity {
         }
         stepLabel.setText(getString(R.string.setup_step_of, step + 1, STEPS));
         progress.setProgress(step + 1);
+        illustration.setIllustrationType(step == 3
+                ? OnboardingIllustrationView.CATEGORIES
+                : step == 1 || step == 4
+                        ? OnboardingIllustrationView.BUDGETS
+                        : OnboardingIllustrationView.DAILY_ACTIVITY);
         back.setVisibility(step == 0 && !fromProfile ? View.INVISIBLE : View.VISIBLE);
         next.setText(step == STEPS - 1 ? R.string.setup_build : R.string.action_continue);
         findViewById(R.id.scroll_setup).scrollTo(0, 0);

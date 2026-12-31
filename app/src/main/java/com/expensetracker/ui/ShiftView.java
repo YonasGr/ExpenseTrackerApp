@@ -33,6 +33,40 @@ public class ShiftView extends View {
         invalidate();
     }
 
+    public static int[] percentages(double[] shares) {
+        int[] result = new int[shares.length];
+        double total = 0;
+        for (double share : shares) {
+            total += Math.max(0, share);
+        }
+        if (total <= 0) {
+            return result;
+        }
+        double[] remainder = new double[shares.length];
+        int allocated = 0;
+        for (int i = 0; i < shares.length; i++) {
+            double exact = Math.max(0, shares[i]) * 100 / total;
+            result[i] = (int) Math.floor(exact);
+            remainder[i] = exact - result[i];
+            allocated += result[i];
+        }
+        for (int i = 0; i < 100 - allocated; i++) {
+            int best = -1;
+            for (int j = 0; j < remainder.length; j++) {
+                if (remainder[j] >= 0
+                        && (best < 0 || remainder[j] > remainder[best])) {
+                    best = j;
+                }
+            }
+            if (best < 0) {
+                break;
+            }
+            result[best]++;
+            remainder[best] = -1;
+        }
+        return result;
+    }
+
     @Override
     protected void onDraw(Canvas canvas) {
         float bar = Ink.dp(getContext(), 40);
@@ -41,6 +75,8 @@ public class ShiftView extends View {
         float bottomTop = getHeight() - bar;
         float a = 0;
         float b = 0;
+        int[] beforePercent = percentages(before);
+        int[] currentPercent = percentages(now);
         for (int i = 0; i < colors.length; i++) {
             float wa = (float) before[i] * getWidth();
             float wb = (float) now[i] * getWidth();
@@ -57,20 +93,27 @@ public class ShiftView extends View {
             fill.setAlpha(255);
             if (wa > gap) {
                 canvas.drawRoundRect(a, 0, a + wa - gap, bar, radius, radius, fill);
+                drawPercentLabel(canvas, beforePercent[i], a, 0, bar, wa);
             }
             if (wb > gap) {
                 canvas.drawRoundRect(b, bottomTop, b + wb - gap, getHeight(), radius, radius, fill);
-                String text = Math.round(now[i] * 100) + "%";
-                if (label.measureText(text) + Ink.dp(getContext(), 14) < wb) {
-                    boolean light = androidx.core.graphics.ColorUtils.calculateLuminance(colors[i])
-                            > 0.25;
-                    label.setColor(light ? 0xFF14201B : 0xFFFFFFFF);
-                    canvas.drawText(text, b + Ink.dp(getContext(), 8),
-                            bottomTop + bar / 2 + label.getTextSize() / 3, label);
-                }
+                drawPercentLabel(canvas, currentPercent[i], b, bottomTop, bar, wb);
             }
             a += wa;
             b += wb;
         }
+    }
+
+    private void drawPercentLabel(Canvas canvas, int percent, float left, float top, float bar,
+            float width) {
+        String text = percent + "%";
+        if (label.measureText(text) + Ink.dp(getContext(), 14) >= width) {
+            return;
+        }
+        boolean darkText = androidx.core.graphics.ColorUtils.calculateLuminance(fill.getColor())
+                > 0.25;
+        label.setColor(darkText ? 0xFF14201B : 0xFFFFFFFF);
+        canvas.drawText(text, left + Ink.dp(getContext(), 8),
+                top + bar / 2 + label.getTextSize() / 3, label);
     }
 }

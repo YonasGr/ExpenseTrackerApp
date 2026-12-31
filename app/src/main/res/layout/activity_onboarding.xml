@@ -4,15 +4,18 @@
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
+    android:background="@color/surface"
     android:orientation="vertical"
     tools:context=".onboarding.OnboardingActivity">
 
     <LinearLayout
+        android:id="@+id/onboarding_header"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
+        android:background="@color/green"
         android:gravity="center_vertical"
         android:minHeight="56dp"
-        android:paddingStart="28dp"
+        android:paddingStart="24dp"
         android:paddingEnd="16dp">
 
         <ImageView
@@ -20,6 +23,7 @@
             android:layout_width="28dp"
             android:layout_height="28dp"
             android:importantForAccessibility="no"
+            android:tint="@color/lime"
             android:src="@drawable/ic_extrack_mark" />
 
         <TextView
@@ -27,23 +31,25 @@
             android:layout_width="0dp"
             android:layout_marginStart="8dp"
             android:layout_weight="1"
+            android:textColor="@color/on_green"
             android:text="@string/app_name" />
 
         <ImageButton
             android:id="@+id/btn_back"
             android:layout_width="48dp"
             android:layout_height="48dp"
-            android:background="@drawable/bg_circle_button"
+            android:background="@drawable/bg_onboarding_control"
             android:contentDescription="@string/cd_back"
             android:src="@drawable/ic_arrow_back"
             android:visibility="invisible"
-            app:tint="@color/on_surface" />
+            app:tint="@color/on_green" />
 
         <com.google.android.material.button.MaterialButton
             android:id="@+id/btn_skip"
             style="@style/Widget.ExpenseTracker.Button.Text"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
+            android:textColor="@color/lime"
             android:text="@string/action_skip" />
     </LinearLayout>
 
@@ -60,7 +66,8 @@
         android:layout_height="wrap_content"
         android:gravity="center"
         android:orientation="horizontal"
-        android:paddingTop="@dimen/gutter_md">
+        android:paddingTop="@dimen/gutter_md"
+        android:paddingBottom="4dp">
 
         <View
             android:id="@+id/dot_1"

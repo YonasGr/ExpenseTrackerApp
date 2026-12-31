@@ -28,7 +28,8 @@
         <com.google.android.material.textfield.TextInputLayout android:id="@+id/til_search"
             android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginStart="24dp"
             android:layout_marginTop="12dp" android:layout_marginEnd="24dp" android:hint="@string/action_search"
-            android:visibility="gone" app:endIconMode="clear_text">
+            android:visibility="gone" app:endIconMode="clear_text"
+            app:helperText="@string/transactions_search_scope">
             <com.google.android.material.textfield.TextInputEditText android:id="@+id/et_search"
                 android:layout_width="match_parent" android:layout_height="wrap_content"
                 android:imeOptions="actionSearch" android:inputType="text" />

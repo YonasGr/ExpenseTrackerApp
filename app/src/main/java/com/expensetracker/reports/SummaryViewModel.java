@@ -38,7 +38,9 @@ public class SummaryViewModel extends BaseViewModel {
 
     private final LiveData<MonthPeriod> month;
     private final LiveData<PeriodTotals> totals;
+    private final LiveData<PeriodTotals> reportTotals;
     private final LiveData<List<CategoryTotal>> categoryTotals;
+    private final LiveData<List<CategoryTotal>> reportCategoryTotals;
     private final LiveData<List<DayTotal>> trend;
     private final LiveData<List<BudgetWithSpent>> budgets;
     private final LiveData<BudgetMath.Overall> overall;
@@ -54,8 +56,13 @@ public class SummaryViewModel extends BaseViewModel {
         month = app.getMonthSelection().getMonth();
         totals = LiveDataUtil.switchMap(month, m ->
                 LiveDataUtil.map(repository.observeTotals(userId(), m), PeriodTotals::from));
+        reportTotals = LiveDataUtil.switchMap(month, m -> LiveDataUtil.map(
+                repository.observeTotals(userId(), m.startMillis(), reportEnd(m)),
+                PeriodTotals::from));
         categoryTotals = LiveDataUtil.switchMap(month, m ->
                 repository.observeExpenseByCategory(userId(), m));
+        reportCategoryTotals = LiveDataUtil.switchMap(month, m ->
+                repository.observeExpenseByCategory(userId(), m.startMillis(), reportEnd(m)));
         trend = LiveDataUtil.switchMap(month, m ->
                 LiveDataUtil.map(repository.observeDailyTotals(userId(), m),
                         rows -> TrendBuilder.build(rows, m.daysInMonth())));
@@ -98,6 +105,11 @@ public class SummaryViewModel extends BaseViewModel {
                 ? Calendar.getInstance().get(Calendar.DAY_OF_MONTH) : 31;
     }
 
+    private static long reportEnd(MonthPeriod month) {
+        return month.equals(MonthPeriod.current())
+                ? month.endOfDay(comparedDay(month)) : month.endMillis();
+    }
+
     private LiveData<List<TransactionWithCategory>> entries;
     private LiveData<List<TransactionWithCategory>> lastTwoWeeks;
 
@@ -130,8 +142,16 @@ public class SummaryViewModel extends BaseViewModel {
         return totals;
     }
 
+    public LiveData<PeriodTotals> getReportTotals() {
+        return reportTotals;
+    }
+
     public LiveData<List<CategoryTotal>> getCategoryTotals() {
         return categoryTotals;
+    }
+
+    public LiveData<List<CategoryTotal>> getReportCategoryTotals() {
+        return reportCategoryTotals;
     }
 
     public LiveData<List<DayTotal>> getTrend() {

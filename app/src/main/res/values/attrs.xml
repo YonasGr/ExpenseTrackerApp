@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <declare-styleable name="OnboardingIllustrationView">
+        <attr name="illustrationType" format="enum">
+            <enum name="daily_activity" value="0" />
+            <enum name="categories" value="1" />
+            <enum name="budgets" value="2" />
+        </attr>
+    </declare-styleable>
+</resources>

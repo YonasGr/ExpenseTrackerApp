@@ -1,6 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="ledger_add">Add</string>
+    <string name="ledger_expenses_recorded">Expenses recorded</string>
+    <string name="ledger_budgeted_categories">Categories with limits</string>
+    <string name="ledger_budget_summary">Spent %1$s ETB of %2$s ETB · %3$s</string>
+    <string name="ledger_budget_no_limits">No category limits set · Set limits</string>
+    <string name="ledger_latest_activity">Latest activity</string>
     <string name="ledger_spent">Spent</string>
     <string name="ledger_received">Received</string>
     <string name="ledger_net">Net recorded</string>
@@ -33,6 +38,7 @@
     <string name="ledger_row_of">%1$s of %2$s</string>
     <string name="ledger_row_daily">%1$s of %2$s, %3$s a day</string>
     <string name="ledger_set_limit">Set limit</string>
+    <string name="ledger_copy_limits_none">No new limits to copy from last month.</string>
     <string name="ledger_headline_more">You spent %1$s, which is %2$s more than %3$s.</string>
     <string name="ledger_headline_less">You spent %1$s, which is %2$s less than %3$s.</string>
     <string name="ledger_headline_plain">You spent %1$s in %2$s.</string>
