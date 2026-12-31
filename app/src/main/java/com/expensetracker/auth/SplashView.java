@@ -36,7 +36,7 @@ final class SplashView extends View {
         name.setTypeface(ResourcesCompat.getFont(context, R.font.manrope_extrabold));
         slogan.setTypeface(ResourcesCompat.getFont(context, R.font.manrope_semibold));
         name.setColor(0xFFFFFFFF);
-        slogan.setColor(ContextCompat.getColor(context, R.color.brand_mint));
+        slogan.setColor(ContextCompat.getColor(context, R.color.splash_mark));
         slogan.setTextAlign(Paint.Align.CENTER);
     }
 
@@ -86,8 +86,7 @@ final class SplashView extends View {
         float left = (getWidth() - full) / 2f;
         float baseline = getHeight() / 2f;
 
-        float land = phase(0.05f, 0.45f) - 1f;
-        float pop = 1f + land * land * (2.7f * land + 1.7f); // springy overshoot
+        float pop = 0.65f + phase(0.05f, 0.45f) * 0.35f;
         float back = ease(phase(0.75f, 0.45f));
         float scale = pop * (2.6f - 1.6f * back);
         float x = (getWidth() - mono * 2.6f) / 2f * (1f - back) + left * back;
@@ -96,10 +95,10 @@ final class SplashView extends View {
         canvas.translate(x, y);
         canvas.scale(Math.max(0f, scale) * mono / 44f, Math.max(0f, scale) * mono / 44f);
         canvas.translate(-10, -54); // emblem's bottom-left corner sits on the baseline
-        mark.setColor(ContextCompat.getColor(getContext(), R.color.brand_teal));
+        mark.setColor(ContextCompat.getColor(getContext(), R.color.splash_mark));
         canvas.drawPath(body, mark);
         float slide = 1f - ease(phase(0.35f, 0.4f)); // the growth cut flies into place
-        mark.setColor(ContextCompat.getColor(getContext(), R.color.brand_mint));
+        mark.setColor(ContextCompat.getColor(getContext(), R.color.splash_cut));
         mark.setAlpha((int) (255 * (1f - slide)));
         canvas.translate(24 * slide, -24 * slide);
         canvas.drawPath(cut, mark);

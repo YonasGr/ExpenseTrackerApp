@@ -1,17 +1,7 @@
 package com.expensetracker.auth;
 
 import android.os.Bundle;
-import android.Manifest;
 import android.content.Intent;
-import android.content.pm.PackageManager;
-import android.os.Build;
-import androidx.activity.result.ActivityResultLauncher;
-import androidx.activity.result.contract.ActivityResultContracts;
-import com.expensetracker.sms.SmsImporter;
-import com.expensetracker.sms.SmsSyncPrefs;
-import com.expensetracker.ui.Notice;
-import java.util.ArrayList;
-import java.util.List;
 import android.net.Uri;
 import com.expensetracker.onboarding.SetupPrefs;
 import com.google.android.material.button.MaterialButton;
@@ -226,60 +216,13 @@ public class LoginActivity extends BaseActivity {
         });
     }
 
-    private final ActivityResultLauncher<String[]> permissions = registerForActivityResult(
-            new ActivityResultContracts.RequestMultiplePermissions(), result -> {
-                if (granted(Manifest.permission.READ_SMS)
-                        && granted(Manifest.permission.RECEIVE_SMS)) {
-                    startSync();
-                }
-                continueToPlan();
-            });
-
-    /** The system dialogs appear right here, once; there is no screen of our own first. */
     private void askPermissions() {
         if (new SetupPrefs(this).werePermissionsAsked()) {
-            continueToPlan();
+            PermissionsActivity.continueToPlan(this);
             return;
         }
-        List<String> wanted = new ArrayList<>();
-        wanted.add(Manifest.permission.RECEIVE_SMS);
-        wanted.add(Manifest.permission.READ_SMS);
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-            wanted.add(Manifest.permission.POST_NOTIFICATIONS);
-        }
-        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q) {
-            wanted.add(Manifest.permission.WRITE_EXTERNAL_STORAGE);
-        }
-        permissions.launch(wanted.toArray(new String[0]));
-    }
-
-    private boolean granted(String permission) {
-        return checkSelfPermission(permission) == PackageManager.PERMISSION_GRANTED;
-    }
-
-    private void startSync() {
-        SmsSyncPrefs.setEnabled(this, true);
-        ExpensetrackerApp app = ExpensetrackerApp.from(this);
-        long userId = app.getSessionManager().getUserId();
-        app.getIoExecutor().execute(() -> {
-            SmsImporter.Report report =
-                    SmsImporter.importPast(app, app.getRepository(), userId);
-            Notice.post(app, SmsImporter.summary(app, report));
-        });
-    }
-
-    private void continueToPlan() {
-        SetupPrefs prefs = new SetupPrefs(this);
-        prefs.markPermissionsAsked();
-        SmsSyncPrefs.setAskOnHome(this, false); // the home screen must not ask a second time
-        Intent plan = prefs.takePending(this);
-        if (plan != null) {
-            startActivity(plan.addFlags(
-                    Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK));
-            finish();
-        } else {
-            Navigator.openDashboard(this);
-        }
+        startActivity(new Intent(this, PermissionsActivity.class));
+        finish();
     }
 
     private long userIdNow() {
